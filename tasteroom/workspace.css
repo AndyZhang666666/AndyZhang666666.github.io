@@ -1391,3 +1391,31 @@ header nav{flex-wrap:wrap}.studio-options summary{cursor:pointer}
 @layer base,components,workbench;
 
 .mobile-nav:has(#showCanvas[hidden]){display:none}.creation-board :where(.poster-content-editor,.artboard){box-shadow:none}.runtime-badge[open]{z-index:25}
+
+/* Keep the artwork and the reversible controls in one phone viewport. */
+#styleOffer:not([hidden]) {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:.7rem 0;margin-block:6px 12px;border-block:1px solid var(--studio-line);font-size:14px}
+#styleOffer span {flex:1 1 240px}
+#styleOffer button {min-height:44px}
+@media(max-width:767px){
+  body>header {padding-block:4px; min-height:48px}
+  body>header h1 {display:none}
+  body>header nav {width:100%;margin:0;display:flex;justify-content:space-between;gap:3px}
+  body>header nav #showBrain {border:0;padding-inline:0}
+  body>header .studio-options>div {right:-44px}
+  body>header .studio-options>summary,body>header .runtime-badge>summary {display:flex;align-items:center;min-height:44px}
+  body>main {padding-top:6px}
+  #experiment>.section-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:0}
+  #experiment #canvasTitle {margin:0;font-size:14px;grid-area:1/1}
+  #experiment #startComparison {font-size:12px;padding:6px 8px;grid-area:1/2;min-height:44px;max-width:40vw}
+  #experiment .export-bar {grid-column:1/-1;min-width:0;justify-content:space-between;gap:3px;flex-wrap:wrap}
+  #experiment .export-bar button {padding-inline:6px}
+  #experiment .mobile-work-mode {margin:6px 0}
+  #experiment:not(.mobile-editing) .creation-board .art-slot {display:flex;flex-direction:column}
+  .mobile-editing #experiment .creation-board .art-slot {display:none}
+  .art-slot>.artboard {order:-1;padding:12px 8px 10px;min-height:0;height:auto}
+  .art-slot>.artboard #directionPreview {width:100%;max-width:min(100%,32svh);margin:auto}
+  #directionPreview:has(svg[viewBox="0 0 1600 900"]), #directionPreview:has(svg[viewBox="0 0 1080 1080"]){max-width:100%}
+  #experiment .canvas-provenance {margin:3px 0;font-size:11px;line-height:1.4}
+  #experiment .creation-board {padding-top:0;gap:6px}
+  #canvasCaption {margin-top:6px}
+}

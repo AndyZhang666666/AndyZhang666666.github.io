@@ -1,6 +1,6 @@
 // Only the public workbook is cached. No personal entries or third-party URLs enter CacheStorage.
 const prefix = 'portfolio-renovation-workbook-';
-const cacheName = prefix + '20261126-1';
+const cacheName = prefix + '20261212-1';
 const home = new URL('./', self.registration.scope);
 const shell=['shell.js','labels.js','shell.css'].map(name=>new URL('/demos/continuity/'+name,home));
 const file = new URL('index.html', home);
