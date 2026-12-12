@@ -38,7 +38,7 @@ button:active:not(:disabled){transform:scale(.98);transition-duration:70ms}
 @media(max-width:360px){:lang(en) .presets{grid-template-columns:repeat(2,minmax(0,1fr))}}.topbar{flex-wrap:wrap}
 
 /* Keep the active clause beside the date control, including on narrow screens. */
-#policySpread {
+#policySpread:not([hidden]) {
   display:flex; align-items:center; justify-content:space-between; gap:20px;
   padding:18px 22px; margin:0 0 18px; background:var(--surface);
   border-inline-start:3px solid var(--success); font-variant-numeric:tabular-nums;
@@ -52,7 +52,7 @@ button:active:not(:disabled){transform:scale(.98);transition-duration:70ms}
 .policy-actions [aria-pressed=true]{background:var(--success);color:white}
 #linkNotice {color:var(--warning)}
 @media(max-width:767px){
- #policySpread{display:grid;gap:12px;padding:12px;margin-bottom:12px}
+ #policySpread:not([hidden]){display:grid;gap:12px;padding:12px;margin-bottom:12px}
  .policy-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
  .policy-actions button{padding-inline:10px}
  .workspace-nav{gap:6px;flex-wrap:wrap}
