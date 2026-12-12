@@ -2,7 +2,9 @@
 
 [English](README.en.md) · [返回项目索引](../README.md)
 
-Agent 说“完成了”，不代表工单真的改对了。这个小项目把**工具请求、SQLite 最终状态、故障恢复**放在同一次运行中核对。
+**提交工单后没收到回执。再试一次，会不会多写一条跟进？**
+
+先对照两条轨道里的工单和跟进数量，再看哪种策略查过原操作。用工具请求、SQLite 最终状态和执行轨迹一起判断是否完成。
 
 [公开体验](https://andyzhang666666.github.io/agent-bench/) · [PRD](docs/PRD.md) · [交互与恢复约定](docs/INTERACTION.md) · [测试报告](docs/TEST-REPORT.md)
 
@@ -10,9 +12,9 @@ Agent 说“完成了”，不代表工单真的改对了。这个小项目把**
 
 <!-- github-evidence-20261031 -->
 
-![响应丢失后，核对原操作与最终工单。程序示例，不调用 AI。](../docs/assets/github/agent-replay.gif)
+![响应丢失后，核对原操作与最终工单。程序示例，不调用 AI。](../docs/assets/github/agent-preview.jpg)
 
-[查看静态帧](../docs/assets/github/agent-preview.jpg)。动图为只读程序记录的逐步回放，展示节奏不代表执行耗时。
+[播放过程回放](../docs/assets/github/agent-replay.gif)。动图为只读程序记录的逐步回放，展示节奏不代表执行耗时。
 
 [设计与交互](docs/INTERACTION.md) · [验证记录](docs/TEST-REPORT.md)
 

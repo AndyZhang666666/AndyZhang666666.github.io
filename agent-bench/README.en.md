@@ -2,13 +2,15 @@
 
 [中文](README.md) · [Live example](https://andyzhang666666.github.io/agent-bench/) · [Product scope](docs/PRD.md) · [Test report](docs/TEST-REPORT.md)
 
-A tool response can time out after the database has committed a write. This project evaluates the final ticket state and execution record together, so a fluent completion message cannot stand in for the business effect.
+**The ticket update timed out. Did it go through?**
+
+Before retrying, count the follow-up notes and look up the original operation. The two tracks replay a program run with a lost receipt. No key, live ticket or model call is involved.
 
 <!-- github-evidence-20261031 -->
 
-![After a lost response, inspect the original operation and final ticket. Recorded program example; no model call.](../docs/assets/github/agent-replay.gif)
+![After a lost response, inspect the original operation and final ticket. Recorded program example; no model call.](../docs/assets/github/agent-preview.jpg)
 
-[View the static frame](../docs/assets/github/agent-preview.jpg). The animation steps through read-only program records; presentation timing is not execution latency.
+[Watch the replay](../docs/assets/github/agent-replay.gif). The animation steps through read-only program records; presentation timing is not execution latency.
 
 [Interaction contract](docs/INTERACTION.md) · [Validation records](docs/TEST-REPORT.md)
 

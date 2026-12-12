@@ -1,12 +1,12 @@
 # Trustworthy RAG Lab
 
-**2026-11-12 development review:** a compact task desk, locally bundled citation inspector, personal-source onboarding, mobile return paths and separate adoption/insertion feedback. [Design and verification](docs/CRAFT-20261112.md). This UI iteration is not deployed; retrieval, scope and storage contracts are unchanged.
+[中文](README.md) · [Project index](../README.en.md) · [Public site](https://andyzhang666666.github.io/rag-lab/) · [中文目录](../README.md)
 
-[中文](README.md) · [Project index](../README.md) · [Public site](https://andyzhang666666.github.io/rag-lab/)
+**The policy says both 14 days and 30. Which line can I cite?**
+
+[Change the date](https://andyzhang666666.github.io/rag-lab/) from October 28 to May 1, 2026, then rerun. Compare the monitor loan limit and the effective date on each citation. The example uses fictional policy versions and runs in the browser without a key.
 
 Check whether a source applies before drafting an answer. Change facts in fictional equipment-policy tasks, or bring TXT, Markdown and text-bearing PDF files to retrieve evidence, select quotations, edit a draft and export it locally.
-
-**2026-11-09 reviewed and approved for publication.** [Release record](../docs/RELEASE-FOUR-PRODUCTS-20261109.md). [Current scope, API and evidence boundaries](docs/PRODUCT-DEPTH-20261109.md). Previous [PRD](docs/PRD.md), [test report](docs/TEST-REPORT.md) and historical evidence retain their original results; they are not acceptance evidence for every new feature.
 
 ![Actual workspace: conditions, answer and applicable or excluded sources. Fictional policies, no model call.](../assets/work/showcase/rag-lab.jpg)
 
@@ -82,3 +82,12 @@ node scripts/evaluate.mjs
 Original assertions remain intact. Current task, PDF, recovery and API evidence belongs to the batch report and `evidence/product-depth-20261109/`; counts are not hardcoded here while final regression is being assembled. `tests/product-browser.mjs` uses Playwright/Chrome with `RAG_URL`; the older `tests/browser.py` and historical results are retained.
 
 GitHub Pages serves the public frontend and required vendor files, not the local backend or management test corpus. Release, push, merge, deployment and live verification are separate stages. This development version is unpublished. No OCR, Word/Excel import, crawling, production identity, general semantic QA, paid hosting, model-quality improvement or real-user completion rate is claimed.
+
+<details>
+<summary>Earlier releases and review notes (status at the time)</summary>
+
+**2026-11-12 development review:** a compact task desk, locally bundled citation inspector, personal-source onboarding, mobile return paths and separate adoption/insertion feedback. [Design and verification](docs/CRAFT-20261112.md). This UI iteration is not deployed; retrieval, scope and storage contracts are unchanged.
+
+**2026-11-09 reviewed and approved for publication.** [Release record](../docs/RELEASE-FOUR-PRODUCTS-20261109.md). [Current scope, API and evidence boundaries](docs/PRODUCT-DEPTH-20261109.md). Previous [PRD](docs/PRD.md), [test report](docs/TEST-REPORT.md) and historical evidence retain their original results; they are not acceptance evidence for every new feature.
+
+</details>

@@ -1,47 +1,40 @@
-# Andy Zhang · 产品作品集与独立工具
+# 张千羽 · 产品实验与独立工具
 
-本地审阅新增三个独立作品，从三份简历可以进入剧本修订、双语菜单检索和制作积分核算。四个精选仍可自由演示，另有三条手动放映路线。[作品与审阅入口](studio/README.md)
+[打开官网](https://andyzhang666666.github.io/) · [English](README.en.md) · [GitHub 主页](https://github.com/AndyZhang666666) · [项目索引](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.md)
+
+**18 条查询都能找到目标菜，为什么我还会拒绝这套排序？**\
+[比较三种搜菜规则](https://andyzhang666666.github.io/studio/menu/?example=compare) · [排序实现与标注查询](studio/menu/search.mjs)
+
+搜 `shawerma chicken wrap`，加上拼写别名，鸡肉卷排第一。再把其他卷也搜进来，按热销排序，鹰嘴豆饼卷就抢了第一。把批量对照的候选规则切到「放宽卷类，热销优先」，18 条原创标注查询里，目标菜 **18 次出现，14 次排第一**。这组数据只描述示例菜单。
+
+**工单提交后超时，要不要再试一次？**\
+[回放响应丢失的工单](https://andyzhang666666.github.io/agent-bench/) · [执行评测台](agent-bench/) · [判分逻辑](agent-bench/backend/grading.py)
+
+先数工单里有几条跟进，再看哪条路径查了原操作的回执。两条轨道回放的是程序记录，不会提交真实工单。
+
+**借同一台显示器，为什么一次能借 14 天，一次能借 30 天？**\
+[换个日期重查](https://andyzhang666666.github.io/rag-lab/) · [可信 RAG](rag-lab/) · [检索与版本判断](rag-lab/engine.mjs)
+
+点「换个日期核对」，把日期从 2026 年 10 月 28 日换到 5 月 1 日。先看旧答复为什么需要重查，再核对新引用的生效时间。资料为虚构制度，浏览器直接检索，无需模型密钥。
+
+## 同仓库的其他工具
+
+- [改一场戏](https://andyzhang666666.github.io/studio/script/) · 推迟揭晓，找出提前泄露答案的台词。[代码](studio/script/)
+- [制作积分](https://andyzhang666666.github.io/studio/credits/) · 重试一个失败镜头，逐笔核对扣款和退回。[代码](studio/credits/)
+- [偏爱实验室](https://andyzhang666666.github.io/tasteroom/) · 用同一份素材试排，决定哪些偏好值得保留。[代码](tasteroom/)
+- [随便局](https://andyzhang666666.github.io/suibianju/) · 预演预算变化，把同意权留给成员。[代码](suibianju/)
+
+[三个实验的导出说明](studio/) · [查看作品库的 22 项内容](https://andyzhang666666.github.io/works/#catalog)
 
 [三份定稿简历](https://andyzhang666666.github.io/#resumes) · [按任务查看工作案例与独立作品](https://andyzhang666666.github.io/#jd)
 
-**四Demo联合精修已发布（2026-11-13）：** 偏爱、Eval、Bundle与可信RAG完成工作区、交互及真实作品展示更新。三个仓库均已普通合并，Pages部署成功，实际HTTPS操作核对通过。本地预览保留。[发布记录与GitHub提交](docs/RELEASE-20261113.md) · [完整改动与验证范围](docs/FOUR-DEMO-CRAFT-20261112.md)。
-
-2026-11-11 开发分支：四个工具补充引用核对、改稿复核、触达假设与场景授权对照。原公式、量表、来源权限与持久化契约保持；本轮尚未合并或部署。[本轮范围、证据和本地入口](docs/DEMO-TASK-LOOPS-20261111.md)。以下日期保留各自历史发布状态。
-
-2026-11-09 细节打磨：RAG首屏条件、主/次预设与文件错误提示；Eval手机导航和短文稿间距；Bundle矩阵顺序与边界指标排布。原产品计算与状态契约保持，独立工具仍由各自仓库维护。[本轮范围和检查记录](docs/DEMO-LAYOUT-POLISH-20261109.md)。
-
-2026-11-09 获批发布：四个主推为 **Eval Lab → 偏爱实验室 → Bundle Lab → 可信 RAG**。支持自己的文本复核与改稿、六构图三尺寸海报、自己的订单基线与验证计划、自己的文字资料检索及答复整理。通勤和其余作品仍在18项作品库。已接回获批的V2首屏、手机目录、主题和动效；用户已确认发布；合并、部署和线上验证分别记录在[发布记录](docs/RELEASE-FOUR-PRODUCTS-20261109.md)。[联合PRD](docs/DEMO-PRODUCT-DEPTH-PRD-20261109.md) · [实现、GitHub与验收](docs/FOUR-PRODUCT-REVIEW-20261109.md) · [本地总览说明](LOCAL-REVIEW.md)。
-
-2026-11-09 本地待审：四精选为 **Eval → 偏爱 → Bundle → 可信RAG**；通勤继续在18项作品库。更新短互动、真实工具截图、入口与设计过程，保留官网原有风格和动效。[本批范围、生成与检查](docs/SELECTED-DEPTH-20261109.md)。此条不代表已合并或上线，以下日期记录保留原发布状态。
-
-
-2026-11-07：新增鱿鱼博弈实验室，提供有限/无限规则比较、回放、模拟与十二道挑战。官网保留原 17 项作品并新增第四个德州入口，详见 [集成记录](docs/SQUID-LAB-20261107.md)。
-[打开官网](https://andyzhang666666.github.io/) · [English](README.en.md) · [GitHub 主页](https://github.com/AndyZhang666666) · [项目索引](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.md)
-
-2026-11-03：经审阅确认，整合可切换的官网投屏视图、四案例高光导航修正及偏爱实验室的任务引导、授权区分与草稿恢复。保留原开发提交；发布状态以对应 PR 和 Pages 结果为准。[本次发布范围](docs/RELEASE-20261103.md) · [投屏 PRD](docs/PRESENTATION-MODE-PRD-20261103.md)。
-
-这里维护我的个人网站，以及与它一起发布的独立产品。工作经历、产品判断、研究主题与可运行 Demo 分开呈现；公开资料与模拟数据均在对应项目说明。
-
-2026-11-02：已确认的个人视觉、四项产品深化和“我相信”标题修正一起发布；保留真实开发与合并历史。[发布范围与回退点](docs/RELEASE-20261102.md)。
-
-2026-11-01 更新：精选改为 **Eval → 偏爱实验室 → Bundle → 通勤比较器**。四项支持自己的材料或条件，分别导出复核报告、海报、经营假设卡和通勤决策卡；Agent 与 RAG 保留在17项作品库。本轮保留官网原有视觉和动效。[统一审阅与修改记录](docs/FOUR-SELECTED-20261030.md)。
-
-2026-10-29 历史更新：当时的默认精选为 **Agent 执行评测台、Eval Lab、偏爱实验室、Bundle Lab**，分别看执行恢复、输出复核、个人偏好与商业收益。「AI / Agent」方向增加 **可信 RAG 实验台**，每个方向仍为四项，Eval 始终保留。作品库保留全部 17 项；新工具使用真实界面封面，新增各自设计过程。[本轮实现与验证](docs/NEW-WORK-SHOWCASE-20261029.md)。
-
-2026-11-01 德州板块更新：**Poker Lab · 手牌与训练** 在原 EV 沙盘上补上真实牌面与加权范围计算、位置训练和错题重练。官网保留原有主题、牌阵与三个入口，增加可直接作答的小示例；完整逻辑仍在 [独立仓库](https://github.com/AndyZhang666666/poker-ev-calculator)维护。[实现与本轮验收](docs/POKER-LAB-20261101.md)。
-
-## 从项目进入源码
-
-| 作品 | 主要问题 | 代码与说明 | 在线体验 |
-| --- | --- | --- | --- |
-| Agent 执行评测台 | 操作超时后，怎样核对实际业务效果？ | [agent-bench](agent-bench/README.md) | [打开](https://andyzhang666666.github.io/agent-bench/) |
-| 可信 RAG 实验台 | 当前条件下，哪些资料可以作为依据？ | [rag-lab](rag-lab/README.md) | [打开](https://andyzhang666666.github.io/rag-lab/) |
-| 偏爱实验室 | 一次审美选择该记住什么、记在哪里？ | [tasteroom](tasteroom/README.md) | [打开](https://andyzhang666666.github.io/tasteroom/) |
-| 随便局 | 没有共同选项时，怎样协商而不替人让步？ | [suibianju](suibianju/README.md) | [打开](https://andyzhang666666.github.io/suibianju/) |
+## 独立仓库
 
 [Eval Lab](https://github.com/AndyZhang666666/llm-output-eval)、[Filing Eval](https://github.com/AndyZhang666666/filing-eval)、[Bundle Lab](https://github.com/AndyZhang666666/bundle-lab)、[Growth](https://github.com/AndyZhang666666/growth-experiment-lab)、[Pricing](https://github.com/AndyZhang666666/pricing-model-sim)等工具在独立仓库维护。官网提供体验入口和发布文件；修改逻辑时以各独立仓库为源，避免两份实现分叉。
 
-## 运行方式
+## 本地开发
+
+[Agent 运行说明](agent-bench/README.md) · [RAG 运行说明](rag-lab/README.md)
 
 官网主体为静态 HTML / CSS / JavaScript，GitHub Pages 从 `main` 发布。可使用已有的本地预览脚本：
 
@@ -60,6 +53,37 @@ Agent 台和 RAG 台各有可选的本地 API，启动、数据范围、模型�
 [CHANGELOG](CHANGELOG.md)记录实际修改；[Demo 展示设计](docs/DEMO-SHOWCASE-20261028.md)说明展示区的取舍。各模块包含 PRD、实现和验证材料。界面测试、历史输出和真实模型评测分别记录，不互相代替。
 
 各模块与引入素材的使用权限，以对应 LICENSE 和字体声明为准。
+
+<details>
+<summary>历次发布与评审记录（以下状态以记录当时为准）</summary>
+
+本地审阅新增三个独立作品，从三份简历可以进入剧本修订、双语菜单检索和制作积分核算。四个精选仍可自由演示，另有三条手动放映路线。[作品与审阅入口](studio/README.md)
+
+**四Demo联合精修已发布（2026-11-13）：** 偏爱、Eval、Bundle与可信RAG完成工作区、交互及真实作品展示更新。三个仓库均已普通合并，Pages部署成功，实际HTTPS操作核对通过。本地预览保留。[发布记录与GitHub提交](docs/RELEASE-20261113.md) · [完整改动与验证范围](docs/FOUR-DEMO-CRAFT-20261112.md)。
+
+2026-11-11 开发分支：四个工具补充引用核对、改稿复核、触达假设与场景授权对照。原公式、量表、来源权限与持久化契约保持；本轮尚未合并或部署。[本轮范围、证据和本地入口](docs/DEMO-TASK-LOOPS-20261111.md)。以下日期保留各自历史发布状态。
+
+2026-11-09 细节打磨：RAG首屏条件、主/次预设与文件错误提示；Eval手机导航和短文稿间距；Bundle矩阵顺序与边界指标排布。原产品计算与状态契约保持，独立工具仍由各自仓库维护。[本轮范围和检查记录](docs/DEMO-LAYOUT-POLISH-20261109.md)。
+
+2026-11-09 获批发布：四个主推为 **Eval Lab → 偏爱实验室 → Bundle Lab → 可信 RAG**。支持自己的文本复核与改稿、六构图三尺寸海报、自己的订单基线与验证计划、自己的文字资料检索及答复整理。通勤和其余作品仍在18项作品库。已接回获批的V2首屏、手机目录、主题和动效；用户已确认发布；合并、部署和线上验证分别记录在[发布记录](docs/RELEASE-FOUR-PRODUCTS-20261109.md)。[联合PRD](docs/DEMO-PRODUCT-DEPTH-PRD-20261109.md) · [实现、GitHub与验收](docs/FOUR-PRODUCT-REVIEW-20261109.md) · [本地总览说明](LOCAL-REVIEW.md)。
+
+2026-11-09 本地待审：四精选为 **Eval → 偏爱 → Bundle → 可信RAG**；通勤继续在18项作品库。更新短互动、真实工具截图、入口与设计过程，保留官网原有风格和动效。[本批范围、生成与检查](docs/SELECTED-DEPTH-20261109.md)。此条不代表已合并或上线，以下日期记录保留原发布状态。
+
+2026-11-07：新增鱿鱼博弈实验室，提供有限/无限规则比较、回放、模拟与十二道挑战。官网保留原 17 项作品并新增第四个德州入口，详见 [集成记录](docs/SQUID-LAB-20261107.md)。
+
+2026-11-03：经审阅确认，整合可切换的官网投屏视图、四案例高光导航修正及偏爱实验室的任务引导、授权区分与草稿恢复。保留原开发提交；发布状态以对应 PR 和 Pages 结果为准。[本次发布范围](docs/RELEASE-20261103.md) · [投屏 PRD](docs/PRESENTATION-MODE-PRD-20261103.md)。
+
+这里维护我的个人网站，以及与它一起发布的独立产品。工作经历、产品判断、研究主题与可运行 Demo 分开呈现；公开资料与模拟数据均在对应项目说明。
+
+2026-11-02：已确认的个人视觉、四项产品深化和“我相信”标题修正一起发布；保留真实开发与合并历史。[发布范围与回退点](docs/RELEASE-20261102.md)。
+
+2026-11-01 更新：精选改为 **Eval → 偏爱实验室 → Bundle → 通勤比较器**。四项支持自己的材料或条件，分别导出复核报告、海报、经营假设卡和通勤决策卡；Agent 与 RAG 保留在17项作品库。本轮保留官网原有视觉和动效。[统一审阅与修改记录](docs/FOUR-SELECTED-20261030.md)。
+
+2026-10-29 历史更新：当时的默认精选为 **Agent 执行评测台、Eval Lab、偏爱实验室、Bundle Lab**，分别看执行恢复、输出复核、个人偏好与商业收益。「AI / Agent」方向增加 **可信 RAG 实验台**，每个方向仍为四项，Eval 始终保留。作品库保留全部 17 项；新工具使用真实界面封面，新增各自设计过程。[本轮实现与验证](docs/NEW-WORK-SHOWCASE-20261029.md)。
+
+2026-11-01 德州板块更新：**Poker Lab · 手牌与训练** 在原 EV 沙盘上补上真实牌面与加权范围计算、位置训练和错题重练。官网保留原有主题、牌阵与三个入口，增加可直接作答的小示例；完整逻辑仍在 [独立仓库](https://github.com/AndyZhang666666/poker-ev-calculator)维护。[实现与本轮验收](docs/POKER-LAB-20261101.md)。
+
+</details>
 
 <details>
 <summary>之前的发布说明与生活产品记录</summary>
