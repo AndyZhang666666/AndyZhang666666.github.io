@@ -559,13 +559,100 @@ const labels = new Map(Object.entries({
  "用内置假设查看建议 →": "View suggestions using these assumptions →",
  "订单分析与组合发现 →": "Explore orders & bundles →"
 }));
+// Labels belong to controls and authored notes, never source text or imported material.
+for(const [zh,en] of Object.entries({
+  "证据工作台": "Evidence desk",
+  "原创示例模式": "Sample policies",
+  "浏览器文本检索 · 规则摘录 · 无模型调用": "Local text search · rule excerpts · no model call",
+  "显示器借用条款": "Monitor policy (Chinese original)",
+  "先试一个边界问题": "Try a boundary case",
+  "六种边界 · 选择后收起": "Six cases",
+  "借用时长": "Loan term",
+  "资料不足": "Missing facts",
+  "权限限制": "Access limits",
+  "规则冲突": "Conflicts",
+  "相似干扰": "Similar policy",
+  "注入防御": "Injection",
+  "新旧版本怎么选": "Choose a version",
+  "有相关内容也不能猜": "Do not guess",
+  "预设问题": "Preset questions",
+  "链接条件无效，已打开默认显示器示例。": "Invalid link. Showing the default monitor case.",
+  "按当前条件重新查找": "Search with current conditions",
+  "按新条件重新检索 →": "Run again →",
+  "找到适用依据": "Evidence found",
+  "无支持段落": "No supporting passage",
+  "青屿工作室 · 原创虚构规则": "Qingyu Studio · fictional policies in Chinese",
+  "也可以问续借、归还地点，或试试「无人机最长能借多久」。一次问一项规则。": "Search the Chinese policy text for one topic at a time, e.g. 续借 (renewal).",
+  "再试试续借、归还与遗失等具体任务；可补充事实后重新查找。": "Try renewals, returns or loss. Add missing facts and run again.",
+  "原创示例 · 无模型调用": "Sample · no model call",
+  "示例演示 · 不调用 AI": "Recorded example · no AI call",
+  "浏览器中的原创示例。可以使用自己的材料并手动导出。": "Local example. Add your own materials and export explicitly.",
+  "工具没有返回，事情到底做成了吗？": "No receipt. Did it go through?",
+  "沿着一张工单，比较两种策略如何执行、核对与恢复。": "Trace how two strategies act, verify and recover on the same ticket.",
+  "超时策略对照": "Recovery strategy comparison",
+  "重点案例": "Key cases",
+  "响应丢失": "Lost receipt",
+  "权限不足": "Access denied",
+  "版本变化": "Version changed",
+  "正常执行": "Normal run",
+  "缺少目标组": "Missing target team",
+  "查询短暂失败": "Temporary read failure",
+  "查询持续失败": "Persistent read failure",
+  "重复提交": "Duplicate submission",
+  "写入前取消": "Cancelled before write",
+  "批准后版本变化": "Version changed after approval",
+  "执行中断恢复": "Resume interrupted run",
+  "初始化": "Initialize",
+  "查询工单": "Read ticket",
+  "等待批准": "Await approval",
+  "已记录批准": "Approval recorded",
+  "提交变更": "Submit change",
+  "提交变更时没有收到回执。下一步应该重试，还是先核实？": "The submission has no receipt. Retry, or check first?",
+  "返回作品卡": "Back to project",
+  "作品内容与长期偏好分别保存": "Artwork and saved preferences are separate",
+  "含临时试用改动 · 不改变已授权规则": "Trial edits · saved rules unchanged",
+  "当前画布": "Current canvas",
+  "有未应用编辑": "Pending edits",
+  "文案已应用，可以导出。": "Ready to export.",
+  "输入已留在本机；更新后才进入作品。": "Local edits. Apply to update the artwork.",
+  "只存作品快照，不存成审美规则。": "Keeps a snapshot, not a rule.",
+  "还没有候选。换方向前先留一张，最多两张，可随时移除。": "No candidates yet. Keep up to two versions before switching styles.",
+  "作品与授权规则保存在此浏览器，使用本地渲染。": "Art and approved rules stay in this browser.",
+  "只预演小满 ¥85 →": "Try ¥85 for Xiaoman →",
+  "收起预演": "Close trial",
+  "小满已确认": "Confirmed by Xiaoman",
+  "仅预演": "Preview only",
+  "四位虚构成员。": "Four fictional diners.",
+  "先说底线，再看取舍。决定之前，每个人都有最后一票。": "Set hard limits, compare options and let each person confirm.",
+  "把「随便」说清楚。": "What does “anything” mean?",
+  "不限": "Any",
+  "中山路": "Zhongshan Rd",
+  "河西": "Hexi",
+  "不排除": "No exclusions",
+  "烤肉": "Barbecue",
+  "家常菜": "Home cooking",
+  "粤菜": "Cantonese",
+  "面食": "Noodles",
+  "没有特别偏好": "No preference",
+  "安心装修": "Room fit",
+  "先点图上的位置，再把店里看中的两款放在一起比。": "Choose a position on the plan, then compare two candidates.",
+  "当前工作面": "Workspace",
+  "重新保存 PNG": "Save PNG again",
+  "重新保存 SVG": "Save SVG again",
+  "重新保存 文件": "Save file again"
+}))labels.set(zh,en);
 // Translate authored interface labels only. Inputs, documents, artwork, and evidence remain verbatim.
 const original = new WeakMap();
-const ui='button,a,summary,legend,option,label,h1,h2,h3,h4,th,dt,small,[data-ui-label],.fork-table td,.intro p,.trap-entry p,.memory-label';
+const ui='button,a,summary,legend,option,label,h1,h2,h3,h4,th,dt,small,[data-ui-label],.fork-table td,.intro p,.trap-entry p,.memory-label,h1 span,.scenario-choices summary span,.presets button strong,.presets button span,.scenario-current,#modeLabel,#modeDescription,.runtime-badge p,.runtime-content,.section-title .quiet,.field-hint,#evidenceCount,#scopeSummary,#answerStatus,#staleLabel,#linkNotice,.case-picks button,.event-node span,.event-node b,.event-node strong,.intro .eyebrow,.task-sheet .muted,.intro .lead,.rule-preview,.mode-summary,#provenanceDirection,#provenanceTrial,#canvasEditStatus,#canvasEditNote,.candidate-tray p,.layout-warning,.canvas-foot,.runtime-content p,.mode p,.budget-view small,.budget-view label,#trialResult,#trialValue,.measure-label strong,#coverage-count';
 const exclude='svg,textarea,pre,code,[contenteditable=true],.demo-context,[data-zh],.direction-thumbnail,.poster,.evidence-text,#sources,#original,.event-data';
 function translate(value){
  if(labels.has(value))return labels.get(value);
  const rules=[
+  [/^当前构图：(.+) · (.+)$/,(_,style,state)=>'Layout · '+(labels.get(style)||style)+' · '+(state.includes('临时')?'Trial only':state.includes('全局')?'Global rule':'Saved for this scene')],
+  [/^(\d+) 个段落$/,(_,n)=>n+' passage'+(n==='1'?'':'s')],
+  [/^(\d+) → (\d+) 家可行 · (.+)$/,(_,a,b,name)=>a+' → '+b+' options · '+(b==='0'?'No shared match':name)],
+  [/^(\d+) 条写错$/,(_,n)=>n+' contradicted'],
+  [/^普通员工 · (.+) · (原始|修订)$/,(_,d,s)=>'Employee · '+d+' · '+(s==='原始'?'Original':'Revised')],
   [/^单次最长 (\d+)天( · 换个日期核对 →)?$/,(_,n,action)=>`Up to ${n} days${action?' · Compare another date →':''}`],
   [/^已排除的依据（(\d+)）$/,(_,n)=>`Excluded sources (${n})`],
   [/^已失效 · 基于旧条件 (.+)$/,(_,date)=>`STALE · Previous date ${date}`],
@@ -603,7 +690,8 @@ function attributes(){
    const value=el.getAttribute(key);if(!value)continue;
    const record=alternatives.get(el)||{},old=record[key];
    if(old&&value===old.en){if(!en)el.setAttribute(key,old.zh);continue;}
-   if(en&&labels.has(value)){record[key]={zh:value,en:labels.get(value)};alternatives.set(el,record);el.setAttribute(key,labels.get(value));}
+   const replacement=en&&translate(value);
+   if(replacement&&replacement!==value){record[key]={zh:value,en:replacement};alternatives.set(el,record);el.setAttribute(key,replacement);}
   }
  }
 }
@@ -611,10 +699,13 @@ function refresh(){apply(document.body);attributes();}
 document.addEventListener('demo-language',refresh);
 new MutationObserver(entries=>{
  if(document.documentElement.lang!=='en')return;
+ let dirty=false;
  for(const record of entries){
+  if(record.type==="childList"&&record.addedNodes.length)dirty=true;
   if(record.type==='characterData'){const el=record.target.parentElement;if(el?.matches(ui)&&!el.closest(exclude))updateText(record.target,true);}
   else for(const added of record.addedNodes){if(added.nodeType===1)apply(added);else if(added.nodeType===3&&record.target.matches?.(ui)&&!record.target.closest(exclude))updateText(added,true);}
  }
+ if(dirty)attributes();
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
 refresh();
 

@@ -2,7 +2,7 @@ import {scopeDiff,scopeBaseline} from './task-loop.mjs';
 import {TASKS,taskRun} from './task-catalog.mjs';
 import {initializePersonal} from './personal-workbench.mjs?v=20261112-craft1';
 import {openCitation,closeCitation} from './citation-inspector.mjs?v=20261125-focus';
-import {retrieveRun, validateInput, SNAPSHOTS} from './engine.mjs';
+import {retrieveRun, validateInput, validDate, SNAPSHOTS} from './engine.mjs';
 
 const $ = id => document.getElementById(id);
 const labels = {answered: '找到适用依据', insufficient: '资料不足', conflict: '依据冲突', clarify: '需要澄清', failed: '运行失败'};
@@ -29,6 +29,83 @@ function getInput() {
     generation: $('runtime').value === 'model' ? 'model' : 'extractive'};
 }
 
+const cutoverButtons = [...document.querySelectorAll('[data-cutover]')];
+const english = () => document.documentElement.lang === 'en';
+const monitorQuestion = $('question').defaultValue;
+function clearPolicy(){
+  $('policySpread').hidden = true;
+  $('policyStamp').textContent = '';
+  $('policyClause').textContent = '';
+  $('policyWindow').textContent = '';
+}
+function displayPolicy(record){
+  clearPolicy();
+  if (!record || record.mode !== 'original-example' || record.role !== 'employee' ||
+      record.question !== monitorQuestion || record.taskId || record.snapshot !== 'baseline') return;
+  const source = record.citations.find(row => /^MON-[12]:p1$/.test(row.id));
+  const fact = record.facts.find(row => row.facet === 'duration');
+  if (!source || !fact) return;
+  $('policySpread').hidden = false;
+  $('policyStamp').textContent = record.date + '   /   v' + source.version + '   ·   ' + source.id;
+  $('policyClause').textContent = source.quote || source.text;
+  const from = source.effectiveFrom, until = source.effectiveTo;
+  $('policyWindow').textContent = english()
+    ? 'Effective from ' + from + (until ? ' to ' + until + ' (exclusive)' : '') + ' · Original in Chinese'
+    : '自 ' + from + ' 生效' + (until ? '，至 ' + until + ' 前适用' : '');
+
+  $('dayHint').textContent = english() ? 'Recheck across the July 1 change' : '换一天，核对生效版本';
+  for (const b of cutoverButtons) {
+    b.setAttribute('aria-pressed', String(b.dataset.cutover === record.date));
+    b.setAttribute('aria-label', (english() ? 'Check ' : '核对 ') + b.dataset.cutover);
+  }
+}
+function readTrial(){
+  const params = new URLSearchParams(location.search);
+  const versioned = ['v','sample','snapshot','role'].some(key => params.has(key));
+  const date = params.get('date');
+  const unique = ['v','sample','snapshot','role','date','q'].every(k=>params.getAll(k).length<=1);
+  const legacy = params.get('q')?.trim();
+  const known = [...document.querySelectorAll('[data-question]')].some(b=>b.dataset.question===legacy);
+  const valid = unique && (versioned ?
+    params.get('v')==='1' && params.get('sample')==='monitor' && params.get('role')==='employee' &&
+    Object.hasOwn(SNAPSHOTS,params.get('snapshot')) && validDate(date) && !params.has('q') :
+    (!params.has('date') || validDate(date)) && (!params.has('q') || known || legacy==='显示器可以借多久？'));
+  if (!valid) {
+    $('linkNotice').hidden=false;
+    $('linkNotice').textContent='链接条件无效，已打开默认显示器示例。';
+    updatePublicLink(null);
+    return;
+  }
+  if(date) $('date').value=date;
+  if(versioned) $('snapshot').value=params.get('snapshot');
+  if(known) $('question').value=legacy;
+}
+function updatePublicLink(run) {
+  // Share the last completed public monitor check only. A different task or
+  // personal question must not inherit the previous result's address.
+  const url = new URL(location.href);
+  const eligible = $('linkNotice').hidden && run?.mode==='original-example' &&
+    run.role==='employee' && !run.taskId && run.question===monitorQuestion &&
+    validDate(run.date) && Object.hasOwn(SNAPSHOTS,run.snapshot);
+  const params = eligible
+    ? new URLSearchParams({v:'1',sample:'monitor',date:run.date,role:'employee',snapshot:run.snapshot})
+    : new URLSearchParams();
+  for (const [name,allowed] of Object.entries({lang:['zh','en'],palette:['frost','copper','mist','indigo']})) {
+    const value=url.searchParams.get(name);
+    if(allowed.includes(value)) params.set(name,value);
+  }
+  url.search=params.toString();
+  if(url.href!==location.href)window.history.replaceState(window.history.state,'',url);
+}
+for (const button of cutoverButtons) button.onclick = () => {
+  if(busy) return;
+  $('linkNotice').hidden=true;
+  $('date').value = button.dataset.cutover;
+  markStale();
+  run({focus:false});
+  button.focus({preventScroll:true});
+};
+document.addEventListener('demo-language',()=>{if($('stale').hidden)displayPolicy(currentRun);});
 function hidePrivateHistory() {
   const identity = `${$('role').value}:${$('runtime').value}:${$('adminCredential').value}`;
   if (viewerIdentity !== null && identity !== viewerIdentity) {
@@ -37,6 +114,7 @@ function hidePrivateHistory() {
     // Clear all prior result DOM immediately, before any rerun or export is possible.
     previousCompletedRun = scopeBaseline(previousCompletedRun);
     currentRun = null;
+    clearPolicy();
     $('exampleDraft').value='';$('copyExampleAnswer').disabled=true;$('downloadExampleAnswer').disabled=true;
     for (const id of ['excludedSources','citationLinks','retrieval','runDetails','process','historyList']) $(id).replaceChildren();
     $('dateTrial').textContent='按当前条件重新查找';$('excludedPanel').hidden=true;$('taskNext').textContent='';
@@ -66,9 +144,12 @@ function syncSettings() {
 }
 
 function markStale() {
- document.dispatchEvent(new CustomEvent('demo-insight',{detail:['条件已变；重新检索后才能引用新结果。','Conditions changed. Search again before relying on an answer.']}));
   closeCitation();
   if (busy) return;
+  $('linkNotice').hidden=true;
+  updatePublicLink(null);
+  clearPolicy();
+  if(currentRun)document.dispatchEvent(new CustomEvent('demo-insight',{detail:['条件已变，先重新查找再使用新结论。','Conditions changed. Search again to refresh the answer.']}));
   $('stale').hidden = !currentRun;
   $('copyExampleAnswer').disabled=Boolean(currentRun);$('downloadExampleAnswer').disabled=Boolean(currentRun);
   $('error').hidden = true;
@@ -80,6 +161,7 @@ function markStale() {
 
 function setBusy(value) {
   busy = value;
+  for(const button of cutoverButtons) button.disabled=value;
   $('runButton').disabled = value;
   $('runButton').firstChild.textContent = value ? ($('runtime').value === 'model' ? '检索与生成…' : '正在查找…') : '查找依据';
   $('result').setAttribute('aria-busy', String(value));
@@ -144,6 +226,7 @@ async function run({focus = true} = {}) {
     historyIdentity.set(result.id,viewerIdentity);
     history = [structuredClone(result), ...history.filter(r => r.id !== result.id)].slice(0, 5);
     render(result);
+    updatePublicLink(result);
     $('stale').hidden = true;
     if (focus) $('answerHeadline').focus({preventScroll: true});
     $('liveStatus').textContent = `${labels[result.status]}。${result.facts?.[0]?.value ?? ''}`;
@@ -169,6 +252,7 @@ function headline(run) {
 }
 
 function render(run) {
+  displayPolicy(run);
  const fact=run.facts?.find(f=>f.facet==='duration'),source=run.citations?.[0];
  if(fact&&source){document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`${run.date} 适用 v${source.version}，本次借期上限为 ${fact.value}。点引用可核对原句。`,`On ${run.date}, policy v${source.version} applies. Loan limit: ${String(fact.value).replace(/天/g,' days')}. Open the citation to verify.`]}));} else {document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`本次查到 ${run.citations.length} 段可用依据，排除 ${run.excluded?.length||0} 项。核对当前条件下的原因。`,`This search used ${run.citations.length} passages and excluded ${run.excluded?.length||0} items. Inspect the reasons under the current conditions.`]}));}
   $('scopeDiff').textContent=run.scopeDiff?.message||'';$('scopeDiff').hidden=!run.scopeDiff;
@@ -264,7 +348,7 @@ function renderHistory() {
       $('question').value = item.question; $('date').value = item.date; $('snapshot').value = item.snapshot; $('role').value = item.role;
       $('runtime').value = item.mode === 'original-example' ? 'example' : item.generation === 'model' ? 'model' : 'api';
       syncSettings(); $('stale').hidden = true; $('error').hidden = true;
-      render(currentRun); $('answerHeadline').focus({preventScroll: true});
+      $('linkNotice').hidden=true;render(currentRun);updatePublicLink(currentRun); $('answerHeadline').focus({preventScroll: true});
     }); holder.append(button);
   }
 }
@@ -306,8 +390,8 @@ async function initialize() {
   initializeTasks();initializePersonal();
   $('dateTrial').onclick=()=>{
     if(!currentRun){run();return;}
-    $('date').value=$('date').value==='2026-05-01'?'2026-10-28':'2026-05-01';
-    const link=new URL(location.href);link.searchParams.set('date',$('date').value);window.history.replaceState(window.history.state,'',link);
+    $('date').value=$('date').value<'2026-07-01'?'2026-10-28':'2026-05-01';
+    $('linkNotice').hidden=true;
     markStale();
     $('exampleAnswerPane').scrollIntoView({block:'center'});
     $('staleRerun').focus({preventScroll:true});
@@ -329,9 +413,7 @@ async function initialize() {
         }
       } catch { /* static preview: remain in explicitly labelled example mode */ }
     }
-    const requested=new URLSearchParams(location.search),date=requested.get('date'),question=requested.get('q')?.trim();
-    if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date)){const day=new Date(date+'T00:00:00Z');if(Number.isFinite(day.valueOf())&&day.toISOString().slice(0,10)===date)$('date').value=date;}
-    if(question&&question.length<=500)$('question').value=question;
+    readTrial();
     syncSettings(); await run({focus: false});
   } catch (error) { setBusy(false); showError(error.message); $('answerHeadline').textContent = '资料暂时无法读取'; }
 }

@@ -24,3 +24,15 @@ button:active:not(:disabled){transform:scale(.98);transition-duration:70ms}
 .series-nav{display:flex;gap:.65rem}.series-nav [aria-current]{text-decoration:underline}
 .mast{flex-wrap:wrap;gap:.6rem}.intro #spotlight{margin-top:.5rem}.menu-grid.three-rules,#menus.three-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:640px){#menus.three-rules{grid-template-columns:1fr}.mast .series-nav{order:4;width:100%}}
+
+.script-line .timing-note{display:block;max-width:54ch;margin:10px 0 6px;padding-left:12px;border-left:2px solid currentColor;font:500 14px/1.7 var(--sans);color:var(--red);overflow-wrap:anywhere}
+#retry-example{max-width:780px;margin:0 auto 1.8rem;scroll-margin-top:70px}
+#retry-example .retry-summary{font-weight:650;font-variant-numeric:tabular-nums;font-size:clamp(16px,2.2vw,22px)}
+.retry-scroll{max-width:100%;overflow-x:auto;margin-bottom:1.2rem}
+.retry-scroll table{width:100%;border-collapse:collapse;font:14px/1.45 var(--mono);font-variant-numeric:tabular-nums}
+.retry-scroll :is(th,td){text-align:right;border-bottom:1px solid var(--line);padding:.48rem .25rem;white-space:nowrap}
+.retry-scroll th:first-child{text-align:left;font-family:var(--sans);font-weight:540}
+.retry-scroll small{display:block;font-size:11px;color:var(--mute)}
+.retry-scroll tr[data-event="failed"]{background:var(--tint)}
+.retry-scroll .empty{color:var(--mute)}.retry-scroll .refund{color:var(--accent);font-weight:700}.retry-scroll .expired{color:var(--red);font-weight:700}
+@media(max-width:480px){.retry-scroll table{font-size:12px}.retry-scroll :is(th,td){padding-inline:.12rem}}

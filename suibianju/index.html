@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="随便局：把随便说清楚。一个聚餐协商的单人模拟体验，表达条件、发现冲突、共同确认。">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>随便局 · 把「随便」说清楚</title><link rel="stylesheet" href="style.css?v=20261125-focus"><link rel="stylesheet" href="table.css?v=20261125-focus">
+  <title>随便局 · 把「随便」说清楚</title><link rel="stylesheet" href="style.css?v=20261212"><link rel="stylesheet" href="table.css?v=20261212">
 <link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script></head>
 <body><div class="demo-context" data-demo-card="suibianju" data-guide-zh="预演小满的预算，看看第一家可选餐厅需要什么条件。" data-guide-en="Preview one budget change to find the first restaurant the whole group can accept."><div class="context-row"><a href="/works/#project-suibianju">← 返回作品卡</a><strong>Dinner Table</strong><button type="button" aria-label="Switch to English">EN</button></div><output aria-live="polite">预演小满的预算，看看第一家可选餐厅需要什么条件。</output></div>
   <a class="skip" href="#main">跳到体验</a>
@@ -12,7 +12,9 @@
   <main id="main">
     <section class="intro">
       <div><h1>随便局 <span>把「随便」说清楚。</span></h1><p>先说底线，再看取舍。决定之前，每个人都有最后一票。</p></div>
-      <div id="budgetTrial" hidden><label>小满愿意花多少？ ¥<output id="trialValue">40</output><input id="trialBudget" type="range" min="40" max="140" step="5" value="40"></label><p id="trialResult" role="status"></p></div><div class="mode"><button id="quick" class="primary" type="button">开始快速体验</button></div>
+      <div id="budgetTrial" hidden>
+        <div class="budget-view"><span><small>小满已确认</small> <b id="confirmedBudget">—</b></span>
+        <span><label for="trialBudget">仅预演</label> <b>¥<output id="trialValue" for="trialBudget">85</output></b></span></div><input id="trialBudget" type="range" min="40" max="140" step="5" value="85"><p id="trialResult" role="status"></p></div><div class="mode"><button id="quick" class="primary" type="button">开始快速体验</button></div>
     </section>
     
     
@@ -21,5 +23,5 @@
     <details id="mechanism" class="boundary"><summary>机制与边界说明</summary><p>未知价格、排队、营业状态、距离都不会被补写。硬条件必须全部满足；没有交集时，请成员自愿调整，系统不会偷偷放宽。</p><p>本演示把内容保存在当前浏览器，24 小时到期，页面打开时会检查并清除，也可立即删除。同机使用者及同源脚本可能读到内容，请只用虚构信息。真实多人需要接口权限保护，小群体仍可能推断部分偏好，不承诺绝对匿名。</p><div class="actions"><button id="delete" type="button">删除本地演示</button><a href="./docs/PRD.md">阅读精简 PRD</a></div></details>
   </main>
   <footer>随便说，认真听。<span>一个仍在验证产品假设的个人项目。</span></footer>
-  <script type="module" src="app.mjs?v=20261125-focus"></script>
+  <script type="module" src="app.mjs?v=20261212"></script>
 </body></html>

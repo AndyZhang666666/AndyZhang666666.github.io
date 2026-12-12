@@ -13,7 +13,7 @@
 
 
 
-  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261125-focus"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script></head>
+  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261212-review"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script></head>
   <body><div class="demo-context" data-demo-card="taste" data-guide-zh="换一套构图，再只换字体，比较哪一个变化影响你的选择。" data-guide-en="Switch composition, then compare fonts with the rest of the poster held constant."><div class="context-row"><a href="/works/#project-taste">← 返回作品卡</a><strong>TasteRoom</strong><button type="button" aria-label="Switch to English">EN</button></div><output aria-live="polite">换一套构图，再只换字体，比较哪一个变化影响你的选择。</output></div>
     <header>
 
@@ -36,6 +36,7 @@
     <main>
 
       
+      <div id="styleOffer" hidden role="status"><span></span><button id="applyLink"></button><button id="keepCanvas"></button></div>
       <p id="storageNotice" role="status" hidden></p>
 
       <div class="mobile-nav">
@@ -63,7 +64,7 @@
               <div class="export-bar"><span id="runState">临时画布</span><button type="button" id="quickDirections" aria-expanded="false" aria-controls="directionGallery">更换构图 <span aria-hidden="true">▾</span></button><div class="history-tools"><button id="undo" aria-label="撤回上一步">↶ <span>撤回</span></button><button id="redo" aria-label="重做">↷ <span>重做</span></button></div><button id="exportPng" class="primary-export">导出 PNG <span aria-hidden="true">↗</span></button><details class="format-menu"><summary aria-label="其他导出格式">更多格式</summary><div><button id="exportPoster">导出 SVG</button><p>可编辑的矢量文字；不含偏好记录。</p></div></details></div>
             </div>
             
-            <p id="latestExport" class="latest-export" role="status" hidden>文件已生成。<a id="latestDownloadLink">重新保存文件</a> · 后续改动不会改变此文件。</p>
+            <p id="latestExport" class="latest-export" role="status" hidden><span id="exportStamp"></span><a id="latestDownloadLink">重新保存文件</a></p>
             <div class="mobile-work-mode" aria-label="当前工作面"><button type="button" id="mobileCanvas" aria-pressed="true">画布与对照</button><button type="button" id="mobileEdit" aria-pressed="false">编辑内容 <span id="mobileDirty" hidden>●</span></button></div><div class="canvas-provenance" id="canvasProvenance" role="status"><span id="provenanceDirection"></span><span id="provenanceTrial"></span><button type="button" id="restoreSceneDirection" hidden>恢复本场景已记方向</button></div>
             <div class="creation-board">
             <section class="poster-content-editor" aria-label="作品编辑栏"><div class="editor-heading"><span class="studio-eyebrow">THIS ARTWORK</span><h3>作品编辑</h3><p>先做好这一张，再决定记住什么。</p></div><section class="design-directions" aria-label="当前设计方向"><p id="directionStatus" class="hint"></p><p id="directionCapacity" class="hint"></p><button id="openDirections" type="button" hidden aria-expanded="false" aria-controls="directionGallery">更换构图</button></section><form id="posterContentForm"><details class="editor-group content-group" open><summary><span>内容</span><small>标题 · 说明 · 活动信息</small></summary><div class="editor-group-body"><label>内容起点<select id="contentPreset"><option value="custom">自己的内容</option><option value="0">展映活动</option><option value="1">公开招募</option><option value="2">产品分享会</option></select></label><label>标题（最多四行）<textarea id="editTitle" maxlength="120" rows="2" required></textarea></label><label>副文案（最多四行）<textarea id="editSubtitle" maxlength="180" rows="2" required></textarea></label><details class="event-details"><summary>活动信息（选填）</summary><label>活动类别<input id="editCategory" maxlength="32" required></label><label>落款<input id="editFooter" maxlength="40" required></label><label>日期与时间<input id="editWhen" maxlength="100" placeholder="例如：周六 19:30"></label><label>地点<input id="editWhere" maxlength="100" placeholder="例如：城市放映室"></label><label>行动说明<input id="editAction" maxlength="100" placeholder="例如：自由入场 · 请提前报名"></label></details></div></details><details class="editor-group image-group"><summary><span>图片与尺寸</span><small>本机图片 · 三种比例</small></summary><div class="editor-group-body"><fieldset class="artwork-settings"><legend class="sr-only">图片与尺寸</legend><label>成品尺寸<select id="artboardFormat"><option value="portrait">竖版海报 · 900 × 1200</option><option value="square">方形分享 · 1080 × 1080</option><option value="landscape">横版展示 · 1600 × 900</option></select></label><label class="image-upload">添加自己的主图<input id="posterImage" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="imageStatus" role="status">JPG / PNG / WebP，最大5MB，只在本机处理。</p><div id="imageAdjustments" hidden><label>图片裁切<select id="imageFit"><option value="fill">填满区域</option><option value="fit">保留完整图片</option></select></label><label>水平焦点 <input type="range" id="imageX" min="0" max="100" value="50"></label><label>垂直焦点 <input type="range" id="imageY" min="0" max="100" value="50"></label><button type="button" id="removeImage">移除本张主图</button></div></fieldset></div></details><details class="type-controls"><summary><span>排版</span><small>字号 · 换行 · 密度</small></summary><label>标题字号 <output id="titleScaleValue">100%</output><input type="range" id="titleScale" min="65" max="130" step="5" value="100"></label><label>换行方式<select id="lineBreaks"><option value="auto">自动平衡；保留手动换行</option><option value="manual">只使用我输入的换行</option></select></label><label>信息密度<select id="densityControl"><option value="compact">紧凑</option><option value="balanced">均衡</option><option value="airy">大留白</option></select></label></details><p id="contentStatus" role="status">只改本张内容，不从文案推断你的偏好。</p><div class="mobile-editor-actions"><button type="submit" id="mobileApply">更新并查看画布</button><button type="button" id="mobileBackCanvas">返回画布，保留编辑</button></div></form></section>
@@ -195,7 +196,7 @@
       <section class="scene-differences" aria-labelledby="sceneDifferenceTitle"><h3 id="sceneDifferenceTitle">差异来自哪里</h3><p id="sceneComparisonSummary"></p><ul id="sceneComparisonDifferences"></ul></section>
       <p class="scene-preview-boundary">这里只读预览，不切换当前场景、不修改规则。关闭后继续原作品；尚未点「更新画布」的输入仍留在编辑栏。</p>
     </dialog>
-    <script type="module" src="app.js?v=20261125-focus"></script>
+    <script type="module" src="app.js?v=20261212-review"></script>
     <script type="module" src="demo-help.js?v=20261103-clarity4"></script>
   </body>
 </html>

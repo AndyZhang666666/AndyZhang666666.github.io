@@ -7,3 +7,16 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 #fork{padding:14px 0;border-block:1px solid currentColor}#fork h2{margin:0 0 8px}.fork-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:12px}.fork-table td,.fork-table th{border-bottom:1px solid #a5aaa5;padding:6px;text-align:left}.fork-table tbody tr:nth-child(3){border-left:3px solid #ac582e}.fork-table .verified{color:#266443}.fork-table .uncertain{color:#993e31}:root {font-variant-numeric:tabular-nums}button {transition:transform 200ms ease-out}button:active:not(:disabled){transform:scale(.98);transition-duration:70ms}.runtime-badge {position:relative;font:12px/1.5 ui-monospace,monospace; margin-inline-start:auto}.runtime-badge summary{cursor:pointer;min-height:32px;display:flex;align-items:center}.runtime-badge[open]>p,.runtime-badge[open]>.runtime-content{position:absolute;right:0;z-index:20;width:min(280px,78vw);padding:12px;background:Canvas;color:CanvasText;border:1px solid currentColor}@media(prefers-reduced-motion:reduce){button{transition:none}button:active:not(:disabled){transform:none}}
+
+#fork .fork-choice {min-height:44px; width:auto; margin:4px 10px 4px 0; max-width:100%;font-size:16px}
+#fork .fork-note {padding-block:.65rem; font-size:14px;line-height:1.55;margin:0}
+#fork .fork-table {table-layout:fixed}
+#fork .fork-table th:first-child {width:22%}
+#fork .fork-table :is(td,th) {overflow-wrap:anywhere;vertical-align:top}
+@media(max-width:600px){
+ .site-header {padding-block:4px;min-height:46px}
+ main .intro {padding-block:10px}
+ main .intro>p:not(:first-of-type) {display:none}
+ #fork .fork-choice,#fork .primary {width:100%;margin:2px 0}
+ #fork .fork-table :is(td,th) {padding:7px 4px;font-size:13px}
+}

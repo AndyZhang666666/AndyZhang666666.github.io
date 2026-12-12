@@ -55,10 +55,21 @@ $('spotlight').onclick=()=>{
  let panel=document.querySelector('#retry-example');
  if(!panel){panel=document.createElement('section');panel.id='retry-example';panel.className='ledger';$('app').before(panel);}
  const labels={hold:t('预留','Reserve'),done:t('结算','Settle'),failed:t('失败返还','Failure refund')};
- panel.innerHTML='<h2>'+t('第二镜的两次尝试','Two attempts at shot two')+'</h2><p>'+t('独立示例账本','Example ledger')+' · '+t('已结算','Settled')+' '+r.charged+' CR · '+t('到期作废','Expired')+' '+r.expired+' CR</p><ol>'+r.events.map(e=>'<li>'+e.day+' · '+e.id+' · '+labels[e.action]+' '+(e.charged??(e.gift??0)+(e.paid??0))+' CR'+(e.action==='failed'?' · '+t('过期','Expired')+' '+e.expired+' / '+t('退回','Returned')+' '+(e.returnedGift+e.returnedPaid):'')+'</li>').join('')+'</ol><button>'+t('返回我的报价','Return to my quote')+'</button>';
+ const totals=r.events.reduce((sum,e)=>sum+(e.returnedGift||0)+(e.returnedPaid||0),0);
+ const money=(n,kind)=>n?'<td class="'+kind+'">'+n+'</td>':'<td class="empty">–</td>';
+ const records=r.events.map(e=>{
+   const held=e.action==='hold'?e.gift+e.paid:0;
+   return '<tr data-event="'+e.action+'"><th scope="row">'+esc(e.id)+' · '+labels[e.action]+'<small>'+e.day+' · '+t('第 ','Attempt ')+e.attempt+t(' 次','')+'</small></th>'+
+     money(held,'held')+money(e.charged,'settled')+money((e.returnedGift||0)+(e.returnedPaid||0),'refund')+money(e.expired,'expired')+'</tr>';
+ }).join('');
+ panel.innerHTML='<h2>'+t('第二镜的两次尝试','Two attempts at shot two')+'</h2><p>'+t('独立示例账本 · 下方个人报价保持不变。','Example ledger · Your quote below is unchanged.')+'</p>'+
+   '<p class="retry-summary">'+t('实扣','Charged')+' '+r.charged+' CR · '+t('退回','Returned')+' '+totals+' CR · '+t('到期作废','Expired')+' '+r.expired+' CR</p>'+
+   '<p>'+t('第二镜失败时，预留的赠分已过期。只有付费积分退回，重试需再次预留。','When shot two failed, its reserved gift credits had expired. Only paid credits returned. The retry required a fresh hold.')+'</p>'+
+   '<div class="retry-scroll" tabindex="0"><table><thead><tr>'+[t('镜头 / CR','Shot / CR'),t('预留','Held'),t('实扣','Paid'),t('退回','Back'),t('过期','Expired')].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+records+'</tbody></table></div>'+
+   '<button>'+t('返回我的报价','Return to my quote')+'</button>';
  panel.querySelector('button').onclick=()=>{panel.remove();document.dispatchEvent(new CustomEvent('demo-insight',{detail:null}));$('spotlight').focus();};
  panel.scrollIntoView({block:'center'});
 };
-startPage(render);
+startPage(()=>{render();if($('retry-example'))$('spotlight').click();});
 
 if(new URLSearchParams(location.search).get('example')==='retry')$('spotlight').click();

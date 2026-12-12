@@ -26,7 +26,7 @@ document.addEventListener('keydown',()=>{keyboardInput=true;});document.addEvent
 const detailIds=['editWhen','editWhere','editAction'],detailKeys=['when','where','action'];
 const eventPresets=[{when:'周六 19:30',where:'城市放映室',action:'自由入场 · 请提前报名'},{when:'周日 14:00',where:'街角书店',action:'带一本旧书，换一个故事'},{when:'周五 16:00',where:'团队交流室',action:'面向所有好奇产品的人'}];
 let explorer=null,activePath="create",candidates=[],importDraft=null;
-let feedbackHints=null,lastFeedback=null,editorDraft=null,lastDownloadUrl=null,restoredCanvas=false;
+let feedbackHints=null,lastFeedback=null,editorDraft=null,lastDownloadUrl=null,exportedArt=null,restoredCanvas=false;
 // Existing memories survive; a fresh session starts with an editable Swiss canvas.
 if(room.round!==2){room.round=2;room.canvas.artDirection='swiss';room.base.artDirection='swiss';}
 function displayedRoom(){return visibleRoom(room,comparison,comparisonSide);}
@@ -49,7 +49,7 @@ const esc = (s) =>
   );
 try {
   const raw=localStorage.getItem(STORE);room.restore(raw);
-  const saved=JSON.parse(raw||"null");room.artwork=normalizeArtwork(saved?.artwork);if(saved?.editorDetails&&detailKeys.every(k=>typeof saved.editorDetails[k]==='string'&&saved.editorDetails[k].length<=100))editorDetails=saved.editorDetails;if(Array.isArray(saved?.editorDraft)&&saved.editorDraft.length===4&&saved.editorDraft.every(s=>typeof s==='string'&&s.length<=180))editorDraft=saved.editorDraft;candidates=Array.isArray(saved?.candidates)?saved.candidates.filter(validCandidate).slice(0,2):[];if(saved?.draftCanvas&&Object.entries(saved.draftCanvas).every(([d,v])=>validChoice(d,v))){room.canvas={...room.canvas,...saved.draftCanvas};restoredCanvas=true;}
+  const saved=JSON.parse(raw||"null");room.artwork=normalizeArtwork(saved?.artwork);if(saved?.editorDetails&&detailKeys.every(k=>typeof saved.editorDetails[k]==='string'&&saved.editorDetails[k].length<=100))editorDetails=saved.editorDetails;if(Array.isArray(saved?.editorDraft)&&saved.editorDraft.length===4&&saved.editorDraft.every(s=>typeof s==='string'&&s.length<=180))editorDraft=saved.editorDraft;candidates=Array.isArray(saved?.candidates)?saved.candidates.filter(validCandidate).slice(0,2):[];if(saved?.draftCanvas&&Object.entries(saved.draftCanvas).every(([d,v])=>validChoice(d,v))){room.canvas={...room.canvas,...saved.draftCanvas};room.base={...room.canvas};restoredCanvas=true;}
 } catch {
   storageOK = false;
 }
@@ -167,6 +167,32 @@ function renderLogs() {
       .join("") ||
     '<p class="empty">还没有调用。每一条记录都来自实际状态变化。</p>';
 }
+const linkedStyle=new URLSearchParams(location.search);
+const linkedDirection=linkedStyle.get('direction');
+const badStyle=['v','direction'].some(k=>linkedStyle.getAll(k).length>1) ||
+ (linkedStyle.has('v')&&linkedStyle.get('v')!=='1') ||
+ (linkedStyle.has('direction')&&!Object.hasOwn(DIRECTIONS,linkedDirection));
+const publicStyles=new Set(['swiss']);
+let lastStyle=null,wasComparing=false;
+const styleNames={swiss:'Swiss',deconstructed:'Deconstructivist',editorial:'Editorial',bauhaus:'Bauhaus',japanese:'Japanese minimal',risograph:'Two-ink print',free:'Custom'};
+function syncStyle(direction){
+  $('#directionPreview').dataset.style=direction;
+  if(comparison){wasComparing=true;return;}
+  if(!wasComparing&&lastStyle===direction)return;
+  lastStyle=direction;wasComparing=false;
+  // Only styles explicitly tried in this tab can enter a share URL.
+  const url=new URL(location.href);
+  if(publicStyles.has(direction)&&Object.hasOwn(DIRECTIONS,direction)){
+    url.searchParams.set('v','1');url.searchParams.set('direction',direction);
+  }else{
+    url.searchParams.delete('v');url.searchParams.delete('direction');
+  }
+  if(location.protocol!=='file:'&&url.href!==location.href)history.replaceState(history.state,'',url);
+  document.dispatchEvent(new CustomEvent('demo-insight',{detail:[
+    '当前画布 · '+(DIRECTIONS[direction]?.name||'自由参数')+'。切换构图不改变授权。',
+    'Canvas · '+styleNames[direction]+'. Changing layouts does not grant permission.'
+  ]}));
+}
 function render() {
   if(comparison&&!comparisonIsCurrent(room,comparison)){comparison=null;comparisonSide=null;}
   const ready = !explorer;
@@ -191,9 +217,11 @@ function render() {
   $("#posterSub").innerHTML = c[2].split(/<br\s*\/?\s*>|\n/i).map(esc).join('<br>');
   $("#posterFooter").textContent = c[3];
   const direction=shown.canvas.artDirection||'free',visual=$('#directionPreview');
+  syncStyle(direction);
   $('#canvasTitle').textContent=direction==='free'?'自由参数 · 当前画布':OPTIONS.artDirection[direction]+' · 当前画布';
   visual.hidden=false;p.hidden=true;
   const stamp=JSON.stringify([shown.canvas,room.posterSettings,c,artworkSignature(room.artwork),!!room.artwork.image?.dataUrl]);
+  if(exportedArt)showExportState(stamp);
   if(stamp!==artworkFingerprint){artworkFingerprint=stamp;visual.innerHTML=posterSvg(shown,c);const object=visual;object.getAnimations().forEach(a=>a.cancel());if(!keyboardInput&&!matchMedia('(prefers-reduced-motion:reduce)').matches)object.animate([{opacity:.65,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.16,1,.3,1)'});}
   $$('[data-direction]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.direction===direction));b.disabled=!!room.pending});
   const directionRule=room.effective().find(m=>m.dimension==='artDirection'&&m.preference===direction&&m.type==='explicit');
@@ -561,9 +589,19 @@ $('#directDimension').onchange=directValues;directValues();
 $('#applyDirect').onclick=()=>{stop();comparison=null;comparisonSide=null;trialParameter(room,$('#directDimension').value,$('#directValue').value);render();speak('只试用当前参数；导出使用当前画布，没有新增长期规则。');};
 $('#saveDirect').onclick=()=>openRule($('#directDimension').value,$('#directValue').value);
 $('#undoMemory').onclick=()=>{if(!memoryUndo)return;stop();const snapshot=memoryUndo;memoryUndo=null;restorePreferenceSnapshot(room,snapshot);comparison=null;comparisonSide=null;render();speak('上次记忆操作已撤回。当前作品、文案和临时参数保持，不会被授权撤销删除。');};
-function download(name,type,text){if(lastDownloadUrl)URL.revokeObjectURL(lastDownloadUrl);lastDownloadUrl=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type}));const link=$('#latestDownloadLink');link.href=lastDownloadUrl;link.download=name;link.textContent='重新保存 '+(name.endsWith('.png')?'PNG':name.endsWith('.svg')?'SVG':'文件');$('#latestExport').hidden=false;link.click();}
+function showExportState(stamp){
+  const en=document.documentElement.lang==='en';
+  const file=exportedArt;
+  const name=en?styleNames[file.direction]:(DIRECTIONS[file.direction]?.name||'自由参数');
+  $('#exportStamp').textContent=(en?'Last export · ':'上次导出 · ')+name+' · '+file.size+
+    (stamp===file.stamp?(en?' · matches canvas ':' · 与当前画布一致 '):(en?' · earlier canvas ':' · 画布已更改 '));
+}
+function download(name,type,text,art=null){
+ exportedArt=art;
+ if(art)showExportState(artworkFingerprint);else $('#exportStamp').textContent='';
+ if(lastDownloadUrl)URL.revokeObjectURL(lastDownloadUrl);lastDownloadUrl=URL.createObjectURL(text instanceof Blob?text:new Blob([text],{type}));const link=$('#latestDownloadLink');link.href=lastDownloadUrl;link.download=name;link.textContent='重新保存 '+(name.endsWith('.png')?'PNG':name.endsWith('.svg')?'SVG':'文件');$('#latestExport').hidden=false;link.click();}
 $('#exportBrief').onclick=()=>{if(room.pending||running)return;download('偏爱实验室-偏好说明书.md','text/markdown;charset=utf-8',briefMarkdown(room));speak('说明书已导出，线索和明确规则分开列出；其中可能包含你输入的反馈，请自行保管。');};
-async function exportArtwork(format){if(room.pending||running||!layoutStatus(displayedRoom(),room.draftContent||content[room.content%content.length]).ok)return;const current=room.draftContent||content[room.content%content.length];if(format==='svg'){download('偏爱实验室-风格海报.svg','image/svg+xml;charset=utf-8',posterSvg(displayedRoom(),current));speak('已生成当前画布的 SVG；保留可编辑文字，不含私人反馈或记忆。');return;}const button=$('#exportPng'),exportSize=ARTBOARDS[room.artwork.format];button.disabled=true;button.textContent='正在生成…';try{const blob=await posterPng(displayedRoom(),current);download('偏爱实验室-海报.png','image/png',blob);speak(`已生成 ${exportSize.width} × ${exportSize.height} PNG；图片不含私人反馈或记忆。`);}catch(e){speak(e.message);}finally{button.textContent='导出 PNG ↗';render();}}
+async function exportArtwork(format){if(room.pending||running||!layoutStatus(displayedRoom(),room.draftContent||content[room.content%content.length]).ok)return;const current=room.draftContent||content[room.content%content.length];const board=ARTBOARDS[room.artwork.format],art={stamp:artworkFingerprint,direction:displayedRoom().canvas.artDirection||'free',size:board.width+'×'+board.height};if(format==='svg'){download('偏爱实验室-风格海报.svg','image/svg+xml;charset=utf-8',posterSvg(displayedRoom(),current),art);speak('已生成当前画布的 SVG；保留可编辑文字，不含私人反馈或记忆。');return;}const button=$('#exportPng'),exportSize=ARTBOARDS[room.artwork.format];button.disabled=true;button.textContent='正在生成…';try{const blob=await posterPng(displayedRoom(),current);download('偏爱实验室-海报.png','image/png',blob,art);speak(`已生成 ${exportSize.width} × ${exportSize.height} PNG；图片不含私人反馈或记忆。`);}catch(e){speak(e.message);}finally{button.textContent='导出 PNG ↗';render();}}
 function copyDirty(){return hasUnappliedCopy(room.draftContent||content[room.content%content.length],room.artwork.details,editorDraft,editorDetails);}
 function syncEditStatus(){const dirty=copyDirty();$('.canvas-update-bar').classList.toggle('is-dirty',dirty);$('#mobileDirty').hidden=!dirty;$('#canvasEditStatus').textContent=dirty?'有未应用编辑':'当前画布';$('#canvasEditNote').textContent=dirty?'输入已留在本机；更新后才进入作品。':'文案已应用，可以导出。';}
 function requestExport(format){if(copyDirty()){exportRequest=format;$('#unappliedExportError').textContent='';$('#unappliedExportDialog').showModal();}else exportArtwork(format);$('.format-menu').open=false;}
@@ -586,13 +624,12 @@ $('#posterContentForm').onsubmit=e=>{e.preventDefault();if(applyContent()&&e.sub
 function setMobileMode(editing){document.body.classList.toggle('mobile-editing',editing);$('#mobileCanvas').setAttribute('aria-pressed',String(!editing));$('#mobileEdit').setAttribute('aria-pressed',String(editing));const target=editing?$('.poster-content-editor'):$('.canvas-update-bar');target.scrollIntoView({block:'start',behavior:'instant'});if(!editing)$('#mobileCanvas').focus({preventScroll:true});}
 $('#mobileEdit').onclick=()=>setMobileMode(true);$('#mobileCanvas').onclick=()=>setMobileMode(false);$('#mobileBackCanvas').onclick=()=>setMobileMode(false);
 function previewDirection(value){
-  const names={swiss:'Swiss',deconstructed:'Deconstructivist',editorial:'Editorial',bauhaus:'Bauhaus',japanese:'Japanese minimal',risograph:'Risograph',free:'Custom'};
   if(!validChoice('artDirection',value)||room.pending)return;
   stop();comparison=null;comparisonSide=null;room.round=2;explorer=null;
   trialParameter(room,'artDirection',value);room.log('preview_direction',{direction:value,persisted:false});
-  const link=new URL(location.href);link.searchParams.set('direction',value);history.replaceState(history.state,'',link);
+  publicStyles.add(value);
+  $('#styleOffer').hidden=true;
   closeDirectionLibrary();
-  document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`已试用「${DIRECTIONS[value]?.name||'自由参数'}」。改变的是构图；文案与已授权规则保留。`,`Trying ${names[value]}. The composition changed; the copy and saved preferences are intact.`]}));
   render();syncContentEditor();speak('只切换本张构图；其他参数和长期记忆不变。可继续编辑、比较或导出。');
 }
 function renderDirections(c){
@@ -621,12 +658,30 @@ $('#exportBriefJson').onclick=()=>{if(room.pending||running)return;download('偏
 $('#importBrief').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>262144)throw Error('说明书最大 256 KB。');importDraft=parseBrief(await file.text());const preview=importPreview(room,importDraft);$('#importSummary').innerHTML=preview.map(rule=>`<p><strong>${esc(names[rule.dimension])}：${esc(OPTIONS[rule.dimension][rule.value])}</strong><span>${esc(ctx[rule.scope])} · ${esc(rule.status)}</span><small>替换：${rule.replaces.length?rule.replaces.map(old=>esc(OPTIONS[old.dimension][old.value])).join('、'):'无同场景旧规则'}</small></p>`).join('');$('#importDialog').showModal();}catch(error){importDraft=null;speak(error.message)}finally{e.target.value='';}};
 $('#cancelImport').onclick=()=>{importDraft=null;$('#importDialog').close();};
 $('#confirmImport').onclick=()=>{if(!importDraft)return;try{stop();memoryUndo=JSON.stringify(room);const count=applyBrief(room,importDraft);comparison=null;comparisonSide=null;importDraft=null;$('#importDialog').close();render();speak(`已导入 ${count} 条规则，按当前场景应用；文案没有变化，可撤回本次导入。`);}catch(error){speak(error.message);$('#importDialog').close();}};
+// Opening a public link must never replace a saved artwork.
+if(!badStyle && linkedDirection && (!restoredCanvas||room.canvas.artDirection===linkedDirection))publicStyles.add(linkedDirection);
+if(!restoredCanvas&&!badStyle&&linkedDirection&&room.canvas.artDirection!==linkedDirection){
+  trialParameter(room,'artDirection',linkedDirection);
+}
+const offer=$('#styleOffer');
+if(badStyle||(restoredCanvas&&linkedDirection&&linkedDirection!==room.canvas.artDirection)){
+  offer.hidden=false;
+  const updateOffer=()=>{
+    const en=document.documentElement.lang==='en';
+    offer.querySelector('span').textContent=badStyle
+      ?(en?'Invalid layout link. Your canvas is unchanged.':'构图链接无效，已保留当前画布。')
+      :(en?'Restored the local canvas. Try '+styleNames[linkedDirection]+'?':'已恢复本机画布。试用链接中的「'+DIRECTIONS[linkedDirection].name+'」？');
+    $('#applyLink').hidden=badStyle;
+    $('#applyLink').textContent=en?'Try layout':'试用构图';
+    $('#keepCanvas').textContent=en?'Keep canvas':'保留当前';
+  };
+  document.addEventListener('demo-language',updateOffer);
+  updateOffer();
+  $('#applyLink').onclick=()=>previewDirection(linkedDirection);
+  $('#keepCanvas').onclick=()=>{offer.hidden=true;$('#quickDirections').focus({preventScroll:true});};
+}
 render();
 syncContentEditor();
-// A portfolio link may open a composition directly; this is a preview, never consent to memory.
-const linkedDirection=new URLSearchParams(location.search).get('direction');
-const navigationType=performance.getEntriesByType('navigation')[0]?.type;
-if(linkedDirection&&validChoice('artDirection',linkedDirection)&&!(restoredCanvas&&['reload','back_forward'].includes(navigationType)))previewDirection(linkedDirection);
 
 $('#rememberFeedback').onclick=()=>{if(lastFeedback)openRule(lastFeedback.dimension,lastFeedback.value);};
 document.addEventListener('click',e=>{
