@@ -1,0 +1,188 @@
+.materials,
+.materials .pageproof > div,
+.ai,
+.ai .checkrow span,
+.ai .entry {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.materials .material-loader {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 0 0.95rem;
+}
+.materials .filepick {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.95rem;
+  margin: 0;
+  cursor: pointer;
+}
+.materials .filepick:hover {
+  color: var(--green);
+  background: var(--paper);
+}
+.materials .filepick:focus-within {
+  outline: 3px solid #43806e;
+  outline-offset: 4px;
+}
+.materials .filepick:has(input:disabled) {
+  opacity: 0.6;
+}
+.materials .filepick input {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+.materials .material-form,
+.ai fieldset {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: none;
+}
+.materials .pageproof {
+  display: grid;
+  grid-template-columns: minmax(110px, 24%) minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.materials .pageproof > div:first-child {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+}
+.materials .pageproof .material-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.45rem;
+  cursor: zoom-in;
+}
+.materials .material-thumb img {
+  width: 100%;
+  height: auto;
+  max-height: 12rem;
+  object-fit: contain;
+}
+.materials .pageproof textarea {
+  min-height: 7.2rem;
+}
+.material-conflict {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+.materials .material-viewer {
+  width: min(94vw, 1100px);
+  max-width: 94vw;
+  max-height: 92dvh;
+  padding: 0.7rem;
+  border: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 0.8rem;
+}
+.material-viewer::backdrop {
+  background: rgba(18, 30, 24, 0.72);
+}
+.material-viewer .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  padding-bottom: 0.6rem;
+}
+.material-viewer [role="region"] {
+  overflow: auto;
+  max-height: 72dvh;
+  overscroll-behavior: contain;
+  background: #e6e6df;
+}
+.materials .material-viewer img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+}
+.ai .ai-offline p {
+  margin: 0.65rem 0;
+}
+.ai fieldset:is(.ai-choose, .ai-output) {
+  margin: 0.9rem 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.ai legend {
+  color: var(--green);
+  font-weight: 600;
+  font-size: 0.91rem;
+  padding-right: 0.6rem;
+}
+.ai .checkrow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 0.5rem 0;
+}
+.ai .checkrow input {
+  flex: none;
+}
+.ai details {
+  margin: 0.8rem 0;
+}
+.ai pre {
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.7rem;
+  background: #efece4;
+  color: var(--ink);
+  font-size: 0.83rem;
+}
+.ai [role="status"]:empty,
+.materials [role="status"]:empty {
+  display: none;
+}
+@media (max-width: 650px) {
+  .materials .pageproof {
+    grid-template-columns: 1fr;
+  }
+  .materials .pageproof > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .materials .material-thumb img {
+    width: 6rem;
+    max-height: 6rem;
+  }
+  .materials .twocol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .materials .material-viewer .buttons button {
+    padding: 0.5rem 0.65rem;
+  }
+}
+@media print {
+  .material-viewer,
+  .ai {
+    display: none !important;
+  }
+}

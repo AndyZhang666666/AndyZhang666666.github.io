@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>决策演练室 · 设计过程 / Decision Studio</title>
+    <link rel="stylesheet" href="portfolio.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./" class="word">Decision Studio</a>
+      <nav>
+        <a href="#replay" data-en="AI walkthrough">AI 演示</a
+        ><button id="lang">EN</button
+        ><a class="go" href="./" data-en="Try it ↗">进入演练 ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <small>DECISION STUDIO　 /　 03</small>
+          <h1 data-en="When does an offer change your mind?">
+            一封回复，能让你改主意吗？
+          </h1>
+          <p
+            data-en="A product design exercise in career decisions. Start with your instinct, challenge a promise and leave with a question you can actually ask."
+          >
+            比较工作机会时，一句“有机会独立负责”可能抵得过几万元年薪。这个产品让你先留下直觉，读完答复，再看自己愿意为哪部分承诺付出代价。
+          </p>
+          <a class="go" href="./?case=offer" data-en="Compare the two offers →"
+            >试试两份 Offer →</a
+          >
+        </div>
+        <div class="reel">
+          <video
+            src="studio.mp4"
+            poster="workday-home.jpg"
+            preload="none"
+            playsinline
+            controls
+            muted
+            aria-label="决策演练室案例实录 / Decision Studio demo"
+          ></video>
+          <small data-en="36 s · Recorded in the app · Fictional case · Silent"
+            >36 秒 · 应用实录 · 虚构案例 · 无声</small
+          >
+        </div>
+      </section>
+      <section>
+        <small>01　 /　 EXPERIENCE</small>
+        <h2 data-en="The first click is a real choice.">
+          让第一次点击就有意义
+        </h2>
+        <p
+          data-en="An early version asked visitors to pick a tool. In the new version, the two offers are the controls. There is an explicit undecided option and a separate path for private materials. The 90-second walkthrough is a design target, pending user testing."
+        >
+          旧版先让访客选入口。新版直接摊开两份录用通知，整张纸都能点，也允许暂不表态。有真实问题的人可以跳过演练，直接放入材料。90
+          秒是演练设计目标，仍需真人计时验证。
+        </p>
+        <div class="switch">
+          <button
+            aria-pressed="false"
+            data-image="before.jpg"
+            data-en="Earlier version"
+          >
+            原版首页</button
+          ><button
+            aria-pressed="true"
+            data-image="workday-home.jpg"
+            data-en="New version"
+          >
+            新版首页</button
+          ><button
+            aria-pressed="false"
+            data-image="change.jpg"
+            data-en="A new reply"
+          >
+            主管答复</button
+          ><button
+            aria-pressed="false"
+            data-image="comparison.jpg"
+            data-en="Comparison"
+          >
+            偏好比较
+          </button>
+          <button
+            aria-pressed="false"
+            data-image="daylight.jpg"
+            data-en="A day in each job"
+          >
+            平行生活
+          </button>
+          <button
+            aria-pressed="false"
+            data-image="sealed.jpg"
+            data-en="Signed note"
+          >
+            确认手记
+          </button>
+        </div>
+        <figure>
+          <img id="demo" src="workday-home.jpg" alt="决策演练室产品页面" />
+        </figure>
+        <details class="motion-notes">
+          <summary data-en="How motion explains a change">
+            为什么要设计这些动效？
+          </summary>
+          <p
+            data-en="The cards arrive together so either option can be picked immediately. Opening a reply reveals what was actually promised. Dragging the chart previews a different weight. A stamp appears only after the user confirms a position."
+          >
+            左右两张纸卡落到桌面，随时可以选。主管回信展开后，原先的假设和新答复各占一栏。拖动曲线时只显示试算，确认手记后才盖章。
+          </p>
+          <p
+            data-en="The animated skyline gives the same time of day to both options. Sound starts off, and the app respects the system setting for reduced motion."
+          >
+            江景随时刻变化，帮助你比较同一时间的两种生活。音效默认关闭。可以在页首关闭动效，系统要求减少动态效果时会自动遵循。
+          </p>
+        </details>
+      </section>
+      <section>
+        <small>02　 /　 TRADE-OFFS</small>
+        <h2 data-en="How much does one assumption matter?">
+          一句“有机会”，值多少分？
+        </h2>
+        <p
+          data-en="This is deterministic arithmetic using a fictional candidate’s scale. A scores 90 for fixed pay and 40 for ownership. B scores 60 and 90 if the promise holds. Change the relative weight or challenge the promise."
+        >
+          下方使用虚构人物设定的标尺做确定性计算。A 的收入与负责范围分别是 90 和
+          40 分。B 的收入是 60 分，假定能独立负责时，负责范围是 90
+          分。试着改变收入的权重，再看答复是否兑现。
+        </p>
+        <div class="lab">
+          <label for="weight"
+            ><span data-en="Weight on pay">收入占比</span>
+            <b id="ratio"></b></label
+          ><input
+            type="range"
+            id="weight"
+            value="60"
+            step="0.5"
+            min="0"
+            max="100"
+          />
+          <div class="switch">
+            <button id="reset" data-en="Reset to 60%">还原 60%</button
+            ><button id="tie" data-en="Try 62.5%">试试 62.5%</button
+            ><button
+              id="answer"
+              aria-pressed="false"
+              data-en="Manager retains control"
+            >
+              主管保留决定权
+            </button>
+          </div>
+          <div class="bars" aria-live="polite">
+            <div>A <meter min="0" max="100"></meter><b></b></div>
+            <div>B <meter min="0" max="100"></meter><b></b></div>
+          </div>
+          <p id="caption"></p>
+        </div>
+        <p
+          data-en="Unknowns retain a range. A failed requirement excludes an option even when it has the highest score. These scores express preferences and do not predict success."
+        >
+          未确认的内容保留上下界。违反硬条件的方案单独列出，分数再高也无法抵消。分数只表达偏好，不预测未来成功率。
+        </p>
+      </section>
+      <section id="replay">
+        <small>03　 /　 AI WALKTHROUGH</small>
+        <h2 data-en="Can the claim survive a check?">这句话，经得起核对吗？</h2>
+        <p
+          class="stamp"
+          data-en="Preset example · fictional documents · no model request"
+        >
+          预置演示 · 虚构材料 · 不调用模型
+        </p>
+        <div class="replay">
+          <div class="steps"></div>
+          <article aria-live="polite">
+            <small id="step"></small>
+            <h3 id="focus"></h3>
+            <blockquote id="quote"></blockquote>
+            <p id="explain"></p>
+            <div class="switch">
+              <button id="prev" data-en="Previous">上一步</button
+              ><button id="next" data-en="Next →">下一步 →</button>
+            </div>
+          </article>
+        </div>
+        <p
+          data-en="This public site processes your materials and notes in your browser. Nothing you enter is uploaded. The AI walkthrough is scripted and does not call a live model."
+        >
+          官网仅提供本机演练，材料和手记在浏览器内处理，不会上传。以上六步是预写的 AI 流程示例，未调用真实模型。
+        </p>
+      </section>
+      <section>
+        <small>04　 /　 DECISIONS</small>
+        <h2 data-en="What stays in the user’s hands">哪些决定留给本人</h2>
+        <div class="decisions">
+          <article>
+            <h3 data-en="01　Evidence">01　确认依据</h3>
+            <p
+              data-en="Read images and PDFs locally, review the source page and separate a verbal promise from a written term. Files stay on your device."
+            >
+              截图和 PDF
+              在浏览器内识别，逐页对照原件。书面条款、口头说法和未核实的假设可以并存。原件始终留在本机。
+            </p>
+          </article>
+          <article>
+            <h3 data-en="02　Rehearsal">02　接受代价</h3>
+            <p
+              data-en="Try an ordinary day in each role. Keep a concern as a note, turn it into a requirement or ask about it. A reaction never changes a score without confirmation."
+            >
+              把自己放进两种日常。介意通勤，可以只记下感受，也可以把它变成底线或追问。感受不会自动改分。
+            </p>
+          </article>
+          <article>
+            <h3 data-en="03　Follow-up">03　追问与回访</h3>
+            <p
+              data-en="Take a question to a person. When the answer arrives, choose the affected option and preview the change. Keep the old position alongside the new one."
+            >
+              把疑问写成能发给主管的一句话。得到答复后，指定影响哪一项，预览变化再确认。旧立场和新答案都能回看。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section>
+        <small>05　 /　 EVIDENCE</small>
+        <h2 data-en="Evidence and open questions">验证到哪一步了</h2>
+        <details open>
+          <summary data-en="Product and engineering">产品与实现</summary>
+          <p
+            data-en="React and TypeScript power the interface. PDF.js and Tesseract.js read local materials. The scoring rules, sensitivity analysis, history and checks are implemented in this project. The public build contains no invitation or model client."
+          >
+            产品流程来自职业决策需求文档。React 与 TypeScript 实现界面，PDF.js
+            与 Tesseract.js
+            处理本地材料。加权计算、敏感性分析、版本记录和引用校验在本项目实现。公开版不包含邀请或模型客户端。
+          </p>
+          <a href="THIRD_PARTY.txt" data-en="Libraries and licenses ↗"
+            >查看组件与许可证 ↗</a
+          >
+        </details>
+        <details open>
+          <summary data-en="What has been checked">已核验</summary>
+          <p
+            data-en="Local browser runs cover three scenarios, image and mixed PDF review, a third offer, salary simulation, a follow-up and backup recovery. Twenty fabricated-quote tests check the validator. AI workflow tests use a simulated provider."
+          >
+            本地浏览器走过三个案例、截图和混合
+            PDF、第三个方案、谈薪试算、回访及备份恢复。20
+            组虚构引用测试检查系统能否拒绝错误引文。AI 流程用模拟服务验证。
+          </p>
+        </details>
+        <details open>
+          <summary data-en="What still needs evidence">待验证</summary>
+          <p
+            data-en="The goal is a verified next step each week. Observe whether eight people can tell evidence from assumptions, then invite 20–30 people to a two-week study. Real model fidelity, latency, cost, return visits and willingness to pay remain open."
+          >
+            希望观察每周有多少真实决定得到推进。计划先观察约 8
+            人能否区分依据和假设，再邀请 20 至 30
+            人试用两周。真实模型的质量、时延和成本，以及回访率和付费意愿都有待验证。
+          </p>
+        </details>
+        <div class="switch">
+          <a
+            class="go"
+            href="./?mode=personal"
+            data-en="Use my own materials ↗"
+            >处理我的选择 ↗</a
+          ><a href="./?case=city" data-en="Try relocation →">试试跨城工作 →</a>
+        </div>
+      </section>
+    </main>
+    <script src="method.js"></script>
+  </body>
+</html>

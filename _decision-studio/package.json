@@ -1,0 +1,33 @@
+{
+  "name": "decision-rehearsal-room",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "vite --base=/decision-lab/",
+    "build": "tsc --noEmit && node scripts/assets.mjs && vite build --base=/decision-lab/",
+    "preview": "vite preview --base=/decision-lab/"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "lucide-react": "0.563.0",
+    "pdfjs-dist": "5.4.530",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "tesseract.js": "6.0.1",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.27.7",
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
+  }
+}
