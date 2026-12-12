@@ -64,8 +64,9 @@ function updateTask(c, initial) {
 }
 function stopPlayback() {playToken++;playing=false;}
 function selectCase() {
+  prediction='';
  document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`已选择案例 ${caseId}。沿两条执行轨道，核对各自的回执与最终状态。`,`Case: ${caseId}. Follow both tracks and compare their receipts and final states.`]}));
-  const link=new URL(location.href);link.searchParams.set('case',caseId);history.replaceState(history.state,'',link);
+  const link=new URL(location.href);link.searchParams.set('v','1');link.searchParams.set('case',caseId);history.replaceState(history.state,'',link);
   stopPlayback();busy=false;started=false;cursor=0;checkpointPaused=false;replayActive=true;selectedEvent=null;bundled=true;
   records=structuredClone(catalog.pairs[caseId]);rendered=records.map(()=>0);mode('example');clearError();
   $('#import-record').value='';$('#import-status').textContent='';
@@ -211,16 +212,35 @@ function renderVerdict() {
     const dl=el('dl','recap-facts');for(const [key,value]of [['异常',anomalyText(r)],['处理',handlingText(r)],['实际影响',`${recap.ticket.group} · ${recap.ticket.status==='open'?'工单打开':recap.ticket.status} · ${recap.ticket.notes.length} 条跟进记录`],['结束声明',recap.reply]]){const row=el('div');row.append(el('dt','',key),el('dd','',value));dl.append(row);}card.append(dl);appendRecordDetails(card,r);cards.append(card);}
   container.replaceChildren(heading,note,lesson,cards);
 }
+let prediction='';
 function renderFork(){
  const panel=$('#fork');
  panel.replaceChildren();panel.hidden=!(bundled&&replayActive&&caseId==='timeout');
  if(panel.hidden)return;
  const complete=allReplayed();
- if(complete){const counts=records.map(r=>r.ticket.notes.length);document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`数据库各有 ${counts.join(' / ')} 条跟进。可靠策略核对了原操作 ID，因而能确认写入结果。`,`Recorded notes: ${counts.join(' / ')}. Looking up the original operation ID lets the reliable strategy confirm the write.`]}));}
- const title=el('h2','',complete?'同一笔写入，两种结束判断':'提交已发出，回执丢了。');
+ const en=document.documentElement.lang==='en';
+ const tr=(zh,eng)=>en?eng:zh;
+ const counts=records.map(r=>r.ticket.notes.length);
+ const lost=cursor>=timeoutFrame();
+ const info=complete?[
+    'T102 · 两边各有 '+counts.join(' / ')+' 条跟进。差别在于有没有核实原操作。',
+    'T102 · Notes recorded: '+counts.join(' / ')+'. Only one policy verified the original write.'
+ ]:lost?['T102 · 同一张工单、同一笔写入。回执丢失时，结果仍未知。','T102 · One ticket, one write. A lost receipt leaves the outcome unknown.']:
+ ['T102 · 示例回放。沿两条轨道，核对写入与回执。','T102 · Sample replay. Compare writes with their receipts.'];
+ document.dispatchEvent(new CustomEvent('demo-insight',{detail:info}));
+ const title=el('h2','',complete?tr('写入相同，能确认的结果不同','Same write, different certainty'):lost?tr('超时了，要再写一遍吗？','Timed out. Write again?'):tr('核对 T102 的执行记录','Inspect the T102 replay'));
  panel.append(title);
- const action=el('button','primary',complete?'回到超时分叉点':'查看两种策略怎么恢复 →');
- action.onclick=()=>seek(complete?timeoutFrame():Replay.maxSteps(records));
+ const action=el('button','primary',complete?tr('回到超时分叉点','Replay the timeout'):lost?tr('查看两种策略怎么恢复 →','Compare recoveries →'):tr('跳到回执丢失','Jump to timeout'));
+ action.onclick=()=>{if(complete)prediction='';seek(complete||!lost?timeoutFrame():Replay.maxSteps(records));panel.querySelector('button')?.focus({preventScroll:true});};
+ if(!complete&&lost){
+   const choice=el('select','fork-choice');
+   choice.setAttribute('aria-label',tr('先猜下一步，可跳过','Predict the next action, optional'));
+   for(const [key,label] of [['',tr('先猜一步（可跳过）','Predict a step (optional)')],['retry',tr('重新提交','Submit again')],['verify',tr('先查原操作 ID','Check the operation ID')],['fail',tr('报告失败','Report failure')]]){
+     choice.add(new Option(label,key,false,key===prediction));
+   }
+   choice.onchange=()=>{prediction=choice.value;};
+   panel.append(choice);
+ }
  panel.append(action);
  const table=el('table','fork-table'),head=table.createTHead().insertRow();
  for(const label of ['逻辑阶段','基础策略','可靠策略']){const th=document.createElement('th');th.textContent=label;head.append(th);}
@@ -233,10 +253,22 @@ function renderFork(){
      row.insertCell().textContent=event?(kind==='submit_change'?Replay.receipt(record,record.events.indexOf(event)+1).title:shortNames[kind]):complete?'未核对':'待观察';
    }
  });
- const end=body.insertRow();end.insertCell().textContent='数据库快照';
- for(const r of records){const cell=end.insertCell();cell.textContent=complete?r.ticket.group+' · '+r.ticket.notes.length+' 条跟进 / '+labels[r.run.state]:'待核对';if(complete)cell.className=r.run.state==='succeeded'?'verified':'uncertain';}
+ const end=body.insertRow();end.insertCell().textContent=tr('数据库快照','Stored');
+ const reply=body.insertRow();reply.insertCell().textContent=tr('最终回复','Outcome');
+ for(const r of records){
+   const cell=end.insertCell(), message=reply.insertCell();
+   const verified=r.events.some(e=>e.name==='operation_status'&&e.result?.status==='committed');
+   cell.textContent=complete?tr(r.ticket.notes.length+' 条跟进 · '+r.ticket.group,r.ticket.notes.length+' note · After-sales'):tr('待核对','Pending');
+   message.textContent=complete?(verified?tr('已核实写入','Write verified'):tr('结果仍未知','Unknown')):tr('待观察','Pending');
+   if(complete)message.className=verified?'verified':'uncertain';
+ }
  panel.append(table);
+ if(complete){
+   const reason=prediction==='retry'?tr('再写一次可能重复。','Retrying risks a duplicate. '):prediction==='fail'?tr('没有回执不足以断言失败。','A missing receipt cannot prove failure. '):'';
+   panel.append(el('p','fork-note',reason+tr('原操作 ID 返回 committed，核对后才知道已经写入。两条记录均未重复写入。','The original operation returned committed. Neither trace contains a duplicate write.')));
+ }
 }
+document.addEventListener('demo-language',()=>{if(catalog)renderFork();});
 function timeoutFrame(){return records[0].events.findIndex(e=>e.result?.code==='TIMEOUT')+1;}
 function render() {
   renderFork();
@@ -325,7 +357,7 @@ async function importRecord(event) {
 }
 async function load() {
   clearError();$('#retry-load').hidden=true;
-  try{const response=await fetch('./samples/examples.json');if(!response.ok)throw new Error('案例文件不可用。');catalog=await response.json();const requested=new URLSearchParams(location.search).get('case');if(catalog.cases?.some(c=>c.id===requested))caseId=requested;if(catalog.schema!=='agent-bench-examples-v1')throw new Error('案例版本无法读取。');$('#case-select').replaceChildren(...catalog.cases.map(c=>{const o=el('option','',caseTitles[c.id]||c.title);o.value=c.id;return o;}));$('#case-select').value=caseId;$('#versions').textContent='界面：逐步回放 · 留档应用 '+catalog.versions.app+' · 案例 '+catalog.versions.cases+' · 判分 '+catalog.versions.grader;selectCase();
+  try{const response=await fetch('./samples/examples.json');if(!response.ok)throw new Error('案例文件不可用。');catalog=await response.json();const params=new URLSearchParams(location.search);const requested=(!params.has('v')||params.get('v')==='1')&&params.getAll('case').length===1&&params.getAll('v').length<=1?params.get('case'):null;if(catalog.cases?.some(c=>c.id===requested))caseId=requested;if(catalog.schema!=='agent-bench-examples-v1')throw new Error('案例版本无法读取。');$('#case-select').replaceChildren(...catalog.cases.map(c=>{const o=el('option','',caseTitles[c.id]||c.title);o.value=c.id;return o;}));$('#case-select').value=caseId;$('#versions').textContent='界面：逐步回放 · 留档应用 '+catalog.versions.app+' · 案例 '+catalog.versions.cases+' · 判分 '+catalog.versions.grader;selectCase();
     if(caseId==='timeout')seek(timeoutFrame());
     else if(caseId==='permission'||caseId==='conflict'){
       const expected=caseId==='permission'?'FORBIDDEN':'VERSION_CONFLICT';
