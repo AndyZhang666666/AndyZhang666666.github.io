@@ -1492,6 +1492,54 @@
           "en": "What will this shoot cost? · Actual interface"
         }
       }
+    },
+    {
+      "id": "decision-lab",
+      "name": "决策演练室",
+      "nameEn": "Decision Studio",
+      "group": "main",
+      "category": "life",
+      "url": "/decision-lab/",
+      "github": "https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio",
+      "iterationUrl": "/decision-lab/method.html",
+      "description": "比较两份 Offer，读完主管的补充答复，再决定什么值得追问。",
+      "descriptionEn": "Compare two job offers and revisit your decision after a reply from the manager.",
+      "context": "少拿 2.4 万，换一次独立带产品的机会，值得吗？",
+      "contextEn": "Would you trade ¥24,000 a year for a chance to own a product?",
+      "approach": [
+        "把承诺拆成能核实的问题，记录收到答复前后的倾向。硬条件单独判断，未知保留区间。",
+        "用自己的材料比较两到三个方案，试算收入和通勤，写下下一步行动并回访。"
+      ],
+      "approachEn": [
+        "Turn a promise into a checkable question. Compare positions before and after the reply. Treat requirements separately and retain a range for unknowns.",
+        "Compare two or three options, simulate pay and travel time, then record and revisit a concrete action."
+      ],
+      "result": "三个虚构案例可直接演练。人工比较、材料校对与回访可在浏览器完成。AI 流程为预写示例，未接入在线模型。",
+      "resultEn": "Three fictional cases and local manual tools are available. The AI walkthrough uses a prepared example. No live model is connected.",
+      "personalUrl": "/decision-lab/?mode=personal",
+      "tags": [
+        "职业选择",
+        "Offer",
+        "工作城市"
+      ],
+      "tagsEn": [
+        "career",
+        "offer",
+        "relocation"
+      ],
+      "presentation": {
+        "kind": "demo",
+        "question": {
+          "zh": "面对几个工作机会，看清取舍与下一步",
+          "en": "Compare career options and decide what to verify next"
+        },
+        "image": "/decision-lab/preview.jpg",
+        "thumbnail": "/decision-lab/preview.jpg",
+        "caption": {
+          "zh": "原创虚构案例 · 选择两份 Offer",
+          "en": "A fictional choice between two offers."
+        }
+      }
     }
   ],
   "skills": {

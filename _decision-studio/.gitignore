@@ -1,0 +1,5 @@
+node_modules/
+dist/
+public/reader/
+public/THIRD_PARTY.txt
+.env*

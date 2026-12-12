@@ -1,0 +1,543 @@
+/* Illustrated transit panorama. The sky and the travelling train are independent
+   of the note fields, which remain immediately editable during a scene change. */
+.day-sky {
+  --glide: cubic-bezier(0.2, 0.76, 0.25, 1);
+  width: 100%;
+  height: 110px;
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  background:
+    linear-gradient(164deg, #80abb5 -4%, transparent 50%),
+    linear-gradient(#a3c7ca, #ffdfa9 52%, #e29767 95%);
+  pointer-events: none;
+}
+.day-sky > svg,
+.day-sky .day-tint,
+.day-sky::after {
+  position: absolute;
+  inset: 0;
+}
+.day-sky::after {
+  content: "";
+  opacity: 0.11;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 125 125' xmlns='http://www.w3.org/2000/svg' width='125' height='125'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.67' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23grain)' d='M0 0h125v125H0z'/%3E%3C/svg%3E");
+}
+.day-sky .day-blue {
+  background: linear-gradient(#6cb9cd, #d1e8e4 56%, #ecc58e);
+}
+.day-sky .day-gold {
+  background:
+    linear-gradient(133deg, #75989f, transparent 46%),
+    linear-gradient(#dface0, #fac888 57%, #dc8348);
+}
+.day-sky .day-night {
+  background: linear-gradient(#1c3251, #435678 36%, #b77075 74%, #ed9953);
+}
+.day-sky .day-sun,
+.day-sky .day-birds,
+.day-sky .day-clouds,
+.day-sky .day-halo,
+.day-sky .day-tint,
+.day-sky .day-stars,
+.day-sky .day-moon,
+.day-sky .day-lamps {
+  transition: opacity 0.46s var(--glide);
+}
+.day-sky .day-tint,
+.day-sky .day-stars,
+.day-sky .day-moon,
+.day-sky .day-lamps,
+.day-sky[data-phase="3"] :is(.day-sun, .day-birds) {
+  opacity: 0;
+}
+.day-sky[data-phase="1"] .day-blue,
+.day-sky[data-phase="2"] .day-gold,
+.day-sky[data-phase="3"] :is(.day-night, .day-stars, .day-moon, .day-lamps) {
+  opacity: 1;
+}
+.day-sky .day-clouds {
+  opacity: 0.48;
+  transition:
+    transform 0.85s var(--glide),
+    opacity 0.46s var(--glide);
+}
+.day-sky[data-phase="1"] .day-clouds {
+  transform: translateX(18px);
+}
+.day-sky[data-phase="2"] .day-clouds {
+  transform: translateX(-24px);
+}
+.day-sky[data-phase="3"] .day-clouds {
+  transform: translateX(32px);
+  opacity: 0.1;
+}
+.day-sky[data-phase="3"] .day-halo {
+  opacity: 0.18;
+}
+.day-sky .day-far {
+  fill: #4b7680;
+  opacity: 0.55;
+}
+.day-sky .day-near {
+  fill: currentColor;
+  color: #3e6066;
+}
+.day-sky[data-phase="3"] .day-near {
+  color: #243951;
+}
+.day-sky .day-orbit {
+  transition: transform 0.61s var(--glide);
+}
+.day-sky .day-train {
+  --from: -355px;
+  animation: day-arrival 1.45s cubic-bezier(0.23, 0.67, 0.41, 1) backwards;
+}
+.day-sky[data-phase="3"] .day-train {
+  --from: 355px;
+}
+@keyframes day-arrival {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+@media (max-width: 680px) {
+  .day-sky {
+    height: 86px;
+  }
+}
+
+/* Dial and comparison sheets */
+.life {
+  --day-ease: cubic-bezier(0.16, 0.78, 0.26, 1);
+  container: day / inline-size;
+}
+.life .heading.day-heading {
+  margin: 0 0 14px;
+}
+.life .day-heading .line button.textbutton {
+  font-size: 13px;
+  padding-inline: 2px;
+  gap: 4px;
+  white-space: normal;
+}
+.life .day-heading p {
+  margin-top: 4px;
+}
+.life .day-tools {
+  margin: 0 0 14px;
+  gap: 8px;
+}
+.life .day-tools .branch.periods {
+  margin: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+.life .day-tools .periods button {
+  font-size: 14px;
+  padding: 7px 16px;
+  min-height: 38px;
+}
+.life .day-tools .day-flip {
+  padding-inline: 6px;
+  min-height: 42px;
+}
+.life .day-clock {
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 5px 12px -9px #18362735;
+  background: #f8f8ef;
+}
+.life .day-clock .day-sky {
+  border-radius: 12px 12px 0 0;
+}
+.life .day-scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: 0 5px;
+}
+.life .day-scale::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1px;
+  right: 1px;
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    #939e8a99 0 1px,
+    transparent 1px 2.5%
+  );
+}
+.life .day-scale .day-needle {
+  position: absolute;
+  width: 25%;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  transition:
+    transform 0.34s var(--day-ease),
+    opacity 0.2s;
+}
+.life .day-needle::before {
+  content: "";
+  position: absolute;
+  inset: 10px 5px 5px;
+  border-radius: 8px;
+  border: 1px solid #b3c4ac;
+  background: #e5eddf;
+  box-shadow: inset 0 1px 1px #ffffff9c;
+}
+.life .day-needle::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 2px;
+  background: #dfa554;
+  border: 2px solid #fffbe8;
+  box-shadow: 1px 1px 3px #43362a3a;
+}
+.life .day-scale button,
+.life .day-scale button[aria-pressed="true"],
+.life .day-scale button[aria-pressed="true"]:hover:not(:disabled) {
+  margin: 10px 5px 0;
+  padding: 10px 4px;
+  background: transparent;
+  position: relative;
+  color: #52635c;
+  border: 0;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.life .day-scale button:focus-visible {
+  outline-offset: 0;
+}
+.life .day-scale button:not([aria-pressed="true"]):hover {
+  color: #244237;
+  background: #2a534108;
+}
+.life .day-scale button[aria-pressed="true"],
+.life .day-scale button[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--green);
+  font-weight: 700;
+}
+.life .day-scale time {
+  font: 16px/1 var(--mono);
+  letter-spacing: -0.045em;
+}
+.life .day-scale button span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.life .day-scale svg.lucide,
+.life .day-counter svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.life .day-counter {
+  gap: 8px;
+  margin-block: 3px;
+}
+.life .day-counter small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.life .day-counter button.textbutton {
+  padding: 5px 2px;
+  font-size: 13px;
+  gap: 6px;
+}
+.life .day-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.life .slot.day-slot {
+  border: 0;
+  padding: 6px 0;
+}
+.life .day-slot + .day-slot {
+  padding-top: 20px;
+}
+.life .day-query {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  animation: day-turn 0.3s var(--day-ease) backwards;
+}
+.life .day-query small {
+  color: #885d28;
+  border-left: 2px solid #d49945;
+  padding: 0 0 0 9px;
+}
+.life .day-query h4 {
+  margin: 0;
+  font: 700 21px/1.5 var(--serif);
+}
+.life .day-note,
+.life .day-verdict,
+.life .scene.entry {
+  position: relative;
+  border-radius: 11px;
+  padding: 17px 19px;
+  background: linear-gradient(154deg, var(--wash), var(--paper) 85%);
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--paper));
+  box-shadow: 0 7px 16px -13px #344f4529;
+}
+.life .day-note {
+  animation: day-turn 0.32s var(--day-ease) backwards;
+  min-width: 0;
+  transition: border-color 0.18s;
+}
+.life .day-note:focus-within {
+  border-color: var(--tone);
+}
+.life .day-note:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.life .day-note::before,
+.life .scene.entry::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: -2px;
+  height: 3px;
+  width: 32px;
+  background: var(--tone);
+  border-radius: 1px;
+}
+.life .day-note h3,
+.life .day-verdict h3,
+.life .scene.entry h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.life .day-note .code {
+  color: #fff;
+  background: var(--tone);
+}
+.life .day-note .context {
+  margin-top: 3px;
+}
+.life .day-note > small,
+.life .day-note .field span {
+  font-size: 13px;
+  color: var(--tone);
+}
+.life .day-note .field {
+  margin-bottom: 0;
+  padding-top: 12px;
+}
+.life .day-note .field textarea {
+  line-height: 26px;
+  background:
+    repeating-linear-gradient(transparent 0 25px, #cdd4c769 25px 26px) 0 7px,
+    #fffefa;
+  border-color: color-mix(in srgb, var(--tone) 22%, var(--paper));
+  min-height: 74px;
+  padding: 8px 11px;
+}
+.life .day-note .field textarea::placeholder {
+  color: #71766c;
+}
+.life .day-verdict .buttons:last-child {
+  margin-bottom: 0;
+}
+.life .scene.entry > div > small {
+  font-weight: 600;
+  color: var(--tone);
+}
+.life .scene.entry details[open] p {
+  animation: day-turn 0.22s var(--day-ease);
+}
+@keyframes day-turn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@container day (max-width:580px) {
+  .life .day-tools .periods button {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+  .life .day-heading .line {
+    gap: 4px;
+  }
+  .life .day-heading p {
+    font-size: 14px;
+  }
+  .life .day-scale button,
+  .life .day-scale button[aria-pressed="true"],
+  .life .day-scale button[aria-pressed="true"]:hover:not(:disabled) {
+    margin-inline: 3px;
+    padding: 8px 1px;
+    flex-direction: column;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .life .day-scale time {
+    font-size: 14px;
+  }
+  .life .day-needle::before {
+    inset-inline: 2px;
+  }
+  .life .day-scale svg.lucide {
+    width: 12px;
+    height: 12px;
+  }
+  .life .day-tools .day-flip {
+    font-size: 13px;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  .life .day-query {
+    gap: 5px 9px;
+  }
+  .life .day-query h4 {
+    font-size: 18px;
+  }
+  .life .day-note {
+    padding: 14px 11px 10px;
+  }
+  .life .day-note::before {
+    left: 11px;
+    width: 24px;
+  }
+  .life .day-note h3 {
+    font-size: 16px;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .life .day-note .code {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .life .day-note .field textarea {
+    padding-inline: 7px;
+  }
+}
+@container day (max-width:402px) {
+  .life .day-tools .day-flip {
+    width: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    aspect-ratio: 1;
+    justify-content: center;
+  }
+  .life .day-tools .day-flip span {
+    display: none;
+  }
+  .life .day-tools .branch.periods {
+    flex: 1 1 211px;
+  }
+  .life .day-tools .periods button {
+    padding-inline: 4px;
+  }
+  .life .day-note {
+    padding-inline: 9px;
+  }
+  .life .day-note h3 {
+    font-size: 15px;
+  }
+}
+@container day (max-width:315px) {
+  .life .slot.day-slot .twocol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .life .day-heading .line button.textbutton {
+    padding-block: 2px;
+    min-height: 34px;
+  }
+  .life .day-counter small > svg {
+    display: none;
+  }
+  .life .day-scale time {
+    font-size: 13px;
+  }
+}
+
+/* The four prompts in the challenge are independent; no opinion changes scores. */
+.day-debate .argument {
+  background: linear-gradient(108deg, #f6f7ed, var(--paper) 62%);
+  margin-block: 14px;
+  padding: 18px clamp(14px, 3vw, 24px);
+  animation: day-turn 0.27s cubic-bezier(0.16, 0.78, 0.26, 1) backwards;
+  transition: border-color 0.22s;
+}
+.day-debate .argument:nth-of-type(even) {
+  background: linear-gradient(108deg, #fcf6e9, var(--paper) 62%);
+}
+.day-debate .argument > small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--green);
+  font-weight: 600;
+}
+.day-debate .argument > small b {
+  font: 15px/1 var(--mono);
+  color: #8a5c24;
+  padding-right: 8px;
+  border-right: 1px solid #d2c5a6;
+}
+.day-debate .argument h3 {
+  margin-top: 14px;
+  font-size: 19px;
+}
+.day-debate .argument[data-noted="true"] {
+  border-color: #95ad9c;
+}
+.day-debate .argument .textbutton {
+  padding: 4px 0;
+}
+.day-debate .argument .buttons button[aria-pressed="true"],
+.life .day-verdict .buttons button[aria-pressed="true"] {
+  animation: day-press 0.24s ease-out;
+}
+@keyframes day-press {
+  0% {
+    transform: scale(0.96);
+  }
+  55% {
+    transform: scale(1.023);
+  }
+}
+@media (max-width: 540px) {
+  .day-debate .argument h3 {
+    font-size: 17px;
+  }
+  .day-debate .argument .buttons button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+}
+@media print {
+  .life .day-clock,
+  .life .day-counter {
+    display: none;
+  }
+}

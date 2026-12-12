@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "id": "5a47af7a-74a4-4090-81ec-6ed0b5287021",
+  "mode": "demo",
+  "sample": 0,
+  "revealed": false,
+  "rev": "3c5f9bec-ce2a-4717-bebc-19c0d2c534e1",
+  "input": {
+    "question": "两个 Offer，哪一个更适合我？",
+    "options": [
+      {
+        "id": "e44fc73b-65bd-4f51-aeb0-e44661de1be9",
+        "name": "成熟团队",
+        "detail": "固定薪资较高，已有成熟分工。"
+      },
+      {
+        "id": "96af2109-acaf-413d-b75e-52964e2fbc3e",
+        "name": "新业务团队",
+        "detail": "招聘时提到可以独立负责项目。"
+      }
+    ],
+    "facts": [
+      {
+        "id": "aa0a660b-b65b-489b-9830-a14e824ab426",
+        "option": "e44fc73b-65bd-4f51-aeb0-e44661de1be9",
+        "text": "固定薪酬写进了 A 的录用材料。",
+        "source": "原创虚构案例",
+        "page": 0,
+        "kind": "陈述",
+        "confirmed": true
+      },
+      {
+        "id": "c59ec66e-003a-4ebb-84d7-667b519eae12",
+        "option": "96af2109-acaf-413d-b75e-52964e2fbc3e",
+        "text": "B 的岗位说明提到参与新项目，责任边界尚待确认。",
+        "source": "原创虚构案例",
+        "page": 0,
+        "kind": "陈述",
+        "confirmed": true
+      }
+    ],
+    "hard": [],
+    "criteria": [
+      {
+        "id": "0248d8f6-587b-4b68-949c-547dd8c810f1",
+        "label": "成长",
+        "weight": 60,
+        "anchors": "0 = 完全不合我的期待，100 = 完全符合",
+        "confirmed": true,
+        "ratings": {
+          "e44fc73b-65bd-4f51-aeb0-e44661de1be9": {
+            "value": 90,
+            "min": 90,
+            "max": 90,
+            "basis": "案例主人公的主观评价",
+            "confirmed": true
+          },
+          "96af2109-acaf-413d-b75e-52964e2fbc3e": {
+            "value": 60,
+            "min": 60,
+            "max": 60,
+            "basis": "案例主人公的主观评价",
+            "confirmed": true
+          }
+        }
+      },
+      {
+        "id": "dac70920-5740-4b90-8547-98dd5cebccf1",
+        "label": "稳定",
+        "weight": 40,
+        "anchors": "0 = 完全不合我的期待，100 = 完全符合",
+        "confirmed": true,
+        "ratings": {
+          "e44fc73b-65bd-4f51-aeb0-e44661de1be9": {
+            "value": 40,
+            "min": 40,
+            "max": 40,
+            "basis": "案例主人公的主观评价",
+            "confirmed": true
+          },
+          "96af2109-acaf-413d-b75e-52964e2fbc3e": {
+            "value": 90,
+            "min": 90,
+            "max": 90,
+            "basis": "案例主人公的主观评价",
+            "confirmed": true
+          }
+        }
+      }
+    ],
+    "doubt": "入职前三个月，谁对项目的最终结果负责？",
+    "deadline": ""
+  },
+  "history": [],
+  "stance": null,
+  "answers": {},
+  "experiences": [
+    {
+      "pair": [
+        "e44fc73b-65bd-4f51-aeb0-e44661de1be9",
+        "96af2109-acaf-413d-b75e-52964e2fbc3e"
+      ],
+      "key": "[\"两个 Offer，哪一个更适合我？\",[{\"id\":\"e44fc73b-65bd-4f51-aeb0-e44661de1be9\",\"name\":\"成熟团队\",\"detail\":\"固定薪资较高，已有成熟分工。\"},{\"id\":\"96af2109-acaf-413d-b75e-52964e2fbc3e\",\"name\":\"新业务团队\",\"detail\":\"招聘时提到可以独立负责项目。\"}],[{\"id\":\"aa0a660b-b65b-489b-9830-a14e824ab426\",\"option\":\"e44fc73b-65bd-4f51-aeb0-e44661de1be9\",\"text\":\"固定薪酬写进了 A 的录用材料。\",\"source\":\"原创虚构案例\",\"page\":0,\"kind\":\"陈述\",\"confirmed\":true},{\"id\":\"c59ec66e-003a-4ebb-84d7-667b519eae12\",\"option\":\"96af2109-acaf-413d-b75e-52964e2fbc3e\",\"text\":\"B 的岗位说明提到参与新项目，责任边界尚待确认。\",\"source\":\"原创虚构案例\",\"page\":0,\"kind\":\"陈述\",\"confirmed\":true}],[\"96af2109-acaf-413d-b75e-52964e2fbc3e\",\"e44fc73b-65bd-4f51-aeb0-e44661de1be9\"]]",
+      "source": "3c5f9bec-ce2a-4717-bebc-19c0d2c534e1",
+      "questions": [
+        "如果要承担「接受相对明确的分工」，你能接受吗？",
+        "换来另一项优势的同时，要「承担新项目职责尚未定下的代价」，你愿意吗？",
+        "假如暂时拿不到答案，你愿意往后推迟决定吗？"
+      ],
+      "scenes": [
+        {
+          "optionId": "e44fc73b-65bd-4f51-aeb0-e44661de1be9",
+          "parts": [
+            {
+              "text": "固定薪酬写进了 A 的录用材料。",
+              "basisIds": [
+                "aa0a660b-b65b-489b-9830-a14e824ab426"
+              ],
+              "kind": "引用"
+            },
+            {
+              "text": "设想三个月后，你已经适应「成熟团队」的日常安排。",
+              "basisIds": [
+                "aa0a660b-b65b-489b-9830-a14e824ab426"
+              ],
+              "kind": "假设"
+            },
+            {
+              "text": "预想需要承担的代价：接受相对明确的分工。这是否在你的承受范围内？",
+              "basisIds": [
+                "aa0a660b-b65b-489b-9830-a14e824ab426"
+              ],
+              "kind": "假设"
+            },
+            {
+              "text": "可以先问：入职前三个月，谁对项目的最终结果负责？",
+              "basisIds": [
+                "aa0a660b-b65b-489b-9830-a14e824ab426"
+              ],
+              "kind": "假设"
+            }
+          ]
+        },
+        {
+          "optionId": "96af2109-acaf-413d-b75e-52964e2fbc3e",
+          "parts": [
+            {
+              "text": "B 的岗位说明提到参与新项目，责任边界尚待确认。",
+              "basisIds": [
+                "c59ec66e-003a-4ebb-84d7-667b519eae12"
+              ],
+              "kind": "引用"
+            },
+            {
+              "text": "设想三个月后，你已经适应「新业务团队」的日常安排。",
+              "basisIds": [
+                "c59ec66e-003a-4ebb-84d7-667b519eae12"
+              ],
+              "kind": "假设"
+            },
+            {
+              "text": "预想需要承担的代价：承担新项目职责尚未定下的代价。这是否在你的承受范围内？",
+              "basisIds": [
+                "c59ec66e-003a-4ebb-84d7-667b519eae12"
+              ],
+              "kind": "假设"
+            },
+            {
+              "text": "可以先问：入职前三个月，谁对项目的最终结果负责？",
+              "basisIds": [
+                "c59ec66e-003a-4ebb-84d7-667b519eae12"
+              ],
+              "kind": "假设"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reviews": [],
+  "updated": "2026-12-12T07:20:47.196Z"
+}

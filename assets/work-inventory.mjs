@@ -448,5 +448,29 @@ export const inventory = [
       "独立项目"
     ],
     "tagsEn": []
+  },
+  {
+    "id": "decision-lab",
+    "name": [
+      "决策演练室",
+      "Decision Studio"
+    ],
+    "title": [
+      "面对几个工作机会，看清取舍与下一步",
+      "Compare career options and decide what to verify next"
+    ],
+    "url": "/decision-lab/",
+    "method": "/decision-lab/method.html",
+    "group": "main",
+    "tags": [
+      "职业选择",
+      "Offer",
+      "工作城市"
+    ],
+    "tagsEn": [
+      "career",
+      "offer",
+      "relocation"
+    ]
   }
 ];

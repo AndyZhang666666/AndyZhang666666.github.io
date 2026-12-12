@@ -52,7 +52,7 @@ assert.ok(lookup('套餐毛利').items.some(({task})=>task.url==='/bundle-lab/si
 const extra={id:'future-tool',name:'新作品',nameEn:'New work',subtitle:'核对条件',subtitleEn:'Check conditions',group:'main',category:'strategy',url:'/future/'};
 assert.ok(directoryPage([...data.projects,extra]).includes('class="work-entry" href="/future/"'));
 assert.ok(directoryPage([...data.projects,extra]).includes((data.projects.filter(p=>p.group==='main').length+1)+' 件产品实验'));
-console.log('Directory verified against the published homepage, the 22 canonical records, real routes, two task queries and a future addition.');
+console.log('Directory verified against the published homepage, the '+data.projects.length+' canonical records, real routes, two task queries and a future addition.');
 
 // The public index and homepage must continue to present the same four working exhibits.
 for(const html of [home,page]){
