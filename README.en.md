@@ -2,6 +2,11 @@
 
 [Live portfolio](https://andyzhang666666.github.io/) · [中文](README.md) · [GitHub profile](https://github.com/AndyZhang666666) · [Project index](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.en.md)
 
+**Would you take ¥24,000 less a year for a chance to lead a new product?**\
+[Try Decision Studio (in Chinese)](https://andyzhang666666.github.io/decision-lab/) · [Design notes and 36-second walkthrough](https://andyzhang666666.github.io/decision-lab/method.html?lang=en) · [Source code](https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio)
+
+Pick an offer, then ask your future manager who gets to set product direction in the first three months. Which reply would change your mind? You can also weigh a job change or a move to another city. All three scenarios are original fiction. The public demo runs in your browser without calling a live AI model.
+
 **All 18 searches find the right dish. Would you ship this ranking?**\
 [Compare three search rules](https://andyzhang666666.github.io/studio/menu/?lang=en&example=compare) · [Search logic and labels](studio/menu/search.mjs)
 
@@ -24,7 +29,7 @@ Switch from October 28 to May 1, 2026. The previous answer is flagged for review
 - [TasteRoom](https://andyzhang666666.github.io/tasteroom/) · Compare layouts before deciding which preferences to keep. [Source](tasteroom/)
 - [Suibianju](https://andyzhang666666.github.io/suibianju/) · Try changing a budget without committing the group. [Source](suibianju/)
 
-[Studio downloads](studio/README.en.md) · [22 works in the catalog](https://andyzhang666666.github.io/works/#catalog)
+[Studio downloads](studio/README.en.md) · [23 works in the catalog](https://andyzhang666666.github.io/works/#catalog)
 
 [Three role-specific résumés (Chinese PDFs)](https://andyzhang666666.github.io/#resumes) · [Find work by task](https://andyzhang666666.github.io/#jd)
 

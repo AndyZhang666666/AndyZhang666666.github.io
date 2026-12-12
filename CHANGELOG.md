@@ -1,5 +1,11 @@
 # 网站更新记录
 
+## 2026-12-12 · 决策演练室 / Decision Studio
+
+- [首页](https://andyzhang666666.github.io/#selected)与[作品集](https://andyzhang666666.github.io/works/#selected)的精选区顶部新增独立试玩入口。可以直接选 A 或 B，带着初选进入演练。原有四项精选保留。
+- [作品库](https://andyzhang666666.github.io/works/#catalog)现有 23 项，可在「生活决策」分类中查看，或搜索「决策演练室」。
+- [公开试玩](https://andyzhang666666.github.io/decision-lab/)提供两份 Offer、留任或跳槽、跨城工作三个原创虚构案例。静态版不调用在线模型。[设计过程与 36 秒实录](https://andyzhang666666.github.io/decision-lab/method.html) · [Design notes](https://andyzhang666666.github.io/decision-lab/method.html?lang=en) · [源代码](https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio)
+
 ## 中文产品展 · 整站本地审阅
 
 - 封面恢复官网原照片。四色主题沿用同一张照片，套印、阴影和纸张单独绘制。剧本、双语菜单和积分小票均可在桌面上操作并保存票根。

@@ -24,7 +24,7 @@ const expected={all:['trust','taste','bundles','rag'],ai:['rag','trust','taste',
 assert.deepEqual(selected.map(x=>x.id),expected.all);
 for(const d of directions){assert.deepEqual(d.order,expected[d.id]);assert.equal(new Set(d.order).size,4);}
 assert.equal(html.includes(renderSelected(data)),true,'All default content/links must be in HTML');
-const newStudios=[['scene-revision','/studio/script/','main'],['menu-search','/studio/menu/','main'],['generation-quote','/studio/credits/','main']];
+const newStudios=[['scene-revision','/studio/script/','main'],['menu-search','/studio/menu/','main'],['generation-quote','/studio/credits/','main'],['decision-lab','/decision-lab/','main']];
 const newIds=new Set(newStudios.map(([id])=>id));
 const additions=data.projects.filter(p=>!prior.projects.some(oldProject=>oldProject.id===p.id));
 assert.deepEqual(additions.map(p=>[p.id,p.url,p.group]),[['renovation','/renovation/','main'],...newStudios]);
@@ -128,8 +128,10 @@ for(const item of selected){
 }
 const snapshot=['index.html','data.json','works/index.html','assets/work-inventory.mjs',...selected.map(s=>`cases/${s.id}/index.html`)].map(p=>[p,hash(read(p))]);
 execFileSync(process.execPath,['scripts/update-content.mjs','--selected-only'],{stdio:'pipe'});for(const [file,value] of snapshot)assert.equal(hash(read(file)),value,'Idempotent current-shell generation: '+file);
-console.log('PASS: PRD directions, four canonical previews,original portfolio plus the renovation demo and three studio projects, all supplied facts, protected visual sections and idempotent scoped generation.');
+console.log('PASS: PRD directions, four canonical previews, original portfolio plus the renovation demo, studio projects and Decision Studio, all supplied facts, protected visual sections and idempotent scoped generation.');
 
 await import('./test-task-lookup.mjs');
 
 await import('./test-work-directory.mjs');
+
+await import('./test-decision-studio.mjs');

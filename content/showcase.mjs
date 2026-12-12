@@ -1,3 +1,4 @@
+import {renderDecisionStudio} from './decision-studio.mjs';
 import {directions,studies} from './editorial.mjs';
 import {escapeHtml as e} from '../assets/project-cards.mjs';
 import {exhibitSheet} from './exhibit-art.mjs';
@@ -30,6 +31,7 @@ export function renderSelected(data,{directory=false}={}){
  const jumps=ordered.map(s=>`<a href="#print-${e(s.id)}" data-jump="${e(s.id)}">${t('span','',s.label)}</a>`).join('');
  const heading=directory?L('作品集','Portfolio'):L('先动手，再看设计。','Try a decision. See the design.');
  return `<section id="selected" class="section showcase print-exhibits" aria-labelledby="selectedTitle"><div class="print-mast"><${directory?'h1':'h2'} id="selectedTitle" data-zh="${e(heading.zh)}" data-en="${e(heading.en)}">${e(heading.zh)}</${directory?'h1':'h2'}><a class="print-catalog-link" href="${destination}">${t('span','',L(`全部 ${data.projects.length} 项作品`,`All ${data.projects.length} works`))}${arrow}</a></div>
+ ${renderDecisionStudio()}
  <div class="print-nav"><nav class="print-jumps" aria-label="跳到精选 / Jump to work">${jumps}</nav><details class="showcase-direction"><summary>${t('span','',L('调整顺序','Change order'))}</summary><label for="showcaseDirection">${t('span','',L('优先方向','Start with'))}</label><select id="showcaseDirection">${directions.map(d=>`<option value="${d.id}" data-order="${d.order.join(',')}" data-zh="${e(d.label.zh)}" data-en="${e(d.label.en)}">${e(d.label.zh)}</option>`).join('')}</select></details></div>
  <div class="showcase-shell"><div class="showcase-choices" role="tablist" aria-label="精选作品 / Featured work" aria-orientation="vertical">${tabs}</div><div class="showcase-stage"><div class="print-stack">${panels}</div></div></div>
  <p id="showcaseStatus" class="showcase-sr" role="status" aria-live="polite"></p><noscript><p>可展开海报阅读样例，进入完整工具继续操作。 / Open a poster to read the sample and visit the full tool.</p></noscript></section>`;

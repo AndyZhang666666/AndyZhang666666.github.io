@@ -2,6 +2,11 @@
 
 [打开官网](https://andyzhang666666.github.io/) · [English](README.en.md) · [GitHub 主页](https://github.com/AndyZhang666666) · [项目索引](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.md)
 
+**一年少拿 2.4 万元，换一次独立负责新产品的机会，值得吗？**\
+[试玩决策演练室](https://andyzhang666666.github.io/decision-lab/) · [设计过程与 36 秒实录](https://andyzhang666666.github.io/decision-lab/method.html) · [源代码](https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio)
+
+先选一份 Offer，再问未来主管「入职前三个月，产品方向由谁决定？」看看哪封回信会让你改主意。你还可以试试留任或跳槽、跨城工作。三个案例均为原创虚构，公开版在浏览器内运行，不调用在线模型。
+
 **18 条查询都能找到目标菜，为什么我还会拒绝这套排序？**\
 [比较三种搜菜规则](https://andyzhang666666.github.io/studio/menu/?example=compare) · [排序实现与标注查询](studio/menu/search.mjs)
 
@@ -24,7 +29,7 @@
 - [偏爱实验室](https://andyzhang666666.github.io/tasteroom/) · 用同一份素材试排，决定哪些偏好值得保留。[代码](tasteroom/)
 - [随便局](https://andyzhang666666.github.io/suibianju/) · 预演预算变化，把同意权留给成员。[代码](suibianju/)
 
-[三个实验的导出说明](studio/) · [查看作品库的 22 项内容](https://andyzhang666666.github.io/works/#catalog)
+[三个实验的导出说明](studio/) · [查看作品库的 23 项内容](https://andyzhang666666.github.io/works/#catalog)
 
 [三份定稿简历](https://andyzhang666666.github.io/#resumes) · [按任务查看工作案例与独立作品](https://andyzhang666666.github.io/#jd)
 

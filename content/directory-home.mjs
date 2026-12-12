@@ -12,5 +12,6 @@ export function directoryHome(html, projects){
   if(!html.includes('rel="icon"'))html=html.replace('</head>','<link rel="icon" href="data:,">\n</head>');
   html=html.replace(/(assets\/demo-showcase\.mjs\?v=)[^"]+/g,(_,prefix)=>prefix+'20261125-print');
   if(!html.includes('/assets/print-exhibits.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/print-exhibits.css">\n</head>');
+  if(!html.includes('/assets/decision-studio.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/decision-studio.css">\n</head>');
   return html;
 }

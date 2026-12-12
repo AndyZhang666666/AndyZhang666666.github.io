@@ -1,5 +1,7 @@
 # Local comparison and development aids remain in Git, outside the published website.
 exclude:
+  - _decision-studio
+  - scripts/test-decision-studio.mjs
   - README.md
   - CHANGELOG.md
   - LOCAL-REVIEW.md
