@@ -12,6 +12,9 @@ const file = path => readFileSync(new URL('../' + path, import.meta.url));
 const read = path => file(path).toString();
 const base = 'assets/poker-film/';
 const film = base + 'hold-the-cards.mp4';
+const poster = base + 'poster.webp';
+const sha256 = data => createHash('sha256').update(data).digest('hex');
+const versioned = path => '/' + path + '?v=' + sha256(file(path)).slice(0,12);
 
 test('the poker hand, four real tools and one on-demand film survive regeneration', () => {
   const html = read('index.html');
@@ -21,8 +24,12 @@ test('the poker hand, four real tools and one on-demand film survive regeneratio
   assert.equal(html.split('id="poker-film"').length - 1, 1);
   assert.equal(html.split('id="poker-screen"').length - 1, 1);
   assert.match(html, /id="poker-table"[^]*?class="pgroup-head"[^]*?class="table-archive" href="\/works\/\?topic=poker"[^]*?class="pgroup-grid"[^]*?id="poker-film"/);
-  assert.ok(html.includes('href="/' + film + '"'), 'direct link fallback');
-  assert.ok(html.includes('src="/' + base + 'poster.webp" loading="lazy"'));
+  const mediaLink = 'href="' + versioned(film) + '"';
+  assert.ok(html.includes('id="poker-film" class="poker-film" ' + mediaLink), 'direct link fallback');
+  assert.ok(html.includes(mediaLink + ' class="poker-screen-direct"'));
+  assert.equal(html.split(mediaLink).length - 1, 2);
+  assert.ok(html.includes('src="' + versioned(poster) + '" loading="lazy"'));
+  assert.equal(sha256(file(poster)), 'b1ef4cb44063e84419b398ed67d18db9ea980404af584d0d23a998cca21a5bed');
   const video = html.match(/<dialog id="poker-screen"[^]*?(<video\b[^>]*>[^]*?<\/video>)/)?.[1];
   assert.ok(video);
   assert.match(video, /controls playsinline preload="none"/);
@@ -52,7 +59,7 @@ test('paired subtitles use the same nonoverlapping 29 cues through the closing c
   assert.ok(read(base + 'zh-CN.vtt').trim().endsWith('你猜。'));
   const bytes = file(film);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),
-    '1f80a86160c99d10c38490cf5afeb7af14b1af6e984ed272385ef0d2cc6b6da7');
+    'ebcc07336793ffad31c3dc74d668349ca99b3000addd42210093c8cbaa7df5c1');
   const moov = bytes.indexOf('moov');
   assert.ok(moov > 0 && moov < bytes.indexOf('mdat'), 'fast start');
 });
@@ -72,6 +79,10 @@ test('real preview serves MIME, mobile probes, seeks, suffixes and rejected rang
   await once(server.stdout, 'data');
   const get = (path, opts) => fetch('http://127.0.0.1:' + port + '/' + path, opts);
   const original = file(film);
+  // Keep old bookmarks valid and prove the versioned player can also seek.
+  const versionedRange = await get(versioned(film).slice(1), {headers:{Range:'bytes=0-63'}});
+  assert.equal(versionedRange.status, 206);
+  assert.deepEqual(Buffer.from(await versionedRange.arrayBuffer()), original.subarray(0,64));
   const head = await get(film, {method:'HEAD'});
   assert.equal(head.status, 200);
   assert.equal(head.headers.get('accept-ranges'), 'bytes');
