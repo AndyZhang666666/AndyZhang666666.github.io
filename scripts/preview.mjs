@@ -10,7 +10,7 @@ const polish=path.resolve(root,'../../demo-polish-2026-10-27');
 const port=Number(process.env.PREVIEW_PORT||8860);
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('PREVIEW_PORT must be a valid local port');
 const integrated={'llm-output-eval':'eval','bundle-lab':'bundle','commute-compare':'commute','poker-squid-lab':'poker-squid-lab'};
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.pdf':'application/pdf','.ttf':'font/ttf','.woff':'font/woff','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.mp4':'video/mp4','.vtt':'text/vtt; charset=utf-8','.pdf':'application/pdf','.ttf':'font/ttf','.woff':'font/woff','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
 const exports=new Set(['llm-output-eval','bundle-lab','growth-experiment-lab','pricing-model-sim','commute-compare','poker-bankroll-sim','poker-ev-calculator','poker-squid-lab']);
 const ragFiles=new Set(['index.html','app.mjs','engine.mjs','workspace.mjs','personal-workbench.mjs','task-catalog.mjs','task-loop.mjs','import-errors.mjs','style.css','workbench.css','citation-inspector.mjs','public-corpus.json','favicon.svg']);
 const privateFolders=new Set(['server','backend','tests','evidence','corpus','node_modules']);
@@ -60,6 +60,33 @@ function serve(req,res,originalHost=false){
     res.setHeader('X-Content-Type-Options','nosniff');
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');
+    if (path.extname(file) === '.mp4') {
+      // Safari probes the first bytes before playing. Only serve the range being watched.
+      const size = fs.statSync(file).size;
+      res.setHeader('Accept-Ranges', 'bytes');
+      const range = req.method === 'GET' && req.headers.range;
+      let start = 0, end = size - 1;
+      if (range) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+        if (match && (match[1] || match[2])) {
+          if (match[1]) {
+            start = Number(match[1]);
+            if (match[2]) end = Math.min(end, Number(match[2]));
+          } else start = Math.max(size - Number(match[2]), 0);
+        } else start = size;
+        if (start > end || start >= size) {
+          res.writeHead(416, {'Content-Range':'bytes */'+size});
+          return res.end();
+        }
+        res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+size);
+        res.statusCode = 206;
+      }
+      res.setHeader('Content-Length', String(end - start + 1));
+      if (req.method === 'HEAD') return res.end();
+      const stream = fs.createReadStream(file, {start, end});
+      res.on('close', () => stream.destroy());
+      return stream.on('error', () => res.destroy()).pipe(res);
+    }
     if(req.method==='HEAD')return res.end();
     if(['.html','.json'].includes(path.extname(file))){
       let value=fs.readFileSync(file,'utf8');
