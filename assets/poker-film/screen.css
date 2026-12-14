@@ -1,0 +1,164 @@
+/* The screening follows the practice hand, on the same felt. */
+#projects.home-table #poker-table > .pgroup-head {
+  position:relative;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px 14px;
+  flex-wrap:wrap;
+}
+#projects.home-table .pgroup-head .table-archive {font-size:clamp(14px,1.3vw,17px)}
+#poker-film {
+  grid-column:1 / -1;
+  position:relative;
+  display:grid;
+  isolation:isolate;
+  min-width:0;
+  overflow:hidden;
+  align-items:center;
+  color:#fff3d9;
+  text-decoration:none;
+  border-radius:4px;
+  background:#071412;
+  box-shadow:0 8px 20px #040f0d42;
+  scroll-margin-top:clamp(10px,calc(50vh - 205px),420px);
+}
+#poker-film::before, #poker-film::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+#poker-film::before {
+  z-index:-1;
+  background:linear-gradient(90deg,#081512 0%,#091512f2 24%,#0a1411ab 39%,transparent 63%);
+}
+#poker-film::after {border:1px solid #f1cb8061;border-radius:inherit}
+#poker-film .poker-film-art {
+  position:absolute;
+  z-index:-2;
+  inset:0 0 0 auto;
+  width:77%;
+  height:100%;
+  max-width:none;
+  object-fit:cover;
+  object-position:62% 48%;
+}
+#poker-film .poker-film-copy {
+  display:grid;
+  justify-items:start;
+  width:55%;
+  padding:clamp(24px,2.8vw,42px) 0 clamp(24px,2.8vw,42px) clamp(24px,3.5vw,53px);
+  box-sizing:border-box;
+  text-align:start;
+}
+#poker-film .poker-film-title {
+  font:600 clamp(34px,3.9vw,58px)/1.2 var(--font-serif);
+  letter-spacing:.045em;
+}
+:lang(en) #poker-film .poker-film-title {letter-spacing:-.03em}
+#poker-film .poker-film-hook {
+  margin-top:9px;
+  font:400 clamp(15px,1.28vw,19px)/1.6 var(--font-serif);
+  color:#f0e1c6;
+  max-width:35ch;
+  text-wrap:balance;
+}
+#poker-film .poker-film-play {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  min-height:44px;
+  margin-top:clamp(19px,1.7vw,29px);
+  font:500 15px/1.2 var(--font-sans);
+}
+#poker-film .poker-film-disc {
+  width:43px;height:43px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:#2b1d0e;
+  background:#ffe2ab;
+  box-shadow:0 0 0 3px #14140e,0 0 0 4px #ffe2ab77;
+}
+#poker-film time {color:#e2cda9;font:400 13px/1 var(--font-mono);letter-spacing:.04em}
+#poker-film:is(:hover,:focus-visible) .poker-film-disc {background:#fff7e7;color:#883020}
+#poker-film:focus-visible,#poker-screen :focus-visible {outline:3px solid #ffdd97;outline-offset:4px}
+#poker-screen :is(video,button):focus-visible {outline-offset:-3px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  html:not([data-motion="reduce"]) #poker-film .poker-film-art {transition:transform .65s ease}
+  html:not([data-motion="reduce"]) #poker-film:hover .poker-film-art {transform:scale(1.035)}
+}
+html:has(#poker-screen[open]) {overflow:hidden;scrollbar-gutter:stable}
+#poker-screen {
+  padding:0;
+  border:1px solid #dac0974d;
+  border-radius:6px;
+  margin:auto;
+  width:min(1180px,94vw,calc((100vh - 150px)*16/9));
+  width:min(1180px,94vw,calc((100dvh - 150px)*16/9));
+  max-width:none;
+  max-height:95vh;
+  max-height:95dvh;
+  overflow:auto;
+  box-sizing:border-box;
+  font-family:var(--font-sans);
+  background:#0b1412;
+  color:#fbefd5;
+  overscroll-behavior:contain;
+}
+#poker-screen:not([open]) {display:none}
+#poker-screen::backdrop {background:rgb(1 7 6 / .91)}
+#poker-screen video {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+#poker-screen video::cue {font:500 clamp(13px,2.1vw,30px)/1.35 var(--font-sans);color:#fff;background:rgb(5 9 7 / .74)}
+#poker-screen .poker-screen-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px 12px;
+  flex-wrap:wrap;
+  padding:6px clamp(14px,2vw,24px);
+}
+#poker-screen :is(h3,form,button) {margin:0}
+#poker-screen h3 {font:600 clamp(18px,2vw,26px)/1.25 var(--font-serif);letter-spacing:0}
+#poker-screen small {margin-left:.95em;color:#d0b98f;font:400 14px/1.2 var(--font-sans)}
+#poker-screen button,#projects.home-table #poker-screen a {
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  gap:7px;
+  border:0;
+  background:none;
+  box-shadow:none;
+  padding:0;
+  font:500 14px/1.4 var(--font-sans);
+  text-decoration:none;
+  color:#f6e7ce;
+  cursor:pointer;
+}
+#projects.home-table #poker-screen .table-archive {color:#ffda91}
+#poker-screen button:hover,#projects.home-table #poker-screen a:hover {text-decoration:underline;text-underline-offset:4px}
+#poker-screen [role=status] {padding:0 16px 12px;color:#ffe0ab}
+@media(max-width:650px) {
+  #projects.home-table #poker-table > .pgroup-head {gap:0 8px;margin-bottom:8px}
+  #projects.home-table .pgroup-head .table-archive {font-size:13px;gap:6px}
+  #poker-film .poker-film-art {width:100%;height:82%;object-position:55% 43%}
+  #poker-film::before {background:linear-gradient(0deg,#07130f 4%,#06140ff2 24%,#06110d7a 58%,transparent 82%)}
+  #poker-film .poker-film-copy {width:100%;padding:clamp(100px,32vw,165px) 18px 21px}
+  #poker-film .poker-film-title {font-size:clamp(28px,7.8vw,39px)}
+  #poker-film .poker-film-hook {font-size:14px;margin-top:5px;line-height:1.45}
+  #poker-film .poker-film-play {font-size:14px;margin-top:12px;gap:10px}
+  #poker-film .poker-film-disc {width:34px;height:34px}
+  #poker-screen .poker-screen-bar {padding:3px 12px}
+  #poker-screen button,#projects.home-table #poker-screen a {font-size:13px}
+}
+@media(max-width:400px), (max-height:520px) {
+  #poker-screen small {display:none}
+  #poker-screen button,#projects.home-table #poker-screen a {font-size:12px;gap:4px}
+}
+@media(orientation:landscape) and (max-height:520px) {
+  #poker-screen {width:min(96vw,calc((100vh - 62px)*16/9));width:min(96vw,calc((100dvh - 62px)*16/9));max-height:100dvh}
+  #poker-screen .poker-screen-bar {padding-block:0}
+  #poker-screen:has([role=status]:not([hidden])) .poker-screen-bar:last-of-type {display:flex}
+  #poker-screen .poker-screen-bar:last-of-type {display:none}
+}
+@media print {#poker-screen {display:none!important}}
