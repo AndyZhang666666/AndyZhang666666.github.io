@@ -1,6 +1,28 @@
 const poster = document.getElementById('poker-film');
 const screen = document.getElementById('poker-screen');
 
+// The profile and the practice hand change the layout above a direct link.
+// Re-align only on first entry, never after the visitor has taken control.
+if (poster && location.hash === '#poker-film') {
+  const entry = new AbortController();
+  const {signal} = entry;
+  const align = () => requestAnimationFrame(() => {
+    if (!signal.aborted && location.hash === '#poker-film' &&
+        !document.documentElement.hasAttribute('data-presentation')) {
+      poster.scrollIntoView({block: 'start', behavior: 'instant'});
+    }
+  });
+  for (const type of ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide']) {
+    window.addEventListener(type, () => entry.abort(), {passive: true, signal});
+  }
+  window.addEventListener('load', align, {once: true, signal});
+  document.addEventListener('portfolio:ready', () => {
+    align();
+    document.fonts.ready.then(align);
+  }, {once: true, signal});
+  align();
+}
+
 if (poster && typeof screen?.showModal === 'function') {
   const player = screen.querySelector('video');
   const error = screen.querySelector('[role=status]');
@@ -9,7 +31,10 @@ if (poster && typeof screen?.showModal === 'function') {
   poster.setAttribute('aria-haspopup', 'dialog');
   poster.setAttribute('aria-controls', screen.id);
 
+  let selectCaptions;
+
   function stop() {
+    player.removeEventListener('loadedmetadata', selectCaptions);
     player.pause();
     player.removeAttribute('src');
     player.removeAttribute('poster');
@@ -20,6 +45,14 @@ if (poster && typeof screen?.showModal === 'function') {
 
   function play() {
     const language = document.documentElement.lang.startsWith('en') ? 'en' : 'zh-CN';
+    // Let the browser finish selecting its preferred language first. Otherwise
+    // the device locale and the portfolio locale can both show a subtitle.
+    selectCaptions = () => {
+      for (const track of player.textTracks) {
+        track.mode = track.language === language ? 'showing' : 'disabled';
+      }
+    };
+    player.addEventListener('loadedmetadata', selectCaptions, {once: true});
     for (const [code, label] of tracks) {
       const track = document.createElement('track');
       track.kind = 'subtitles';
@@ -28,7 +61,6 @@ if (poster && typeof screen?.showModal === 'function') {
       track.src = new URL(code + '.vtt', poster.href);
       track.default = code === language;
       player.append(track);
-      track.track.mode = track.default ? 'showing' : 'disabled';
     }
     player.poster = art.src;
     player.src = poster.href;
