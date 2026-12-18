@@ -19,7 +19,7 @@ export function printPlate(id,rect,colours,title,bold=true){
  const {x,y,width:w,height:h}=rect,[paper,ink,a]=colours;
  if(w<2||h<2)return '';
  const mono=ink===a;
- const words=escapeXml([...title.replace(/<br\s*\/?>|\s/g,'')].slice(0,7).join(''));
+ const words=escapeXml([...title.replace(/<br\s*\/?>|\s/g,'')].join(''));
  const b=mono?ink:'#244a9d',green=mono?ink:'#17614a',gold=mono?paper:'#e49c18';
  let art='';
  switch(id){
@@ -108,12 +108,13 @@ export function editionLayout(l,c,scale){
  const fs=Math.max(size,28);
  const titleY=y+fs*.89;
  const bottom=vertical?y+maxLine*fs*1.1:titleY+(count-1)*fs*1.12+fs*.17;
- const subX=vertical?p:x+asym,subW=vertical?W:width;
+ const fullCaption=id==='folio';
+ const subX=fullCaption?p:x+asym,subW=fullCaption?W:width;
  const subSize=Math.floor(Math.min(27,(subW-10)/Math.max(1,...subtitle.map(widthOf)),H*.15/(subtitle.length*1.48)));
  const ss=Math.max(16,subSize);
- subY=id==='optical'&&!wide?top+H*.92:Math.max(bottom+ss+14,side&&!vertical?top+H*.72:end-H*.134+ss);
+ subY=id==='optical'&&!wide?top+H*.92:Math.max(bottom+ss+14,side&&!fullCaption?top+H*.72:end-H*.134+ss);
  const subBottom=subY+Math.max(0,subtitle.length-1)*ss*1.48;
- if(vertical)media.height=Math.min(media.height,subY-top-ss-24);
+ if(fullCaption)media.height=Math.min(media.height,subY-top-ss-24);
  if(size<28||subSize<16||subBottom+26>metaY||(!wide&&id==='optical'&&bottom>media.y-4))l.issues.push('文字超出当前版面，请减少换行或缩短文案');
  return {...l,ok:!l.issues.length,size:fs,titleY,titleBottom:bottom,titleX:x,usable:width,media,vertical,center,subX,subW,subY,subtitleSize:ss,subBottom};
 }
