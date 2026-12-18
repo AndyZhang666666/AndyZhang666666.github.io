@@ -1,6 +1,22 @@
+# TasteRoom · Preference Lab
+
+[Try the studio](https://andyzhang666666.github.io/tasteroom/?direction=swiss&lang=en) · [Try the two-ink study](https://andyzhang666666.github.io/tasteroom/?direction=risograph&lang=en) · [中文](README.md)
+
+Which poster would you share with a friend? Compare two prints with the same copy, magnify a letter from the title and see exactly what changed. You can try either, decline both or keep your choice for this print alone.
+
+![The poster, editor and type study](docs/studies/desk.jpg)
+
+- Switch from type to spacing or alignment to reveal the guide behind the layout.
+- Try three reversible edits on a practice print. Choose the two-ink direction to slide a simulated ink layer. Neither study writes a preference.
+- Export PNG or SVG directly. Saving a preference is a separate decision with a choice of scope.
+
+The public build uses local rules and SVG rendering. The labels describe design cues, not an aesthetic score. [Change log](CHANGELOG.md)
+
+<details><summary>Previous development notes, November 2026</summary>
+
 > Development preview ready for review (2026-11-12): artwork-first studio, six composition systems across three formats, explicit unapplied-edit export choices, and a single mobile work surface. Production is unchanged. [Design and verification notes](docs/UI_CRAFT_20261112.md).
 
-# TasteRoom · Preference Lab
+
 
 2026-11-11 development branch: compare personal and work posters from the same applied copy and image, with explicit rule provenance. This read-only view does not switch the active context or write preferences; closing it preserves artwork, unsaved editor input and history. [Implementation, screenshots and test limits](docs/TASK-LOOP-20261111.md). Not merged or deployed. Dated entries below describe earlier versions.
 
@@ -18,6 +34,8 @@ Local iteration, 2026-11-03 (not published): exploration opens same-copy compari
 
 Visual refresh approved after user review, 2026-11-02: [design, references and before/after screenshots](docs/VISUAL-CRAFT-20261102.md). Existing product behavior is preserved; the merge commit and Pages workflow record publication.
 
+
+</details>
 
 [中文](README.md) · [Live demo](https://andyzhang666666.github.io/tasteroom/) · [Swiss composition](https://andyzhang666666.github.io/tasteroom/?direction=swiss) · [Product scope](docs/PRD.md)
 
