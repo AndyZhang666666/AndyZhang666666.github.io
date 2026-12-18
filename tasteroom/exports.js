@@ -25,13 +25,18 @@ export function trialParameter(room, dimension, value) {
 export async function posterPng(room, content) {
   // Capture the clicked canvas before yielding; later edits belong to the next export.
   const svg = posterSvg(room, content);
+  const {width,height}=ARTBOARDS[normalizeArtwork(room.artwork).format];
+  return rasterize(svg,width,height);
+}
+
+export async function rasterize(svg,width,height){
   await document.fonts.ready;
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
   try {
     const image = new Image();
     await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(Error('海报渲染失败，请重试或导出 SVG。')); image.src = url; });
     const canvas = document.createElement('canvas');
-    const {width,height}=ARTBOARDS[normalizeArtwork(room.artwork).format];
+
     canvas.width = width; canvas.height = height;
     canvas.getContext('2d').drawImage(image, 0, 0, width, height);
     return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('浏览器无法生成 PNG，请导出 SVG。')), 'image/png'));

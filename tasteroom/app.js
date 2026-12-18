@@ -1,3 +1,4 @@
+import {showSet} from './materials.js?v=4';
 import {intents} from './themes.js?v=4';
 import {pickTheme,checkLayout} from './curator.js?v=4';
 import {openTransfer} from './transfer.js?v=4';
@@ -792,6 +793,7 @@ $('#contentPreset').onchange=e=>{
 };
 $('#pickTheme').onclick=()=>pickTheme(room,adoptBrief);
 const currentCopy=()=>room.draftContent||content[room.content%content.length];
+$('#makeSet').onclick=()=>showSet(room,currentCopy(),copyDirty());
 $('#checkLayout').onclick=()=>{
  const stamp=artworkFingerprint;
  checkLayout(room,currentCopy(),next=>{

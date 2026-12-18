@@ -68,7 +68,7 @@ export function printPlate(id,rect,colours,title,bold=true){
   art=circle(351,502,349,ink)+'<g opacity=".83">'+circle(655,512,330,a)+'</g>'+repeat(25,i=>box(0,140+i*29,1000,5,paper));break;
  default:art=box(0,0,483,975,a)+path('M518 975V0A482 975 0 0 1 1000 975Z',a);break;
  }
- return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 1000 1000" preserveAspectRatio="none" overflow="hidden">'+art+'</svg>';
+ return '<svg style="width:'+w+'px;height:'+h+'px;max-height:none;max-width:none;box-shadow:none" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 1000 1000" preserveAspectRatio="none" overflow="hidden">'+art+'</svg>';
 }
 
 // Give the title, drawing and caption a separate reading order in each edition.

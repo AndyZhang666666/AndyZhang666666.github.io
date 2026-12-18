@@ -72,7 +72,7 @@ export function artworkLayout(room,content){
  return editions[id]?editionLayout(layout,c,clamp(room.posterSettings?.titleScale||1,.65,1.3)):layout;
 }
 export function imageSvg(l){const a=l.art,url=safeImageUrl(a.image);if(!url)return '';const r=l.media,height=Math.max(1,r.height),img=a.image;const scale=a.imageFit==='fit'?Math.min(r.width/img.width,height/img.height):Math.max(r.width/img.width,height/img.height),iw=img.width*scale,ih=img.height*scale,ix=(r.width-iw)*a.imageX/100,iy=(height-ih)*a.imageY/100;
- return `<svg x="${r.x}" y="${r.y}" width="${r.width}" height="${height}" viewBox="0 0 ${r.width} ${height}" overflow="hidden"><image x="${ix}" y="${iy}" width="${iw}" height="${ih}" href="${url}"/></svg>`;
+ return `<svg style="width:${r.width}px;height:${height}px;max-height:none;max-width:none;box-shadow:none" x="${r.x}" y="${r.y}" width="${r.width}" height="${height}" viewBox="0 0 ${r.width} ${height}" overflow="hidden"><image x="${ix}" y="${iy}" width="${iw}" height="${ih}" href="${url}"/></svg>`;
 }
 export function artworkSvg(room,content,d){
  const l=artworkLayout(room,content),{w,h,pad:p,size,subtitleSize:ss,art,id,wide}=l,c=room.canvas;
