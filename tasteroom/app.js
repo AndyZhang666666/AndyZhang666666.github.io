@@ -1,7 +1,7 @@
 import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=20261112-craft1';
 import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=20261112-craft1';
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=20261112-craft1';
-import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=20261112-craft1';
+import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=20261218';
 import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=20261112-craft1';
 import {DIRECTIONS,layoutStatus} from './directions.js?v=20261112-craft1';
 import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=20261112-craft1';
@@ -281,7 +281,7 @@ function render() {
   $$(".phases li").forEach((el,i)=>el.classList.toggle('current',i===(comparisonSide?2:comparison?1:0)));
   renderComparison();
   $('#feedbackHints').hidden=!feedbackHints;
-  if(feedbackHints){$('#feedbackHintNote').textContent=feedbackHints.note;$('#feedbackHintChoices').innerHTML=feedbackHints.choices.map((c,i)=>`<button type="button" data-intent-index="${i}">${esc(c.label)}</button>`).join('');}
+  renderFeedbackProofs(c);
   $('#rememberFeedback').hidden=!lastFeedback||room.canvas[lastFeedback.dimension]!==lastFeedback.value||!!room.pending;
   persist();
   $('#storageNotice').hidden=storageOK;
@@ -386,6 +386,28 @@ function organize() {
   render();
   timer = setTimeout(next, 650);
 }
+function focusProof(){
+  document.body.classList.remove('mobile-editing');
+  $('#mobileEdit').setAttribute('aria-pressed','false');
+  $('#mobileCanvas').setAttribute('aria-pressed','true');
+  const stage=$('.artboard');
+  stage.tabIndex=-1;stage.focus({preventScroll:true});
+  stage.scrollIntoView({block:'center',behavior:'instant'});
+}
+function renderFeedbackProofs(copy) {
+  const list=$('#feedbackHintChoices');
+  list.replaceChildren();
+  if(!feedbackHints)return;
+  const en=document.documentElement.lang==='en';
+  $('#feedbackHintNote').textContent=en&&feedbackHints.en?feedbackHints.en:feedbackHints.note;
+  list.classList.toggle('proofs',!!feedbackHints.proofs);
+  feedbackHints.choices.forEach((choice,index)=>{
+    const button=document.createElement('button');
+    button.type='button';button.dataset.intentIndex=index;
+    if(feedbackHints.proofs)button.innerHTML=posterSvg({...room,canvas:{...room.canvas,artDirection:choice.value}},copy);
+    button.append(en&&choice.en?choice.en:choice.label);list.append(button);
+  });
+}
 async function submitFeedback(text) {
   stop();
   comparison=null;comparisonSide=null;feedbackHints=null;lastFeedback=null;
@@ -411,7 +433,9 @@ async function submitFeedback(text) {
     parserLabel = "模型失败，已降级本地规则";
   }
   if (requestEpoch !== epoch) return;
-  if (!parsed || !validChoice(parsed.dimension, parsed.value)) {
+  const hasExclusion=/别|不要|不想|不喜欢|不像|避免|拒绝|\b(?:avoid|not|without)\b/i.test(text);
+  const explicitInverse=/^(?:不要留白|不要装饰|(?:别|不要)(?:用|把字体改成)?衬线体?(?:，工作要利落)?)$/.test(text);
+  if ((hasExclusion&&!explicitInverse) || !parsed || !validChoice(parsed.dimension, parsed.value)) {
     speak(
       "还没理解整句话。下面给出几个手动起点，选择只试用本张作品；不会取半句擅自写入记忆。",
     );
@@ -419,6 +443,7 @@ async function submitFeedback(text) {
     requestAnimationFrame(()=>{const hints=$('#feedbackHints');hints.focus({preventScroll:true});hints.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
     return;
   }
+  if($('#input').value.trim()===text)$('#input').value='';
   trialParameter(room,parsed.dimension,parsed.value);lastFeedback={dimension:parsed.dimension,value:parsed.value};
   speak(parserLabel+'：只试用这项调整，没有新增长期偏好。满意后可明确选择记住的场景。');
   render();
@@ -489,11 +514,12 @@ document.addEventListener("change", (e) => {
     render();
   }
 });
+$('#input').addEventListener('input',()=>{feedbackHints=null;$('#feedbackHints').hidden=true;});
 $("#feedbackForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const t = $("#input").value.trim();
   if (t) {
-    $("#input").value = "";
+
     submitFeedback(t);
   }
 });
@@ -687,9 +713,10 @@ $('#rememberFeedback').onclick=()=>{if(lastFeedback)openRule(lastFeedback.dimens
 document.addEventListener('click',e=>{
  const intent=e.target.closest('[data-intent-index]');
  if(intent&&feedbackHints){const choice=feedbackHints.choices[Number(intent.dataset.intentIndex)];if(!choice)return;stop();comparison=null;comparisonSide=null;
+  if(choice.compare){feedbackHints=null;beginComparison(choice.compare);return;}
   if(choice.setting==='titleScale'){room.posterSettings={...room.posterSettings,titleScale:Math.min(1.3,Math.max(.65,(room.posterSettings?.titleScale||1)+choice.delta))};lastFeedback=null;}
   else{trialParameter(room,choice.dimension,choice.value);lastFeedback={dimension:choice.dimension,value:choice.value};}
-  feedbackHints=null;render();speak('按你点击的选项临时试用；未理解或执行整句要求，也未保存偏好。可检查画布后再决定。');
+  feedbackHints=null;render();focusProof();speak('按你点击的选项临时试用；未理解或执行整句要求，也未保存偏好。可检查画布后再决定。');
  }
  const revoke=e.target.closest('[data-revoke]');if(revoke){stop();memoryUndo=JSON.stringify(room);if(revokePreference(room,revoke.dataset.revoke)){comparison=null;comparisonSide=null;render();speak('已撤销这条场景规则。当前作品保留，今后不再按它整理；也可撤回上次记忆操作。');}}
 });

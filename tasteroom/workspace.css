@@ -1419,3 +1419,7 @@ header nav{flex-wrap:wrap}.studio-options summary{cursor:pointer}
   #experiment .creation-board {padding-top:0;gap:6px}
   #canvasCaption {margin-top:6px}
 }
+
+#feedbackHintChoices.proofs {display:flex;flex-wrap:wrap;gap:16px}
+#feedbackHintChoices.proofs button{display:grid;align-content:end;gap:10px;width:min(148px,45%);padding:8px;background:var(--studio-paper);font-size:13px}
+#feedbackHintChoices.proofs svg{width:100%;height:auto}
