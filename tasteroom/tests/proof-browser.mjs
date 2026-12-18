@@ -84,7 +84,7 @@ try{
     assert.ok(svg.includes('marginDelta')&&!svg.includes('data-overlay'));
     const counts=await p.evaluate(async()=>{
       const {Room}=await import('./engine.js'),{createComparison,paintedPair,applyComparison,DIMENSIONS}=await import('./experiments.js');
-      const {DIRECTIONS}=await import('./directions.js'),{artworkDefault,ARTBOARDS}=await import('./artwork.js');
+      const {DIRECTIONS}=await import('./studio-directions.js'),{artworkDefault,ARTBOARDS}=await import('./artwork.js');
       const {checkPaint}=await import('./paint.js');
       const canvas=document.createElement('canvas');
       canvas.getContext('2d').fillRect(0,0,120,120);

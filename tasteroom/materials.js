@@ -1,7 +1,7 @@
 import {sheet} from './proof.js?v=4';
 import {t} from './studies.js?v=4';
 import {posterPalette,imageSvg,safeImageUrl} from './artwork.js?v=4';
-import {DIRECTIONS,measure} from './directions.js?v=4';
+import {DIRECTIONS,measure} from './studio-directions.js?v=4';
 import {printPlate,escapeXml} from './editions.js?v=4';
 import {rasterize} from './exports.js?v=4';
 

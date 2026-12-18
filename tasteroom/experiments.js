@@ -1,6 +1,6 @@
 import {artworkSignature} from './artwork.js?v=4';
 import { OPTIONS, validChoice } from './engine.js?v=4';
-import { directionSvg, balancedLines, fit, layoutStatus } from './directions.js?v=4';
+import { directionSvg, balancedLines, fit, layoutStatus } from './studio-directions.js?v=4';
 export const DIMENSIONS = { artDirection:'设计方向',layoutDensity:'留白',typography:'字体',alignment:'对齐',colorMood:'色彩',decorElements:'装饰' };
 const copy=x=>JSON.parse(JSON.stringify(x));
 const fingerprint=room=>JSON.stringify({context:room.context,content:room.content,draftContent:room.draftContent,canvas:room.canvas,posterSettings:room.posterSettings,artwork:artworkSignature(room.artwork),memories:room.memories});

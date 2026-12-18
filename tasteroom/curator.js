@@ -2,7 +2,7 @@ import {sheet} from './proof.js?v=4';
 import {themes} from './themes.js?v=4';
 import {t} from './studies.js?v=4';
 import {posterSvg} from './experiments.js?v=4';
-import {DIRECTIONS} from './directions.js?v=4';
+import {DIRECTIONS} from './studio-directions.js?v=4';
 import {artworkLayout,posterPalette} from './artwork.js?v=4';
 import {escapeXml} from './editions.js?v=4';
 

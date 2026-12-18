@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {themes,intents} from '../themes.js';
 import {artworkLayout,artworkDefault,ARTBOARDS,posterPalette} from '../artwork.js';
-import {DIRECTIONS} from '../directions.js';
+import {DIRECTIONS} from '../studio-directions.js';
 import {BASE} from '../engine.js';
 import {formats,compose,materialCopy} from '../materials.js';
 import {diagnose} from '../curator.js';

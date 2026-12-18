@@ -11,7 +11,7 @@ import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=4';
 import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=4';
 import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=4';
-import {DIRECTIONS,layoutStatus} from './directions.js?v=4';
+import {DIRECTIONS,layoutStatus} from './studio-directions.js?v=4';
 import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=4';
 import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=4';
 import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=4";

@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {Room} from '../engine.js';import {DIRECTIONS,layoutStatus} from '../directions.js';
+import {Room} from '../engine.js';import {DIRECTIONS,layoutStatus} from '../studio-directions.js';
 import {posterSvg,createComparison,applyComparison,styleBrief,briefMarkdown} from '../experiments.js';
 import {parseBrief,importPreview,applyBrief,validCandidate} from '../preferences.js';
 const copy=['城市读书会','把问题拆开\n把偏爱留下','同一内容，不同构图。','周六 14:00 / 自由入场'];

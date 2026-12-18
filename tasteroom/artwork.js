@@ -74,7 +74,7 @@ export function artworkLayout(room,content){
 export function imageSvg(l){const a=l.art,url=safeImageUrl(a.image);if(!url)return '';const r=l.media,height=Math.max(1,r.height),img=a.image;const scale=a.imageFit==='fit'?Math.min(r.width/img.width,height/img.height):Math.max(r.width/img.width,height/img.height),iw=img.width*scale,ih=img.height*scale,ix=(r.width-iw)*a.imageX/100,iy=(height-ih)*a.imageY/100;
  return `<svg style="width:${r.width}px;height:${height}px;max-height:none;max-width:none;box-shadow:none" x="${r.x}" y="${r.y}" width="${r.width}" height="${height}" viewBox="0 0 ${r.width} ${height}" overflow="hidden"><image x="${ix}" y="${iy}" width="${iw}" height="${ih}" href="${url}"/></svg>`;
 }
-export function artworkSvg(room,content,d){
+export function artworkSvg(room,content,d,{portfolio=false}={}){
  const l=artworkLayout(room,content),{w,h,pad:p,size,subtitleSize:ss,art,id,wide}=l,c=room.canvas;
  const [paper,ink,accent]=posterPalette(d,c,room.posterSettings);
  const sans="Arial,Helvetica,'PingFang SC',sans-serif",serif="Georgia,'Songti SC',serif",mono="'Courier New',monospace",family=c.typography==='editorial_serif'?serif:c.typography==='mono_tech'?mono:sans;
@@ -93,10 +93,12 @@ export function artworkSvg(room,content,d){
  if(hasArt&&!art.image&&rh>55){
   if(id==='swiss'){const cell=Math.min(rw*.45,rh*.9);ornament=`<g fill="${accent}"><rect x="${r.x}" y="${r.y}" width="${cell}" height="${cell}"/><path d="M${r.x+cell+18} ${r.y+cell}V${r.y}A${cell} ${cell} 0 0 1 ${r.x+cell*2+18} ${r.y+cell}Z"/></g>`+rule(r.x,r.y+cell+18,r.x+Math.min(rw,cell*2+18),ink,1);if(!bold)ornament=`<path d="M${r.x} ${r.y}H${r.x+rw}M${r.x} ${r.y+rh*.45}H${r.x+rw}M${r.x} ${r.y+rh*.9}H${r.x+rw}" stroke="${accent}" stroke-width="2"/>`;}
   if(id==='bauhaus'){const side=Math.min(rw*.54,rh);ornament=`<path d="M${r.x} ${r.y+side}V${r.y}L${r.x+side} ${r.y+side}Z" fill="${c.colorMood==='monochrome'?ink:'#c79938'}"/><circle cx="${r.x+rw-side*.50}" cy="${r.y+side*.5}" r="${side*.5}" fill="${accent}"/><rect x="${r.x+side*.70}" y="${r.y+side*.75}" width="${Math.min(side*.75,rw*.35)}" height="${side*.24}" fill="${ink}"/>`;if(!bold)ornament=ornament.replaceAll('fill="'+accent+'"','fill="none" stroke="'+accent+'" stroke-width="3"');}
+  if(portfolio&&id==='deconstructed'){const cy=r.y+rh*.5;ornament=`<g transform="rotate(-7 ${r.x+rw*.5} ${cy})"><rect x="${r.x+rw*.03}" y="${r.y+rh*.25}" width="${rw*.89}" height="${rh*.5}" fill="${ink}"/><path d="M${r.x+rw*.20} ${r.y+rh*.08}L${r.x+rw*.58} ${r.y+rh*.91}" stroke="${accent}" stroke-width="${Math.max(14,rw*.08)}"/>${text('FORM',r.x+rw*.12,cy+16,Math.min(rw*.16,rh*.32),`fill="${paper}" font-weight="800" letter-spacing="-3"`)}</g>`;}
+  if(portfolio&&id==='editorial'){const fs=Math.min(rh*.82,rw*.58);ornament=rule(r.x,r.y,r.x+rw,accent)+text('Aa',r.x,r.y+fs*.94,fs,`font-family="${serif}" font-style="italic" fill="${accent}"`)+`<path d="M${r.x+rw*.68} ${r.y+18}V${r.y+Math.min(rh,fs)}" stroke="${accent}"/>`+text('A NOTE',r.x+rw*.73,r.y+Math.min(rh*.4,60),13,`font-family="${mono}" letter-spacing="1"`)+text('ON SEEING',r.x+rw*.73,r.y+Math.min(rh*.4,60)+21,13,`font-family="${mono}"`);}
   if(id==='japanese'){const cy=r.y+rh*.54;ornament=`<circle cx="${r.x+rw*.78}" cy="${cy}" r="${Math.min(34,rh*.2)}" fill="${accent}"/>`+rule(r.x,r.y+rh*.82,r.x+rw*.19,ink)+text('間',r.x+rw*.72,Math.min(r.y+rh,cy+84),19,`opacity=".7"`);}
   if(id==='risograph'){const radius=Math.min(rh*.44,rw*.31),cy=r.y+rh*.48,cx=r.x+rw*.42;ornament=`<g opacity=".92"><circle cx="${cx}" cy="${cy}" r="${radius}" fill="${ink}"/><circle cx="${cx+radius*.95}" cy="${cy+3}" r="${radius}" fill="${accent}" opacity=".82"/></g>`+(bold?Array.from({length:12},(_,i)=>rule(cx-radius-5,cy-radius+14+i*(radius*2-28)/11,cx+radius*1.95,paper,1.5)).join(''):'');}
  }
- if(hasArt&&!art.image&&(editions[id]||['deconstructed','editorial'].includes(id))){
+ if(!portfolio&&hasArt&&!art.image&&(editions[id]||['deconstructed','editorial'].includes(id))){
    ornament=printPlate(id,r,[paper,ink,accent],content[1],bold);
  }
  if(id==='folio'){
@@ -115,6 +117,7 @@ export function artworkSvg(room,content,d){
  const labels={when:'WHEN',where:'WHERE',action:'JOIN'};let cursor=l.metaY,details='';
  if(l.detailRows.length){details+=rule(p,l.metaY-21,w-p,ink,.7);for(const [index,key]of l.detailRows.entries()){const x=wide?p+index*(w-2*p)/l.detailRows.length:p,y=wide?l.metaY:cursor;details+=text(labels[key],x,y,11,`font-family="${mono}" letter-spacing="1" opacity=".7"`);l.detailLines[key].forEach((line,i)=>{details+=text(line,wide?x:x+77,y+23+i*28,l.detailFont,`font-weight="${key==='action'?550:400}"`);});if(!wide)cursor+=l.detailLines[key].length*28+11;}}
  const footer=text(content[3],p,l.footerY,l.footerSize,`font-weight="450"`)+text('T / R',w-p,l.footerY,13,`font-family="${mono}" text-anchor="end" opacity=".6"`);
+ const typeLayers=portfolio?titleMarkup+sub:`<g data-print="headline">${titleMarkup}</g><g data-print="caption">${sub}</g>`;
  const metadata={format:'tasteroom-artwork-v2',canvas:c,content,artwork:packedArtwork(art),posterSettings:room.posterSettings||{}};
- return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${xml(d.name+'：'+l.title.join(' '))}"><title>${xml(l.title.join(' '))}</title><desc>${xml(d.name)}原创构图；当前作品与图片由本机排版，不调用模型。</desc><metadata>${xml(JSON.stringify(metadata))}</metadata><rect width="${w}" height="${h}" fill="${paper}"/><g fill="${ink}" font-family="${family}">${category}${mark}${topRule}${underlay}${ornament}${imageSvg(l)}<g data-print="headline">${titleMarkup}</g><g data-print="caption">${sub}</g>${details}${footer}</g></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${xml(d.name+'：'+l.title.join(' '))}"><title>${xml(l.title.join(' '))}</title><desc>${xml(d.name)}原创构图；当前作品与图片由本机排版，不调用模型。</desc><metadata>${xml(JSON.stringify(metadata))}</metadata><rect width="${w}" height="${h}" fill="${paper}"/><g fill="${ink}" font-family="${family}">${category}${mark}${topRule}${underlay}${ornament}${imageSvg(l)}${typeLayers}${details}${footer}</g></svg>`;
 }
