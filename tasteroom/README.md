@@ -1,5 +1,17 @@
 # TasteRoom · 偏爱实验室
 
+## V3 开发预览 · 看见海报里的选择
+
+打开「设计透视镜」，把留白向右拉，再点「看原稿」。页边、字和图形的变化都来自同一张海报。选「应用到海报」才会保留参数。
+
+试用一张海报后点「换个场合试试」。同一套字体用在放映夜和工作汇报上，你还会做同样的选择吗？只有确认的规则才会进入「我的审美 → 审美档案与导出」。
+
+[设计与验收记录](docs/proof-v3/README.md) · [上一版工作台](docs/studies/desk.jpg)
+
+![透视镜中的实际页边](docs/proof-v3/lens.jpg)
+
+---
+
 [试一张放映海报](https://andyzhang666666.github.io/tasteroom/?direction=swiss) · [试试双色套印](https://andyzhang666666.github.io/tasteroom/?direction=risograph) · [English](README.en.md)
 
 **同一场周末放映，你更想把哪张海报发给朋友？** 点「对比两张海报」，看不出差别就放大标题里的一个字。先选一张，再看看为什么它读起来不一样。

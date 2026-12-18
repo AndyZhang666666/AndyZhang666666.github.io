@@ -1,5 +1,13 @@
 # TasteRoom · Preference Lab
 
+## V3 development preview · Read a poster
+
+Open **Design lens**, move the margin slider and switch to **Original**. Apply your edits to the poster only when ready. Compare two designs and try the same choice on a film night, a campaign and a work update. Confirm a scope to save a preference. **My taste → Taste notes** exports an illustrated PNG with confirmed values and preset labels only.
+
+[Design notes and test boundaries](docs/proof-v3/README.md) · [Previous workspace](docs/studies/desk.jpg)
+
+---
+
 [Try the studio](https://andyzhang666666.github.io/tasteroom/?direction=swiss&lang=en) · [Try the two-ink study](https://andyzhang666666.github.io/tasteroom/?direction=risograph&lang=en) · [中文](README.md)
 
 Which poster would you share with a friend? Compare two prints with the same copy, magnify a letter from the title and see exactly what changed. You can try either, decline both or keep your choice for this print alone.
