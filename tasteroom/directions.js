@@ -1,4 +1,5 @@
-import {artworkLayout,artworkSvg} from './artwork.js?v=20261218-v3';
+import {editions} from './editions.js?v=4';
+import {artworkLayout,artworkSvg} from './artwork.js?v=4';
 // Original compositions. Each direction owns its geometry; previews and exports share this renderer.
 export const DIRECTIONS = {
  swiss:{name:'瑞士现代主义',detail:'清晰层级 / 理性网格',capacity:'标题 2–3 行 · 信息清楚时最有力量',use:'分享会、公开招募',paper:'#f4f2e9',ink:'#191d1c',accent:'#c43c29'},
@@ -7,6 +8,7 @@ export const DIRECTIONS = {
  bauhaus:{name:'包豪斯几何',detail:'原色形体 / 非对称平衡',capacity:'短标题 · 留出几何主视觉',use:'设计展、创作工作坊',paper:'#f0e6cf',ink:'#252720',accent:'#b93729'},
  japanese:{name:'日式留白',detail:'小字距 / 大面积呼吸',capacity:'标题 2–3 行 · 少量文字更合适',use:'散步、茶会、生活活动',paper:'#f4f3eb',ink:'#343c35',accent:'#7d4537'},
  risograph:{name:'双色印刷',detail:'套印叠色 / 手作质感',capacity:'标题 2–3 行 · 适合鲜明短句',use:'市集、独立出版、展映',paper:'#f1e7cc',ink:'#173d5d',accent:'#d04c43'},
+ ...editions,
 };
 const xml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 export const measure=s=>[...s].reduce((n,ch)=>n+(/[MW@%&mw]/.test(ch)?1.05:/[A-Z]/.test(ch)?.8:/[\x00-\x7f]/.test(ch)?.66:1),0);
@@ -18,7 +20,7 @@ export function balancedLines(value,limit,maxLines=2){
  const rows=[];let row='',width=0;for(const ch of [...source[0]]){if(width>=target&&rows.length<count-1){rows.push(row.trim());row='';width=0}row+=ch;width+=measure(ch)}if(row)rows.push(row.trim());return rows;
 }
 export function layoutStatus(room,content){
- if(room.artwork)return artworkLayout(room,content);
+ if(room.artwork||Object.hasOwn(editions,room.canvas.artDirection))return artworkLayout(room,content);
  const settings=room.posterSettings||{},manual=settings.lineBreaks==='manual';
  const title=manual?String(content[1]).split(/<br\s*\/?\s*>|\n/i):balancedLines(content[1],12,4);
  const subtitle=manual?String(content[2]).split(/<br\s*\/?\s*>|\n/i):balancedLines(content[2],29,4);
@@ -38,7 +40,7 @@ export function layoutStatus(room,content){
  return {title,subtitle,pad,size,subtitleSize,subBottom,issues,ok:issues.length===0};
 }
 export function directionSvg(room,content){
- if(room.artwork)return artworkSvg(room,content,DIRECTIONS[room.canvas.artDirection]||DIRECTIONS.swiss);
+ if(room.artwork||Object.hasOwn(editions,room.canvas.artDirection))return artworkSvg(room,content,DIRECTIONS[room.canvas.artDirection]||DIRECTIONS.swiss);
  const c=room.canvas,id=Object.hasOwn(DIRECTIONS,c.artDirection)?c.artDirection:'swiss',d=DIRECTIONS[id],l=layoutStatus(room,content);
  const [paper,ink,accent]=c.colorMood==='monochrome'?[d.paper,d.ink,d.ink]:c.colorMood==='high_contrast'?[id==='risograph'?'#ffe8b0':'#fff',d.ink,d.accent]:[d.paper,d.ink,d.accent];
  const sans="Arial,Helvetica,'PingFang SC',sans-serif",serif="Georgia,'Songti SC',serif",mono="'Courier New',monospace";

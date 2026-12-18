@@ -123,7 +123,7 @@ try{
     await click('#nextVisible');await p.waitForSelector('[data-comparison-side=b]');
     await click('#skipComparison');
     assert.deepEqual((await data()).memories,previous.memories);
-    console.log(counts);assert.equal(counts.same+counts.different,216);assert.ok(counts.blocked>=18);
+    console.log(counts);assert.equal(counts.same+counts.different,432);assert.ok(counts.blocked>=36);
   }
   assert.deepEqual(errors,[]);console.log('PASS',width,palette);
   await p.close();

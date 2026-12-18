@@ -1,18 +1,18 @@
-import {openTransfer} from './transfer.js?v=3';
-import {openArchive} from './archive.js?v=3';
-import {openLens} from './lens.js?v=3';
-import {checkPaint} from './paint.js?v=3';
-import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=20261218-4';
-import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=20261112-craft1';
-import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=20261218-v3';
-import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=20261112-craft1';
-import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=20261218';
-import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=20261218-v3';
-import {DIRECTIONS,layoutStatus} from './directions.js?v=20261218-v3';
-import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=20261218-v3';
-import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=20261218-v3';
-import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=20261218-v3";
-import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=20261218-v3';
+import {openTransfer} from './transfer.js?v=4';
+import {openArchive} from './archive.js?v=4';
+import {openLens} from './lens.js?v=4';
+import {checkPaint} from './paint.js?v=4';
+import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=4';
+import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=4';
+import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=4';
+import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=4';
+import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=4';
+import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=4';
+import {DIRECTIONS,layoutStatus} from './directions.js?v=4';
+import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=4';
+import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=4';
+import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=4";
+import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=4';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const room = new Room();
@@ -182,7 +182,7 @@ const badStyle=['v','direction'].some(k=>linkedStyle.getAll(k).length>1) ||
  (linkedStyle.has('direction')&&!Object.hasOwn(DIRECTIONS,linkedDirection));
 const publicStyles=new Set(['swiss']);
 let lastStyle=null,wasComparing=false;
-const styleNames={swiss:'Swiss',deconstructed:'Deconstructivist',editorial:'Editorial',bauhaus:'Bauhaus',japanese:'Japanese minimal',risograph:'Two-ink print',free:'Custom'};
+const styleNames={...Object.fromEntries(Object.entries(DIRECTIONS).map(([k,v])=>[k,v.en])),swiss:'Swiss',deconstructed:'Deconstructivist',editorial:'Editorial',bauhaus:'Bauhaus',japanese:'Japanese minimal',risograph:'Two-ink print',free:'Custom'};
 function syncStyle(direction){
   $('#directionPreview').dataset.style=direction;
   if(comparison){wasComparing=true;return;}
@@ -688,7 +688,7 @@ function startFlexibleComparison(){const current=Object.hasOwn(DIRECTIONS,room.c
 $('#startComparison').onclick=()=>beginComparison('typography');
 $('#comparisonDimension').onchange=()=>beginComparison($('#comparisonDimension').value);
 function syncPairOptions(){for(const [a,b] of [['compareA','compareB'],['compareB','compareA']])for(const option of $('#'+a).options)option.disabled=option.value===$('#'+b).value;}
-for(const id of ['compareA','compareB']){$('#'+id).innerHTML=Object.entries(DIRECTIONS).map(([key,d])=>`<option value="${key}">${d.name}</option>`).join('');$('#'+id).onchange=()=>{syncPairOptions();beginComparison('artDirection')};}
+for(const id of ['compareA','compareB']){$('#'+id).innerHTML=Object.entries(DIRECTIONS).map(([key,d])=>`<option value="${key}">${valueName(key,d.name)}</option>`).join('');$('#'+id).onchange=()=>{syncPairOptions();beginComparison('artDirection')};}
 $('#compareA').value='swiss';$('#compareB').value='deconstructed';syncPairOptions();
 $('#refreshComparison').onclick=()=>beginComparison('artDirection');
 $('#closeComparison').onclick=()=>{comparison=null;comparisonSide=null;render();if(comparisonReturn){scrollTo({top:comparisonReturn.scroll,behavior:'instant'});comparisonReturn.element?.focus({preventScroll:true});}speak('已关闭对照；尚未确认的选择不会被记住。');};
@@ -751,7 +751,7 @@ function previewDirection(value){
 }
 function renderDirections(c){
   if($('#directionGallery').hidden)return;
-  $('#directionGallery').innerHTML=Object.entries(DIRECTIONS).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${valueName(id,d.name)}</strong><span>${mood(id)}</span><small>${t(d.use+" · "+d.capacity,["2–3 lines · Talks","Short title · Music","2–4 lines · Reading","Short title · Workshops","2–3 lines · Slow walks","2–3 lines · Screenings"][Object.keys(DIRECTIONS).indexOf(id)])}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
+  $('#directionGallery').innerHTML=Object.entries(DIRECTIONS).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${valueName(id,d.name)}</strong><span>${mood(id)}</span><small>${t(d.use+" · "+d.capacity,d.hint||["2–3 lines · Talks","Short title · Music","2–4 lines · Reading","Short title · Workshops","2–3 lines · Slow walks","2–3 lines · Screenings"][Object.keys(DIRECTIONS).indexOf(id)])}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
 }
 function closeDirectionLibrary(){const dialog=$('#directionLibrary');$('#directionGallery').hidden=true;$('#openDirections').setAttribute('aria-expanded','false');$('#quickDirections').setAttribute('aria-expanded','false');if(dialog.open)dialog.close();galleryReturn?.focus({preventScroll:true});}
 $('#openDirections').onclick=()=>{galleryReturn=$('#quickDirections');$('#directionGallery').hidden=false;$('#openDirections').setAttribute('aria-expanded','true');$('#quickDirections').setAttribute('aria-expanded','true');renderDirections(room.draftContent||content[room.content%content.length]);$('#directionLibrary').showModal();};

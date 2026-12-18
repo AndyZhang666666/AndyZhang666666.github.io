@@ -1,8 +1,8 @@
-import {DIRECTIONS} from './directions.js?v=20261218-v3';
-import {t} from './studies.js?v=20261218-4';
-import {label,sceneName} from './transfer.js?v=3';
-import {validChoice} from './engine.js?v=20261218-v3';
-import {sheet} from './proof.js?v=3';
+import {DIRECTIONS} from './directions.js?v=4';
+import {t} from './studies.js?v=4';
+import {label,sceneName} from './transfer.js?v=4';
+import {validChoice} from './engine.js?v=4';
+import {sheet} from './proof.js?v=4';
 
 const fields={
   typography:['字体','Type'],artDirection:['构图','Direction'],colorMood:['色彩','Colour'],

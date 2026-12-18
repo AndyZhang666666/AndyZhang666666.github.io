@@ -1,8 +1,8 @@
-import {t} from './studies.js?v=20261218-4';
-import {posterSvg} from './experiments.js?v=20261218-v3';
-import {artworkLayout,posterPalette} from './artwork.js?v=20261218-v3';
-import {DIRECTIONS} from './directions.js?v=20261218-v3';
-import {sheet} from './proof.js?v=3';
+import {t} from './studies.js?v=4';
+import {posterSvg} from './experiments.js?v=4';
+import {artworkLayout,posterPalette} from './artwork.js?v=4';
+import {DIRECTIONS} from './directions.js?v=4';
+import {sheet} from './proof.js?v=4';
 
 const layers={
   margin:['留白','Space','把两边空出来','Leave room at the edges','往右拖，两侧的空白变宽。看看文字和图形的边缘，哪一处跟着动了？','Drag right to widen the margins. Which edges of the type and artwork move together?'],
@@ -20,12 +20,14 @@ const sliders={
 
 function overlay(svg,l,layer,canvas){
   const {pad:p,w,h,titleX,usable,media,titleY,subY,footerY,asym}=l;
-  const axis=titleX+(canvas.alignment==='centered'?usable/2:asym);
+  const axis=titleX+((l.center??(canvas.alignment==='centered'))?usable/2:asym);
   const line=(x,y,X,Y)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="#107f80" stroke-width="2" stroke-dasharray="9 6"/>';
   const block=(x,y,width,height,c='#177870')=>'<rect x="'+x+'" y="'+y+'" width="'+width+'" height="'+Math.max(0,height)+'" fill="'+c+'" stroke="'+c+'" stroke-width="2" fill-opacity=".14"/>';
   // Actual text bounds including the rotated and overprinted headings.
   function bounds(y,lines,spacing) {
     const points=[];
+    const group=svg.querySelector(y===titleY?'[data-print=headline]':'[data-print=caption]');
+    if(group){const b=group.getBBox();return [b.x,b.y,b.width,b.height];}
     for(const node of svg.querySelectorAll('text[text-anchor]')){
       const base=+node.getAttribute('y');
       if(!lines.some((_,i)=>Math.abs(base-y-i*spacing)<.01))continue;
@@ -40,7 +42,8 @@ function overlay(svg,l,layer,canvas){
   let marks='';
   if(layer==='grid'){
     for(const x of new Set([p,axis,w-p]))marks+=line(x,0,x,h);
-    for(const y of [h*.077,...l.title.map((_,i)=>titleY+i*l.size*1.12),subY,footerY])marks+=line(0,y,w,y);
+    if(l.vertical)for(let i=0;i<l.title.length;i++){const a=title[0]+l.size*.5+i*l.size*1.2;marks+=line(a,0,a,h);}
+    for(const y of [h*.077,...(l.vertical?[titleY]:l.title.map((_,i)=>titleY+i*l.size*1.12)),subY,footerY])marks+=line(0,y,w,y);
   }
   if(layer==='margin')marks=block(0,0,p,h)+block(w-p,0,p,h);
   if(layer==='shape')marks=block(...title)+block(...sub,'#b85c30')+block(media.x,media.y,media.width,media.height,'#385393');
@@ -89,7 +92,7 @@ export function openLens(room,copy,apply){
     const metric=$('#lensMetric');
     const base=artworkLayout({...room,posterSettings:original},copy);
     metric.textContent=({
-      grid:t('标题轴线','Title axis')+'  '+Math.round(l.titleX+(room.canvas.alignment==='centered'?l.usable/2:l.asym))+' px',
+      grid:t('标题轴线','Title axis')+'  '+Math.round(l.titleX+((l.center??(room.canvas.alignment==='centered'))?l.usable/2:l.asym))+' px',
       margin:t('左右页边各 ','Each margin ')+(before||base.pad===l.pad?'':base.pad+' → ')+l.pad+' px  /  '+(l.pad/l.w*100).toFixed(1)+'%',
       colour:t('纸 · 字 · 强调色','Paper · Type · Accent'),
       scale:t('标题 / 说明 ','Title / caption ')+Math.round(l.size)+' / '+l.subtitleSize+' px',

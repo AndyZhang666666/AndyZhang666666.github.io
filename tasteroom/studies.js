@@ -1,3 +1,4 @@
+import {editions} from './editions.js?v=4';
 // Read-only studies. No calls to the preference engine or the export pipeline.
 const $ = selector => document.querySelector(selector);
 export const t = (zh,en) => document.documentElement.lang==='en'?en:zh;
@@ -14,6 +15,7 @@ const typeNames={
   mono_tech:['等宽字体','Monospace']
 };
 const feels={
+  ...Object.fromEntries(Object.entries(editions).map(([k,v])=>[k,v.feel])),
   swiss:['在路过的一瞬间读清重点','A clear headline at a glance'],
   deconstructed:['像一张打破常规的演出海报','The energy of a live gig'],
   editorial:['像翻开一本独立杂志','The opening spread of a magazine'],
@@ -40,7 +42,7 @@ const insight={
   decorElements:['遮住图形再看标题。想想这次是图形帮你记住内容，还是文字本身已经够了。','Cover the graphic. Does it help you remember the message?'],
   artDirection:['这次一起换了图形、位置和配色。喜欢整张，还不能说明你偏爱其中某一项。','Shape, position and colour changed together. This choice only tells us about the whole layout.']
 };
-const labels={compact:'Compact',balanced:'Balanced',airy:'Open',monochrome:'Monochrome',muted_warm:'Warm',high_contrast:'High contrast',centered:'Centred',strict_grid:'Grid',asymmetric:'Offset',none:'No ornament',minimal_lines:'Lines',bold_shapes:'Shapes',swiss:'Swiss',bauhaus:'Bauhaus',editorial:'Editorial',deconstructed:'Deconstructed',japanese:'Japanese minimal',risograph:'Two-ink',free:'Custom'};
+const labels={...Object.fromEntries(Object.entries(editions).map(([k,v])=>[k,v.en])),compact:'Compact',balanced:'Balanced',airy:'Open',monochrome:'Monochrome',muted_warm:'Warm',high_contrast:'High contrast',centered:'Centred',strict_grid:'Grid',asymmetric:'Offset',none:'No ornament',minimal_lines:'Lines',bold_shapes:'Shapes',swiss:'Swiss',bauhaus:'Bauhaus',editorial:'Editorial',deconstructed:'Deconstructed',japanese:'Japanese minimal',risograph:'Two-ink',free:'Custom'};
 export function valueName(value,zh){return typeNames[value]?t(...typeNames[value]):t(zh,labels[value]||zh);}
 export function lessonTitle(d){return t(...prompts[d]);}
 export function explain(d,v){return t(...insight[d==='typography'?v:d]);}
