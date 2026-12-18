@@ -1,6 +1,6 @@
 import {showSet} from './materials.js?v=4';
 import {intents} from './themes.js?v=4';
-import {pickTheme,checkLayout} from './curator.js?v=4';
+import {pickTheme,checkLayout,moodGuide} from './curator.js?v=4.1';
 import {openTransfer} from './transfer.js?v=4';
 import {openArchive} from './archive.js?v=4';
 import {openLens} from './lens.js?v=4';
@@ -759,11 +759,47 @@ function renderDirections(c){
   el.innerHTML='<option value="">'+t('看全部 12 种','All 12 layouts')+'</option>'+intents.map(([zh,en],i)=>'<option value="'+i+'">'+t(zh,en)+'</option>').join('');
   el.value=selected;
   const ids=intents[selected]?.[2]||Object.keys(DIRECTIONS);
-  $('#directionGallery').innerHTML=ids.map(id=>[id,DIRECTIONS[id]]).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${valueName(id,d.name)}</strong><span>${mood(id)}</span><small>${t(d.use+" · "+d.capacity,d.hint||["2–3 lines · Talks","Short title · Music","2–4 lines · Reading","Short title · Workshops","2–3 lines · Slow walks","2–3 lines · Screenings"][Object.keys(DIRECTIONS).indexOf(id)])}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
+  const guided=!$('#moodPicker').hidden;
+  $('#directionLibrary').classList.toggle('byMood',guided);
+  if(guided){
+    $$('#moodChoices button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.intent===selected)));
+    $('#moodStory').textContent=moodGuide(selected);
+  }
+  const gallery=$('#directionGallery');
+  gallery.innerHTML=ids.map(id=>[id,DIRECTIONS[id]]).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${valueName(id,d.name)}</strong><span>${mood(id)}</span><small>${t(d.use+" · "+d.capacity,d.hint||["2–3 lines · Talks","Short title · Music","2–4 lines · Reading","Short title · Workshops","2–3 lines · Slow walks","2–3 lines · Screenings"][Object.keys(DIRECTIONS).indexOf(id)])}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
+  if(guided)gallery.querySelector('.free-direction').remove();
 }
-$('#intentFilter').onchange=()=>renderDirections(room.draftContent||content[room.content%content.length]);
-function closeDirectionLibrary(){$('#intentFilter').value='';const dialog=$('#directionLibrary');$('#directionGallery').hidden=true;$('#openDirections').setAttribute('aria-expanded','false');$('#quickDirections').setAttribute('aria-expanded','false');if(dialog.open)dialog.close();galleryReturn?.focus({preventScroll:true});}
-$('#openDirections').onclick=()=>{galleryReturn=$('#quickDirections');$('#directionGallery').hidden=false;$('#openDirections').setAttribute('aria-expanded','true');$('#quickDirections').setAttribute('aria-expanded','true');renderDirections(room.draftContent||content[room.content%content.length]);$('#directionLibrary').showModal();};
+$('#intentFilter').onchange=()=>renderDirections(currentCopy());
+$('#moodChoices').onclick=e=>{
+ const b=e.target.closest('button[data-intent]');
+ if(!b)return;
+ $('#intentFilter').value=b.dataset.intent;
+ renderDirections(currentCopy());
+};
+function closeDirectionLibrary(){
+ $('#pickMood').setAttribute('aria-expanded','false');
+ $('#intentFilter').value='';const dialog=$('#directionLibrary');$('#directionGallery').hidden=true;$('#openDirections').setAttribute('aria-expanded','false');$('#quickDirections').setAttribute('aria-expanded','false');if(dialog.open)dialog.close();galleryReturn?.focus({preventScroll:true});}
+function showDirections(guided){
+ const dialog=$('#directionLibrary');
+ galleryReturn=guided?$('#pickMood'):$('#quickDirections');
+ $('#moodPicker').hidden=!guided;
+ dialog.querySelector('.chooser').hidden=guided;
+ const heading=$('#directionLibraryTitle');
+ heading.textContent=guided?t('想给人什么感觉？','How should it feel?'):t('同一份文案，十二种构图','One brief, twelve layouts');
+ dialog.querySelector('.gallery-heading p:last-child').textContent=copyDirty()
+   ?t('正在预览上一次更新的画布，未应用的编辑会保留。','Using the last applied canvas. Your draft is safe.')
+   :t('点一张试用，原文和偏好不变。','Try a layout without changing your text or saved taste.');
+ $('#moodChoices').innerHTML=intents.map(([zh,en],i)=>'<button type="button" data-intent="'+i+'">'+t(zh,en)+'</button>').join('');
+ $('#directionGallery').hidden=false;
+ $('#openDirections').setAttribute('aria-expanded','true');
+ galleryReturn.setAttribute('aria-expanded','true');
+ if(guided)$('#intentFilter').innerHTML='<option value="0"></option>';
+ renderDirections(currentCopy());
+ dialog.showModal();dialog.scrollTop=0;
+ if(guided)$('#moodChoices button').focus({preventScroll:true});
+}
+$('#openDirections').onclick=()=>showDirections(false);
+$('#pickMood').onclick=()=>showDirections(true);
 $('#quickDirections').onclick=()=>$('#openDirections').click();$('#closeDirectionLibrary').onclick=closeDirectionLibrary;$('#directionLibrary').addEventListener('cancel',e=>{e.preventDefault();closeDirectionLibrary();});
 function renderCandidates(){
   $('#candidateList').innerHTML=candidates.length?candidates.map((candidate,i)=>`<article><div class="candidate-image">${posterSvg({...room,canvas:candidate.canvas,posterSettings:candidate.posterSettings,artwork:normalizeArtwork(candidate.artwork),draftContent:null},candidate.content)}</div><div><strong>${esc(OPTIONS.artDirection[candidate.canvas.artDirection])}</strong><span>${esc(candidate.content[1].replace(/\n/g,' '))}</span><button type="button" data-candidate="${i}">用这个继续</button><button type="button" data-remove-candidate="${i}" aria-label="移除候选 ${i+1}">移除</button></div></article>`).join(''):'<p class="empty">还没有候选。换方向前先留一张，最多两张，可随时移除。</p>';
@@ -800,9 +836,10 @@ $('#checkLayout').onclick=()=>{
   if(stamp!==artworkFingerprint||room.pending)return;
   const previous=room.posterSettings,fit=room.artwork.imageFit;
   room.posterSettings=next.posterSettings;room.artwork.imageFit=next.artwork.imageFit;
-  render();lensBackup={previous,fit,stamp:artworkFingerprint};$('#restoreLens').hidden=false;
-  speak(t('仅调整了当前画布，可以撤销。','Adjusted this canvas only. Undo available.'));
- });
+  render();lensBackup={previous,fit,origin:"#checkLayout",stamp:artworkFingerprint};$('#restoreLens').hidden=false;
+  $('#appliedNote').hidden=false;
+  $('#appliedNote').textContent=t('试排已用于当前画布，偏好未改变。','Layout applied to this canvas only. Preferences unchanged.');
+ },copyDirty());
 };
 $('#exportBriefJson').onclick=()=>{if(room.pending||running)return;download('偏爱实验室-偏好说明书.json','application/json;charset=utf-8',JSON.stringify(styleBrief(room),null,2));speak('已导出可重新导入的说明书；其中包含私人反馈依据，请自行保管。');};
 $('#importBrief').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>262144)throw Error('说明书最大 256 KB。');importDraft=parseBrief(await file.text());const preview=importPreview(room,importDraft);$('#importSummary').innerHTML=preview.map(rule=>`<p><strong>${esc(names[rule.dimension])}：${esc(OPTIONS[rule.dimension][rule.value])}</strong><span>${esc(ctx[rule.scope])} · ${esc(rule.status)}</span><small>替换：${rule.replaces.length?rule.replaces.map(old=>esc(OPTIONS[old.dimension][old.value])).join('、'):'无同场景旧规则'}</small></p>`).join('');$('#importDialog').showModal();}catch(error){importDraft=null;speak(error.message)}finally{e.target.value='';}};
@@ -864,7 +901,8 @@ $('#openLens').onclick=()=>{
 };
 $('#restoreLens').onclick=()=>{
   if(!lensBackup||lensBackup.stamp!==artworkFingerprint)return;
-  room.posterSettings=lensBackup.previous;if(lensBackup.fit)room.artwork.imageFit=lensBackup.fit;lensBackup=null;render();$('#openLens').focus();
+  const trigger=lensBackup.origin||'#openLens';
+  room.posterSettings=lensBackup.previous;if(lensBackup.fit)room.artwork.imageFit=lensBackup.fit;lensBackup=null;render();$(trigger).focus();
 };
 setupPractice();
 setupInk();
