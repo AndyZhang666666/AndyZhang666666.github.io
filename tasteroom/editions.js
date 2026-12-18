@@ -18,18 +18,23 @@ const box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" f
 export function printPlate(id,rect,colours,title,bold=true){
  const {x,y,width:w,height:h}=rect,[paper,ink,a]=colours;
  if(w<2||h<2)return '';
+ // The plate stretches to its slot, but the sun and moon keep a circular profile.
+ const disc=(cx,cy,r,color)=>{
+  const radius=Math.min(w,h)*r;
+  return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+radius/w+'" ry="'+radius/h+'" fill="'+color+'"/>';
+ };
  const mono=ink===a;
  const words=escapeXml([...title.replace(/<br\s*\/?>|\s/g,'')].join(''));
  const b=mono?ink:'#244a9d',green=mono?ink:'#17614a',gold=mono?paper:'#e49c18';
  let art='';
  switch(id){
  case 'folio':
-  art=circle(455,280,154,a)+repeat(35,i=>line('M-10 '+(585+12*i)+' Q240 '+(320+i*16)+' 445 '+(514+11*i)+' T1030 '+(400+10*i),ink,i%6===0?4:2))+
+  art=disc(455,280,154,a)+repeat(35,i=>line('M-10 '+(585+12*i)+' Q240 '+(320+i*16)+' 445 '+(514+11*i)+' T1030 '+(400+10*i),ink,i%6===0?4:2))+
    path('M120 551 Q190 585 248 546 L227 573 H148 Z',ink)+path('M187 544V390L222 534Z',ink);
   break;
  case 'cinema':
   art=repeat(95,i=>'<g opacity="'+(i/96)**1.5+'">'+box(0,i*8,1000,9,a)+'</g>')+
-    circle(737,355,149,ink)+path('M0 244L188 394 269 350 418 539 582 470 747 557 1000 414 V1000H0Z',paper)+
+    disc(737,355,149,ink)+path('M0 244L188 394 269 350 418 539 582 470 747 557 1000 414 V1000H0Z',paper)+
     repeat(120,i=>'<g opacity="'+(.16+(i%7)*.065)+'">'+box(i*71%980,620+(i*23)%360,8+i%74,2,i%5?paper:a)+'</g>')+
     repeat(28,i=>box(605+i*67%189,628+i*11,18+i%8*6,2.4,ink))+
     path('M115 643H472L427 676H181Z M296 630V261H302V630Z',ink)+path('M313 285L437 606H313Z M281 355L178 606H281Z',ink);

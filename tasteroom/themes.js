@@ -40,4 +40,3 @@ export const intents=[
  ['复古、有温度','Warm and nostalgic',['risograph','cutout','deco']],
  ['实验、与众不同','Experimental',['optical','typewave','deconstructed']]
 ];
-

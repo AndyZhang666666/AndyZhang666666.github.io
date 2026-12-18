@@ -144,8 +144,7 @@ export function showSet(room,c,dirty){
    const blob=await rasterize(svg,w,h);
    if(data===source&&area.isConnected)download(blob,'TasteRoom-'+name+'.png',area);
   }
-  catch{$('#pieceNotice').textContent=t('未能渲染图片，请改用 SVG。','Could not render. Try SVG.');}
+  catch{if(data===source&&area.isConnected)area.textContent=t('未能渲染图片，请改用 SVG。','Could not render. Try SVG.');}
  };
  change();
 }
-
