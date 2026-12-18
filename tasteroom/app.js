@@ -1,4 +1,4 @@
-import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice} from './studies.js?v=20261218-2';
+import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=20261218-4';
 import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=20261112-craft1';
 import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=20261112-craft1';
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=20261112-craft1';
@@ -36,7 +36,8 @@ fetch("./mode.json")
   .then((c) => {
     mode = c.mode === "model" ? "model" : "mock";
     if (mode === "model")
-      document.querySelector(".intro>span").textContent =
+      $('.runtime-badge summary').textContent='SERVER MODEL';
+    if(mode==='model')$('.runtime-badge p').textContent =
         "服务端模型解析 · 本地执行工具 · 失败自动降级";
   })
   .catch(() => {});
@@ -199,6 +200,7 @@ function render() {
   $('#appliedNote').hidden=true;
   if(comparison&&!comparisonIsCurrent(room,comparison)){comparison=null;comparisonSide=null;}
   const ready = !explorer;
+  if(!running)$('#exportPng').textContent=t('导出 PNG ↗','Export PNG ↗');
   const shown=displayedRoom();
 
 
@@ -221,6 +223,7 @@ function render() {
   $("#posterFooter").textContent = c[3];
   const direction=shown.canvas.artDirection||'free',visual=$('#directionPreview');
   syncStyle(direction);
+  $('#tryInk').hidden=direction!=='risograph';
   $('#canvasTitle').textContent=valueName(direction,OPTIONS.artDirection[direction]);
   visual.hidden=false;p.hidden=true;
   const stamp=JSON.stringify([shown.canvas,room.posterSettings,c,artworkSignature(room.artwork),!!room.artwork.image?.dataUrl]);
@@ -306,6 +309,7 @@ function renderComparison(){
   $('#lesson').hidden=!!comparison;
   $('.artboard').hidden=!!comparison&&!comparisonSide;
   if(!comparison){
+    $('#comparisonVariants').replaceChildren();
     specimen($('#typeSpecimen'),copy,[room.canvas,{...room.canvas,typography:room.canvas.typography==='rational_sans'?'editorial_serif':'rational_sans'}]);
     return;
   }
@@ -319,7 +323,7 @@ function renderComparison(){
   container.replaceChildren();container.hidden=!!comparisonSide;
   $('#skipComparison').hidden=!!comparisonSide;
   $('#comparisonDecision').hidden=!comparisonSide;
-  $('#saveForLater').open=false;
+  if(!comparisonSide)$('#saveForLater').open=false;
   if(!comparisonSide){
     studyDetail(comparison,copy);
     variants.forEach((variant,i)=>{
@@ -330,6 +334,14 @@ function renderComparison(){
       const poster=document.createElement('span');poster.className='direction-preview';
       poster.innerHTML=posterSvg({...room,canvas:variant},copy);
       poster.setAttribute('aria-hidden','true');
+      if(d==='layoutDensity'||d==='alignment'){
+        const layout=layoutStatus({...room,canvas:variant},copy);
+        const guide=document.createElement('i');
+        guide.className='trim-guide';
+        const x=layout.titleX+(variant.alignment==='centered'?layout.usable/2:layout.asym);
+        guide.style.left=(100*x/layout.w)+'%';
+        poster.append(guide);
+      }
       const label=document.createElement('span');
       label.textContent=t('试用 '+side,'Try '+side)+'  →';
       button.append(poster,label);container.append(button);
@@ -476,7 +488,9 @@ async function submitFeedback(text) {
     speak(
       "还没理解整句话。下面给出几个手动起点，选择只试用本张作品；不会取半句擅自写入记忆。",
     );
-    feedbackHints=feedbackSuggestions(text);render();
+    feedbackHints=feedbackSuggestions(text);
+    if(feedbackHints.proofs)speak(t('先看看两种可能，点选后只改这一张。','Try a proof. This affects one poster only.'));
+    render();
     requestAnimationFrame(()=>{const hints=$('#feedbackHints');hints.focus({preventScroll:true});hints.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
     return;
   }
@@ -615,10 +629,10 @@ function showBrain(on) {
   $("#showBrain").setAttribute("aria-expanded", String(on));
 }
 $("#showCanvas").onclick = () => showBrain(false);
-$("#showBrain").onclick = () => showBrain(!document.body.classList.contains("brain-open"));
+$("#showBrain").onclick = () => showBrain(true);
 
 
-$('#startIntuition').onclick=()=>{stop();comparison=null;comparisonSide=null;activePath='explore';explorer=new Room();render();$('#probe').scrollIntoView({block:'nearest'});};
+$('#startIntuition').onclick=()=>{$('.studio-options').open=false;stop();comparison=null;comparisonSide=null;activePath='explore';explorer=new Room();render();$('#probe').scrollIntoView({block:'nearest'});};
 $('#backToComparison').onclick=()=>{comparisonSide=null;render();frameStudy($('#comparisonPanel'));};
 function beginComparison(dimension){
   if(!comparison)comparisonReturn={element:document.activeElement,scroll:scrollY};
@@ -696,7 +710,7 @@ function previewDirection(value){
   publicStyles.add(value);
   $('#styleOffer').hidden=true;
   closeDirectionLibrary();
-  render();syncContentEditor();if(!document.body.classList.contains('mobile-editing'))$('.print-desk').scrollIntoView({block:'nearest'});speak('只切换本张构图；其他参数和长期记忆不变。可继续编辑、比较或导出。');
+  render();syncContentEditor();frameStudy($('.print-desk'));speak('只切换本张构图；其他参数和长期记忆不变。可继续编辑、比较或导出。');
 }
 function renderDirections(c){
   if($('#directionGallery').hidden)return;
@@ -747,6 +761,7 @@ if(badStyle||(restoredCanvas&&linkedDirection&&linkedDirection!==room.canvas.art
   $('#keepCanvas').onclick=()=>{offer.hidden=true;$('#quickDirections').focus({preventScroll:true});};
 }
 setupPractice();
+setupInk();
 translateStudy();
 document.addEventListener('demo-language',()=>{translateStudy();render();});
 render();

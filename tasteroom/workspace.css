@@ -1562,3 +1562,65 @@ body>main {padding-top:0}
   @keyframes proof-in {from{opacity:.55;transform:translateY(4px)}}
 }
 @media(prefers-reduced-motion:reduce){#typeSpecimen:hover span{transform:none}}
+
+/* One masthead for portfolio navigation and studio tools. */
+html:has(.print-desk) {scroll-padding-top:0}
+body>header:has(.demo-context) {display:flex;align-items:center;justify-content:space-between;gap:20px;height:auto;padding:0 clamp(20px,2.5vw,44px);min-height:64px;position:relative;z-index:19;background:var(--work-panel)}
+body>header .demo-context {flex:1;background:none;color:var(--work-ink);border:0}
+body>header .demo-context .context-row {display:flex;justify-content:flex-start;align-items:center;gap:22px;margin:0;max-width:none;padding:0}
+body>header .demo-context h1 {display:flex;color:var(--work-ink);align-items:center;margin:0}
+body>header .demo-context .context-row>a {color:var(--work-muted);font-size:13px}
+body>header .demo-context .context-row button {margin-left:auto;min-width:40px;justify-content:center;color:var(--work-ink)}
+body>header nav {align-items:center}
+body>header nav .studio-options>summary {display:flex;align-items:center;min-height:44px;font-size:14px;gap:6px;list-style:none}
+body>header nav .studio-options>summary::after{content:'⌄'}
+body>header nav .studio-options {padding:0;margin:0}
+body>header .studio-options>div {background:var(--work-panel);border-color:var(--work-line)}
+body>header nav #showBrain {display:flex;align-items:center;gap:6px;min-height:44px}
+body>header #memoryCount {background:var(--work-paper);border:1px solid var(--work-line);border-radius:50%;display:grid;place-items:center;width:22px;height:22px;margin:0}
+.print-desk,.print-desk #comparisonPanel {scroll-margin-top:12px}
+.print-desk .artboard #directionPreview {width:min(100%,clamp(270px,calc(75svh - 159px),518px))}
+#experiment .poster-content-editor .design-directions {min-height:0;padding:0;margin:0}
+#experiment .poster-content-editor .editor-heading {padding-top:0}
+#comparisonPanel .comparison-variant .direction-preview {position:relative}
+.trim-guide {display:none;position:absolute;inset-block:0;width:1px;border-left:1px dashed #b64b2f;filter:drop-shadow(1px 0 0 #fff9)}
+#comparisonPanel:has(#detailProof:not([hidden])) .trim-guide {display:block}
+#comparisonPanel .comparison-variant span svg {display:block}
+.print-desk .artboard #overflowActions:not([hidden]) {display:flex;flex-wrap:wrap}
+#experiment .direction-card>span:not(.direction-thumbnail),#directionLibrary .direction-card>small {line-height:1.55;font-size:13px}
+@media(max-width:950px){
+  body>header .demo-context h1 span {display:none}
+  body>header:has(.demo-context) {gap:6px}
+  body>header .demo-context .context-row {gap:12px}
+}
+@media(max-width:767px){
+  body>header:has(.demo-context) {display:block;padding:0 16px;min-height:0}
+  body>header .demo-context .context-row {display:grid;grid-template-columns:1fr auto 1fr;gap:4px;border-block-end:1px solid var(--work-line)}
+  body>header .demo-context h1 {font-size:18px;gap:3px}
+  body>header .demo-context h1 svg {width:17px}
+  body>header nav #showBrain {padding:0}
+  body>header nav .runtime-badge {margin:0}
+  body>header nav .studio-options>summary {font-size:13px}
+  .print-desk,.print-desk #comparisonPanel {scroll-margin-top:60px}
+  #experiment .print-desk .artboard #directionPreview {max-width:min(100%,clamp(180px,calc(75svh - 303px),332px))}
+  #experiment .chosen .artboard #directionPreview {max-width:min(100%,28svh)}
+  #experiment .print-desk .artboard #directionPreview:has(svg[width="1600"],svg[width="1080"]) {max-width:min(100%,42svh)}
+  #experiment .paired #comparisonPanel .section-heading {display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;text-align:start}
+  #experiment .paired #comparisonPanel .section-heading h2 {font-size:17px;flex:1}
+  #experiment #comparisonPanel .compare-options:has(#directionPair:not([hidden])) {display:flex}
+  #experiment #comparisonPanel .compare-options #directionPair label {display:flex;align-items:center;justify-content:space-between;flex:1 1 200px}
+  #experiment #comparisonPanel .compare-options #directionPair select {max-width:75%}
+  #feedback .feedback-hints:not([hidden]) {width:100%}
+}
+@media(min-width:951px){
+  .brain-open .workspace>.brain {inset-block-start:68px;max-height:calc(100dvh - 68px)}
+}
+#inkStudy {padding:22px;width:min(470px,94vw);max-width:94vw;background:var(--work-panel);border:1px solid var(--work-line);color:var(--work-ink)}
+#inkStudy::backdrop {background:#17281f73;backdrop-filter:blur(4px)}
+#inkStudy form {display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#inkTitle {font:600 23px/1.35 Georgia,"Songti SC",serif;margin:0}
+#inkStudy svg {width:100%;background:#f1e7cc;margin:16px 0}
+#inkStudy input {width:100%;height:44px;accent-color:#b04136}
+#inkStudy p {line-height:1.7;min-height:3.4em}
+#inkStudy small {color:var(--work-muted)}
+#experiment #tryInk:not([hidden]) {color:var(--work-accent);background:transparent;border:1px solid var(--work-line);grid-column:1/-1}

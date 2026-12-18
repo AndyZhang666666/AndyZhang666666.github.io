@@ -127,3 +127,17 @@ export function setupPractice(){
   $('#practiceReset').onclick=()=>{enabled.clear();draw();};
   $('#openPractice').onclick=()=>{draw();dialog.showModal();};
 }
+
+// A transparent print study, never added to the poster SVG.
+export function setupInk(){
+  const slider=$('#inkOffset'),dialog=$('#inkStudy');
+  function draw(){
+    const distance=Number(slider.value);
+    $('#inkDisc').setAttribute('cx',String(94+distance));
+    $('#inkResult').textContent=distance>=128?t('两种颜色分开了。向左拖，让两层油墨相遇。','Two separate colours. Slide left until they meet.'):
+      distance===0?t('完全重合了。往右拖一点，让三块颜色同时出现。','The discs coincide. Move slightly right to see three regions.'):
+      t('中间的深色来自两层颜色的重叠。这里只用了蓝和红。','The dark centre comes from the overlap. Only red and blue are used.');
+  }
+  slider.oninput=draw;
+  $('#tryInk').onclick=()=>{slider.value='142';draw();dialog.showModal();slider.focus();};
+}
