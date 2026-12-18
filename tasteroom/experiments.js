@@ -1,6 +1,6 @@
-import {artworkSignature} from './artwork.js?v=20261112-craft1';
+import {artworkSignature} from './artwork.js?v=20261218-v3';
 import { OPTIONS, validChoice } from './engine.js?v=20261112-craft1';
-import { directionSvg, balancedLines, fit, layoutStatus } from './directions.js?v=20261112-craft1';
+import { directionSvg, balancedLines, fit, layoutStatus } from './directions.js?v=20261218-v3';
 export const DIMENSIONS = { artDirection:'设计方向',layoutDensity:'留白',typography:'字体',alignment:'对齐',colorMood:'色彩',decorElements:'装饰' };
 const copy=x=>JSON.parse(JSON.stringify(x));
 const fingerprint=room=>JSON.stringify({context:room.context,content:room.content,draftContent:room.draftContent,canvas:room.canvas,posterSettings:room.posterSettings,artwork:artworkSignature(room.artwork),memories:room.memories});
@@ -16,13 +16,22 @@ export function createComparison(room, dimension, pair=null) {
     question:`同一内容、同一其余参数，只比较${DIMENSIONS[dimension]}。`};
 }
 
-export function applyComparison(room, comparison, side, scope) {
+// Compare paint, never metadata. The browser additionally checks the rendered pixels.
+export function paintedPair(room, comparison, content) {
+  return comparison.variants.map(canvas=>posterSvg({...room,canvas},content)
+    .replace(/<(title|desc|metadata)>[\s\S]*?<\/\1>/g,'').replace(/ aria-label="[^"]*"/g,''));
+}
+export function applyComparison(room, comparison, side, scope, content=room.draftContent) {
   if(!comparisonIsCurrent(room,comparison)) throw Error('画布或记忆已变化，请重新生成对照，未写入偏好。');
   const expected=createComparison(room,comparison.dimension,comparison.pair);
   if(comparison.context!==expected.context || comparison.content!==expected.content || JSON.stringify(comparison.variants)!==JSON.stringify(expected.variants))throw Error('对照参数已变化，请重新生成单变量对照。');
   if(side==='skip'){room.log('skip_comparison',{dimension:comparison.dimension,reason:'两张都不选，不推断偏好'});return null;}
   if(!['a','b'].includes(side)||!['once','current','global'].includes(scope))throw Error('请选择有效对照和适用范围。');
   if(scope==='current'&&room.context==='global')throw Error('请先切到日常或工作场景，或明确选择全局规则。');
+  if(room.artwork && content){
+    const [a,b]=paintedPair(room,comparison,content);
+    if(a===b)throw Error('两张画面的呈现相同，请换一个对照项。');
+  }
   const dimension=comparison.dimension,value=comparison.variants[side==='a'?0:1][dimension];
   if(!validChoice(dimension,value))throw Error('对照参数无效。');
   // One chosen dimension only; an A/B click does not license inference about the others.
