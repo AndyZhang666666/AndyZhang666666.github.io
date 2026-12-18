@@ -13,7 +13,7 @@
 
 
 
-  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261218-1"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script></head>
+  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261218-2"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script></head>
   <body><div class="demo-context" data-demo-card="taste" data-guide-zh="换一套构图，再只换字体，比较哪一个变化影响你的选择。" data-guide-en="Switch composition, then compare fonts with the rest of the poster held constant."><div class="context-row"><a href="/works/#project-taste">← 返回作品卡</a><strong>TasteRoom</strong><button type="button" aria-label="Switch to English">EN</button></div><output aria-live="polite">换一套构图，再只换字体，比较哪一个变化影响你的选择。</output></div>
     <header>
 
@@ -23,7 +23,7 @@
         >TasteRoom <span>偏爱实验室</span>
       </h1>
       <nav><button id="showBrain" aria-pressed="false" aria-expanded="false" aria-controls="brainInspector">
-          已授权规则 <span id="memoryCount">0</span>
+          <span data-en="My taste">我的审美</span> <span id="memoryCount">0</span>
         </button><details class="studio-options"><summary>辅助工具</summary><div><details class="legacy-explore"><summary>也可以先做两次直觉选择</summary><p>这是可选的启发小游戏，只试用组合，不自动授权记忆。文案保留，之后仍可推翻。</p><button type="button" id="startIntuition">开始两次直觉选择</button></details>
         <a
           href="https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/tasteroom"
@@ -60,7 +60,7 @@
           </div>
           <div id="experiment" hidden>
             <div class="section-heading">
-              <button id="startComparison">拆开验证偏爱 · A/B</button><h2 id="canvasTitle">一张海报，正在学你的偏爱</h2>
+              <h2 id="canvasTitle">一张海报，正在学你的偏爱</h2>
               <div class="export-bar"><span id="runState">临时画布</span><button type="button" id="quickDirections" aria-expanded="false" aria-controls="directionGallery">更换构图 <span aria-hidden="true">▾</span></button><div class="history-tools"><button id="undo" aria-label="撤回上一步">↶ <span>撤回</span></button><button id="redo" aria-label="重做">↷ <span>重做</span></button></div><button id="exportPng" class="primary-export">导出 PNG <span aria-hidden="true">↗</span></button><details class="format-menu"><summary aria-label="其他导出格式">更多格式</summary><div><button id="exportPoster">导出 SVG</button><p>可编辑的矢量文字；不含偏好记录。</p></div></details></div>
             </div>
             
@@ -68,7 +68,8 @@
             <div class="mobile-work-mode" aria-label="当前工作面"><button type="button" id="mobileCanvas" aria-pressed="true">画布与对照</button><button type="button" id="mobileEdit" aria-pressed="false">编辑内容 <span id="mobileDirty" hidden>●</span></button></div><div class="canvas-provenance" id="canvasProvenance" role="status"><span id="provenanceDirection"></span><span id="provenanceTrial"></span><button type="button" id="restoreSceneDirection" hidden>恢复本场景已记方向</button></div>
             <div class="creation-board">
             <section class="poster-content-editor" aria-label="作品编辑栏"><div class="editor-heading"><span class="studio-eyebrow">THIS ARTWORK</span><h3>作品编辑</h3><p>先做好这一张，再决定记住什么。</p></div><section class="design-directions" aria-label="当前设计方向"><p id="directionStatus" class="hint"></p><p id="directionCapacity" class="hint"></p><button id="openDirections" type="button" hidden aria-expanded="false" aria-controls="directionGallery">更换构图</button></section><form id="posterContentForm"><details class="editor-group content-group" open><summary><span>内容</span><small>标题 · 说明 · 活动信息</small></summary><div class="editor-group-body"><label>内容起点<select id="contentPreset"><option value="custom">自己的内容</option><option value="0">展映活动</option><option value="1">公开招募</option><option value="2">产品分享会</option></select></label><label>标题（最多四行）<textarea id="editTitle" maxlength="120" rows="2" required></textarea></label><label>副文案（最多四行）<textarea id="editSubtitle" maxlength="180" rows="2" required></textarea></label><details class="event-details"><summary>活动信息（选填）</summary><label>活动类别<input id="editCategory" maxlength="32" required></label><label>落款<input id="editFooter" maxlength="40" required></label><label>日期与时间<input id="editWhen" maxlength="100" placeholder="例如：周六 19:30"></label><label>地点<input id="editWhere" maxlength="100" placeholder="例如：城市放映室"></label><label>行动说明<input id="editAction" maxlength="100" placeholder="例如：自由入场 · 请提前报名"></label></details></div></details><details class="editor-group image-group"><summary><span>图片与尺寸</span><small>本机图片 · 三种比例</small></summary><div class="editor-group-body"><fieldset class="artwork-settings"><legend class="sr-only">图片与尺寸</legend><label>成品尺寸<select id="artboardFormat"><option value="portrait">竖版海报 · 900 × 1200</option><option value="square">方形分享 · 1080 × 1080</option><option value="landscape">横版展示 · 1600 × 900</option></select></label><label class="image-upload">添加自己的主图<input id="posterImage" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="imageStatus" role="status">JPG / PNG / WebP，最大5MB，只在本机处理。</p><div id="imageAdjustments" hidden><label>图片裁切<select id="imageFit"><option value="fill">填满区域</option><option value="fit">保留完整图片</option></select></label><label>水平焦点 <input type="range" id="imageX" min="0" max="100" value="50"></label><label>垂直焦点 <input type="range" id="imageY" min="0" max="100" value="50"></label><button type="button" id="removeImage">移除本张主图</button></div></fieldset></div></details><details class="type-controls"><summary><span>排版</span><small>字号 · 换行 · 密度</small></summary><label>标题字号 <output id="titleScaleValue">100%</output><input type="range" id="titleScale" min="65" max="130" step="5" value="100"></label><label>换行方式<select id="lineBreaks"><option value="auto">自动平衡；保留手动换行</option><option value="manual">只使用我输入的换行</option></select></label><label>信息密度<select id="densityControl"><option value="compact">紧凑</option><option value="balanced">均衡</option><option value="airy">大留白</option></select></label></details><p id="contentStatus" role="status">只改本张内容，不从文案推断你的偏好。</p><div class="mobile-editor-actions"><button type="submit" id="mobileApply">更新并查看画布</button><button type="button" id="mobileBackCanvas">返回画布，保留编辑</button></div></form></section>
-<div class="art-slot"><div class="canvas-update-bar" aria-live="polite"><div><span class="canvas-status-dot" aria-hidden="true"></span><strong id="canvasEditStatus">当前画布</strong><span id="canvasEditNote">文案已应用，可以导出。</span></div><button type="submit" form="posterContentForm" id="updateContent">更新画布</button></div><div class="artboard">
+<div class="art-slot"><div class="canvas-update-bar" aria-live="polite"><div><span class="canvas-status-dot" aria-hidden="true"></span><strong id="canvasEditStatus">当前画布</strong><span id="canvasEditNote">文案已应用，可以导出。</span></div><button type="submit" form="posterContentForm" id="updateContent">更新画布</button></div><div class="print-desk">
+<div class="artboard">
               <p id="layoutWarning" class="layout-warning" role="status" hidden></p><div id="overflowActions" class="overflow-actions" hidden><button type="button" id="autoWrap">重新平衡换行</button><button type="button" id="reduceTitle">缩小标题字号</button><a href="#posterContentForm">修改文字</a></div><div id="directionPreview" class="direction-preview" aria-label="当前原创海报预览" hidden></div>
               <article id="poster" class="poster" aria-label="实时海报">
                 <div class="poster-meta">
@@ -94,14 +95,37 @@
                  id="canvasCaption">900 × 1200 · SVG 与 PNG 使用当前同一张画布</span
               >
             </div>
-            <section id="comparisonPanel" class="comparison-panel" aria-label="构图与参数比较" hidden>
+            <section id="lesson" class="lesson" aria-label="字体实验">
+  <div class="plate-no" data-en="01 / TYPE STUDY">01 / 字体实验</div>
+  <h2 data-en="Same words. A different voice?">换一种字，<br>感觉会变吗？</h2>
+  <div id="typeSpecimen" aria-hidden="true"></div>
+  <p data-en="Look at the ends of the strokes. Try both on your poster.">看一看笔画的收尾。把两种字放回海报，凭直觉挑一张。</p>
+  <button id="startComparison" data-en="Compare two posters →">对比两张海报 →</button>
+  <button id="openPractice" data-en="Try the three-edit challenge ↗">试试三步改稿 ↗</button>
+</section>
+<section id="comparisonPanel" class="comparison-panel" aria-label="构图与参数比较" hidden>
               <div class="section-heading"><h2 id="comparisonTitle">同一内容，比较两个方案</h2><button id="closeComparison">关闭对照</button></div>
-              <p class="hint">选择只是临时试用，可直接导出作品。授权保存后才形成长期规则。</p>
-              <label for="comparisonDimension">比较什么</label><select id="comparisonDimension"><option value="typography">字体</option><option value="artDirection">设计方向</option><option value="layoutDensity">留白</option><option value="colorMood">色彩</option><option value="alignment">对齐</option><option value="decorElements">装饰</option></select><div id="directionPair" class="direction-pair"><label>A 构图<select id="compareA"></select></label><label>B 构图<select id="compareB"></select></label><button id="refreshComparison">生成对照</button></div><p id="comparisonScopeNote" class="hint"></p>
+              <div class="compare-options"><label for="comparisonDimension" data-en="Compare">比较什么</label><select id="comparisonDimension"><option value="typography">字体</option><option value="artDirection">设计方向</option><option value="layoutDensity">留白</option><option value="colorMood">色彩</option><option value="alignment">对齐</option><option value="decorElements">装饰</option></select><div id="directionPair" class="direction-pair"><label>A 构图<select id="compareA"></select></label><label>B 构图<select id="compareB"></select></label><button id="refreshComparison">生成对照</button></div></div><p id="comparisonScopeNote" class="hint"></p>
               <div id="comparisonVariants" class="comparison-variants"></div>
-              <button id="skipComparison">两张都不选，不记住偏好</button>
-              <button id="backToComparison" hidden>← 重新比较 A / B</button><div id="comparisonDecision" class="comparison-decision" hidden><p id="comparisonChoice"></p><p id="replacementSummary" class="hint"></p><div class="resolution"><button data-comparison-scope="once">使用这张，不保存偏好<small>仅应用当前画布</small></button><button data-comparison-scope="current">记在当前场景<small>不改变其他场景</small></button><button data-comparison-scope="global">修正为全局规则<small>覆盖这一维旧规则</small></button></div></div>
+              <div id="lookCloser"></div>
+              <button id="skipComparison" data-en="Neither · keep original">两张都不选，保留原稿</button>
+              <div id="comparisonDecision" class="comparison-decision" hidden>
+                <div class="plate-no" id="selectedPlate"></div>
+                <h3 id="comparisonChoice"></h3>
+                <p id="lessonReason"></p>
+                <button data-comparison-scope="once" data-en="Use for this poster">只用在这一张</button>
+                <button id="backToComparison" data-en="← Compare again">← 再比一比</button>
+                <details id="saveForLater"><summary data-en="Use this again…">以后也想这样用…</summary>
+                  <p id="replacementSummary" class="hint"></p>
+                  <div class="resolution">
+                    <button data-comparison-scope="current"><span id="sceneSave"></span><small></small></button>
+                    <button data-comparison-scope="global" data-en="Use in all scenes">所有场景都用</button>
+                  </div>
+                </details>
+              </div>
             </section>
+            </div>
+            <div id="appliedNote" role="status" hidden></div>
             <section class="candidate-tray" aria-label="临时作品候选"><div><h3>留住两个候选</h3><p>只存作品快照，不存成审美规则。</p><button id="pinCandidate">留作候选</button></div><div id="candidateList"></div></section>
             <div class="transport">
               <button id="pause">暂停整理</button><button id="newContent">换一套新内容 ↗</button>
@@ -155,7 +179,7 @@
         </section>
         <aside class="brain" id="brainInspector" aria-label="记忆与工具调用">
           <div class="brain-heading">
-            <h2>记忆与复用</h2>
+            <h2><span data-en="My taste">我的审美</span></h2>
             <button type="button" id="closeMemory">返回画布</button>
           </div>
           <div class="contexts" role="group" aria-label="记忆场景">
@@ -168,7 +192,7 @@
             场景继承全局规则；明确规则优先于推测。
           </p>
           <div class="memory-task-actions"><button type="button" id="rememberDirection" hidden>记住当前场景的设计方向</button><button type="button" id="crossSceneCompare" aria-haspopup="dialog" aria-expanded="false" aria-controls="sceneComparisonDialog" aria-label="跨场景同文对比（个人 vs 工作）">个人 / 工作授权对照</button></div><p class="layer-label">授权记忆 · 按场景分别保留</p><div id="authorizedScenes" class="authorized-scenes"></div><p class="scope-compatibility">个人场景沿用原“日常审美”存储标识，旧规则保留；时间缺失的旧规则会明确标注。</p>
-          <section class="effective-area"><h3>当前有效偏好</h3><div id="effectiveRules"></div></section><details class="memory-area"><summary>完整记忆与依据</summary>
+          <div id="tastePortrait"></div><section class="effective-area"><h3>当前有效偏好</h3><div id="effectiveRules"></div></section><details class="memory-area"><summary>完整记忆与依据</summary>
             <h3>明确规则 <span id="explicitCount">0</span></h3>
             <div id="explicitMemories"></div>
             <h3>偏爱推测 <span id="implicitCount">0</span></h3>
@@ -185,7 +209,7 @@
         </aside>
       </div>
     </main>
-    <dialog id="directionLibrary" aria-labelledby="directionLibraryTitle"><div class="gallery-heading"><div><p class="studio-eyebrow">SAME WORDS · SIX COMPOSITIONS</p><h2 id="directionLibraryTitle">换一种方式，让内容被看见。</h2><p>同一份画布文案与图片，只改变构图方向；不会保存偏好。</p></div><button id="closeDirectionLibrary" type="button">关闭构图库</button></div><div id="directionGallery" class="direction-gallery" aria-label="六种构图：使用当前同一份文案" hidden></div></dialog>
+    <dialog id="directionLibrary" aria-labelledby="directionLibraryTitle"><div class="gallery-heading"><div><p class="studio-eyebrow">SAME WORDS · SIX COMPOSITIONS</p><h2 id="directionLibraryTitle" data-en="One brief, six layouts">同一份文案，六种构图</h2><p>同一份画布文案与图片，只改变构图方向；不会保存偏好。</p></div><button id="closeDirectionLibrary" type="button">关闭构图库</button></div><div id="directionGallery" class="direction-gallery" aria-label="六种构图：使用当前同一份文案" hidden></div></dialog>
     <dialog id="unappliedExportDialog" aria-labelledby="unappliedExportTitle"><p class="studio-eyebrow">EXPORT ARTWORK</p><h2 id="unappliedExportTitle">还有未应用的文字编辑</h2><p>画布仍是上次更新的版本。选择要带走哪一张；这不会保存审美偏好。</p><div class="export-choice-actions"><button type="button" id="exportCurrentCanvas">导出当前画布</button><button type="button" id="applyThenExport">先更新再导出</button><button type="button" id="cancelUnappliedExport">取消，继续编辑</button></div><p id="unappliedExportError" role="status"></p></dialog>
     <dialog id="importDialog" aria-labelledby="importTitle"><h2 id="importTitle">把旧偏爱带回来</h2><p>只合并下列规则，保留原有场景和“明确／待验证”属性。其他规则与文案不变；取消不会写入。</p><div id="importSummary"></div><div class="takeaway-actions"><button id="confirmImport">确认导入并应用当前场景</button><button id="cancelImport">取消</button></div></dialog>
     <dialog id="saveRuleDialog" aria-labelledby="saveRuleTitle"><form method="dialog"><h2 id="saveRuleTitle">记住哪一项？</h2><p id="saveRuleDescription"></p><label>适用范围<select id="saveRuleScope"><option value="current">当前场景</option><option value="global">全局（所有场景）</option></select></label><p id="saveRuleReplaced"></p><div class="takeaway-actions"><button id="confirmRule" value="confirm">确认保存这项规则</button><button value="cancel">取消，继续临时试用</button></div></form></dialog>
@@ -196,7 +220,15 @@
       <section class="scene-differences" aria-labelledby="sceneDifferenceTitle"><h3 id="sceneDifferenceTitle">差异来自哪里</h3><p id="sceneComparisonSummary"></p><ul id="sceneComparisonDifferences"></ul></section>
       <p class="scene-preview-boundary">这里只读预览，不切换当前场景、不修改规则。关闭后继续原作品；尚未点「更新画布」的输入仍留在编辑栏。</p>
     </dialog>
-    <script type="module" src="app.js?v=20261218-1"></script>
+    <dialog id="practice" aria-labelledby="practiceTitle">
+      <form method="dialog"><span class="plate-no" data-en="02 / EDITING STUDY">02 / 三步改稿</span><button data-en="Close">关闭</button></form>
+      <h2 id="practiceTitle" data-en="Can you spot the title at a glance?">一眼看得出活动主题吗？</h2>
+      <div id="practiceProofs"></div>
+      <div id="practiceSteps"></div>
+      <p id="practiceNote" role="status"></p>
+      <button id="practiceReset" data-en="Reset exercise">重置练习</button>
+    </dialog>
+    <script type="module" src="app.js?v=20261218-2"></script>
     <script type="module" src="demo-help.js?v=20261103-clarity4"></script>
   </body>
 </html>
