@@ -1,7 +1,8 @@
+import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=20261218-4';
 import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=20261112-craft1';
 import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=20261112-craft1';
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=20261112-craft1';
-import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=20261112-craft1';
+import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=20261218';
 import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=20261112-craft1';
 import {DIRECTIONS,layoutStatus} from './directions.js?v=20261112-craft1';
 import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=20261112-craft1';
@@ -35,7 +36,8 @@ fetch("./mode.json")
   .then((c) => {
     mode = c.mode === "model" ? "model" : "mock";
     if (mode === "model")
-      document.querySelector(".intro>span").textContent =
+      $('.runtime-badge summary').textContent='SERVER MODEL';
+    if(mode==='model')$('.runtime-badge p').textContent =
         "服务端模型解析 · 本地执行工具 · 失败自动降级";
   })
   .catch(() => {});
@@ -114,6 +116,7 @@ function renderChoices() {
 
 }
 function renderMemories() {
+  profile(room,OPTIONS,ctx);
   $("#effectiveRules").innerHTML=room.effective().map(m=>`<p><strong>${esc(names[m.dimension])}</strong> ${esc(OPTIONS[m.dimension][m.preference])}<small>${esc(ctx[m.context])} · ${m.type==='explicit'?'已授权 / 生效中':'待验证线索'}<br>${esc(memoryTime(m))}</small><button type="button" data-revoke="${esc(m.id)}" aria-label="撤销${esc(ctx[m.context])}${esc(names[m.dimension])}规则">撤销</button></p>`).join('')||'<p class="empty">还没有保存规则。当前构图和导出都不要求授权记忆。</p>';
   $('#authorizedScenes').innerHTML=['personal','work'].map(scope=>{const rules=room.memories.filter(m=>m.context===scope&&m.status==='active'&&m.type==='explicit'&&!m.id.startsWith('once_'));const latest=rules.slice().sort((a,b)=>(Date.parse(b.updatedAt||b.createdAt||'')||0)-(Date.parse(a.updatedAt||a.createdAt||'')||0))[0];return `<section><strong>${ctx[scope]}</strong><span>${rules.length?'已授权 '+rules.length+' 项':'尚未授权'}</span><small>${latest?esc(memoryTime(latest)):'仅试用不产生场景记忆'}</small><button type="button" data-context="${scope}">查看这个场景</button></section>`;}).join('');
   const relevant = room.memories.filter(
@@ -194,8 +197,10 @@ function syncStyle(direction){
   ]}));
 }
 function render() {
+  $('#appliedNote').hidden=true;
   if(comparison&&!comparisonIsCurrent(room,comparison)){comparison=null;comparisonSide=null;}
   const ready = !explorer;
+  if(!running)$('#exportPng').textContent=t('导出 PNG ↗','Export PNG ↗');
   const shown=displayedRoom();
 
 
@@ -218,7 +223,8 @@ function render() {
   $("#posterFooter").textContent = c[3];
   const direction=shown.canvas.artDirection||'free',visual=$('#directionPreview');
   syncStyle(direction);
-  $('#canvasTitle').textContent=direction==='free'?'自由参数 · 当前画布':OPTIONS.artDirection[direction]+' · 当前画布';
+  $('#tryInk').hidden=direction!=='risograph';
+  $('#canvasTitle').textContent=valueName(direction,OPTIONS.artDirection[direction]);
   visual.hidden=false;p.hidden=true;
   const stamp=JSON.stringify([shown.canvas,room.posterSettings,c,artworkSignature(room.artwork),!!room.artwork.image?.dataUrl]);
   if(exportedArt)showExportState(stamp);
@@ -234,10 +240,10 @@ function render() {
   $('#provenanceDirection').textContent=`当前构图：${OPTIONS.artDirection[provenance.direction]} · ${provenance.remembered?'✓ 当前场景已记住':provenance.inherited?'沿用已授权全局方向':'临时试用未记入记忆'}`;
   $('#provenanceTrial').textContent=provenance.temporary?'含临时试用改动 · 不改变已授权规则':'作品内容与长期偏好分别保存';
   $('#restoreSceneDirection').hidden=!provenance.canRestore;$('#restoreSceneDirection').disabled=!!room.pending||running;
-  $('#canvasCaption').textContent=`${board.width} × ${board.height} · ${board.name} · PNG与当前画布一致，SVG保留文字编辑性`;
+  $('#canvasCaption').textContent=board.width+' × '+board.height+'   /   '+t(board.name,{portrait:'Portrait',square:'Square',landscape:'Landscape'}[a.format]);
   $('#artboardFormat').value=a.format;$('#imageAdjustments').hidden=!a.image;$('#imageFit').value=a.imageFit;$('#imageX').value=a.imageX;$('#imageY').value=a.imageY;
   $('#imageStatus').textContent=imageNotice||(a.image?(a.image.dataUrl?'当前主图仅在本机使用；切换构图和尺寸可重新检查裁切。':'主图未恢复，请重新选择或移除；其余作品和偏好保留。'):'JPG / PNG / WebP，最大5MB，只在本机处理。');
-  const design=DIRECTIONS[direction];$('#directionCapacity').textContent=design?board.name+' · '+design.capacity+' · '+design.use:'自由参数：自行调整六项属性。';
+  const design=DIRECTIONS[direction];$('#directionCapacity').textContent=design?mood(direction):t('自由调整这张海报','Fine-tune this poster');
   $('#titleScale').value=String(Math.round((room.posterSettings?.titleScale||1)*100));$('#titleScaleValue').textContent=$('#titleScale').value+'%';$('#lineBreaks').value=room.posterSettings?.lineBreaks||'auto';$('#densityControl').value=shown.canvas.layoutDensity;
   $('#openDirections').disabled=!!room.pending;$('#quickDirections').disabled=!!room.pending;$('#pinCandidate').disabled=!!room.pending||running||candidates.length>=2;$('#pinCandidate').textContent=candidates.length>=2?'已满，移除后再留':'留作候选';
   renderDirections(c);renderCandidates();
@@ -281,40 +287,83 @@ function render() {
   $$(".phases li").forEach((el,i)=>el.classList.toggle('current',i===(comparisonSide?2:comparison?1:0)));
   renderComparison();
   $('#feedbackHints').hidden=!feedbackHints;
-  if(feedbackHints){$('#feedbackHintNote').textContent=feedbackHints.note;$('#feedbackHintChoices').innerHTML=feedbackHints.choices.map((c,i)=>`<button type="button" data-intent-index="${i}">${esc(c.label)}</button>`).join('');}
+  renderFeedbackProofs(c);
   $('#rememberFeedback').hidden=!lastFeedback||room.canvas[lastFeedback.dimension]!==lastFeedback.value||!!room.pending;
   persist();
   $('#storageNotice').hidden=storageOK;
 }
+function frameStudy(target){
+  document.body.classList.remove('mobile-editing');
+  $('#mobileEdit').setAttribute('aria-pressed','false');
+  $('#mobileCanvas').setAttribute('aria-pressed','true');
+  target.tabIndex=-1;target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start',behavior:'instant'});
+}
+
 function renderComparison(){
-  $('#comparisonPanel').hidden=!comparison;
+  const panel=$('#comparisonPanel'),copy=room.draftContent||content[room.content%content.length];
+  const desk=$('.print-desk');
+  desk.classList.toggle('paired',!!comparison&&!comparisonSide);
+  desk.classList.toggle('chosen',!!comparisonSide&&!!comparison);
+  panel.hidden=!comparison;
+  $('#lesson').hidden=!!comparison;
   $('.artboard').hidden=!!comparison&&!comparisonSide;
-  if(!comparison)return;
-  $('#comparisonDimension').value=comparison.dimension;
-  $('#directionPair').hidden=comparison.dimension!=='artDirection';
-  $('#comparisonTitle').textContent=comparison.dimension==='artDirection'?'同一内容，比较整体构图':'同一内容，只变一项';
-  $('#comparisonScopeNote').textContent=comparison.dimension==='artDirection'?'艺术方向包含构图、字形和图形的整体变化。选择只说明这次更喜欢这个方向，不推断其他五项偏好。':'本轮仅改变 1 个变量：'+DIMENSIONS[comparison.dimension]+'（'+comparison.variants.map(v=>OPTIONS[comparison.dimension][v[comparison.dimension]]).join(' / ')+'）';
-  const container=$('#comparisonVariants');container.replaceChildren();container.hidden=!!comparisonSide;
-  $('#backToComparison').hidden=!comparisonSide;
-  $('#skipComparison').hidden=!!comparisonSide;
-  comparison.variants.forEach((variant,i)=>{
-    const wrap=document.createElement('div');wrap.className='comparison-variant';
-    const poster=document.createElement('div');poster.className='direction-preview';
-    poster.innerHTML=posterSvg({...room,canvas:variant},room.draftContent||content[room.content%content.length]);
-    poster.setAttribute('aria-label',`${i===0?'A':'B'} 方案：${OPTIONS[comparison.dimension][variant[comparison.dimension]]}`);
-    const button=document.createElement('button');button.type='button';button.dataset.comparisonSide=i===0?'a':'b';button.textContent=`试用 ${i===0?'A':'B'} · ${OPTIONS[comparison.dimension][variant[comparison.dimension]]}`;
-    button.setAttribute('aria-pressed',String(comparisonSide===button.dataset.comparisonSide));wrap.append(poster,button);container.append(wrap);
-  });
-  $('#comparisonDecision').hidden=!comparisonSide;
-  $('[data-comparison-scope="current"]').disabled=room.context==='global';
-  $('[data-comparison-scope="current"] small').textContent=room.context==='global'?'请先切到日常或工作':'只替换当前场景同维度规则';
-  if(comparisonSide){
-    const v=comparison.variants[comparisonSide==='a'?0:1][comparison.dimension];
-    $('#canvasTitle').textContent='临时试用 · '+OPTIONS[comparison.dimension][v];
-    $('#comparisonChoice').textContent=`当前试用「${OPTIONS[comparison.dimension][v]}」。可以直接导出；如需记住，只保存${DIMENSIONS[comparison.dimension]}这一维。`;
-    const describe=scope=>{const rules=replacedRules(room,comparison.dimension,scope);return rules.length?rules.map(m=>`${ctx[m.context]}「${OPTIONS[m.dimension][m.preference]}」`).join('、'):'无旧规则';};
-    $('#replacementSummary').textContent=`当前场景将替换：${describe('current')}。全局保存将替换所有场景该维度：${describe('global')}。仅试用不修改规则。`;
+  if(!comparison){
+    $('#comparisonVariants').replaceChildren();
+    specimen($('#typeSpecimen'),copy,[room.canvas,{...room.canvas,typography:room.canvas.typography==='rational_sans'?'editorial_serif':'rational_sans'}]);
+    return;
   }
+  const {dimension:d,variants}=comparison;
+  $('#comparisonDimension').value=d;
+  $('#directionPair').hidden=d!=='artDirection';
+  $('#comparisonTitle').textContent=lessonTitle(d);
+  $('#comparisonScopeNote').textContent=d==='artDirection'?t('看整体感觉，不单独判断字体或配色。','Compare the whole design, without inferring a font or colour preference.'):
+    t('只换'+DIMENSIONS[d]+'，其他设置不动。','Only '+({typography:'type',layoutDensity:'spacing',colorMood:'colour',alignment:'alignment',decorElements:'decoration'}[d])+' changes.');
+  const container=$('#comparisonVariants');
+  container.replaceChildren();container.hidden=!!comparisonSide;
+  $('#skipComparison').hidden=!!comparisonSide;
+  $('#comparisonDecision').hidden=!comparisonSide;
+  if(!comparisonSide)$('#saveForLater').open=false;
+  if(!comparisonSide){
+    studyDetail(comparison,copy);
+    variants.forEach((variant,i)=>{
+      const side=i?'B':'A';
+      const button=document.createElement('button');
+      button.type='button';button.dataset.comparisonSide=side.toLowerCase();
+      button.className='comparison-variant';
+      const poster=document.createElement('span');poster.className='direction-preview';
+      poster.innerHTML=posterSvg({...room,canvas:variant},copy);
+      poster.setAttribute('aria-hidden','true');
+      if(d==='layoutDensity'||d==='alignment'){
+        const layout=layoutStatus({...room,canvas:variant},copy);
+        const guide=document.createElement('i');
+        guide.className='trim-guide';
+        const x=layout.titleX+(variant.alignment==='centered'?layout.usable/2:layout.asym);
+        guide.style.left=(100*x/layout.w)+'%';
+        poster.append(guide);
+      }
+      const label=document.createElement('span');
+      label.textContent=t('试用 '+side,'Try '+side)+'  →';
+      button.append(poster,label);container.append(button);
+    });
+    return;
+  }
+  const v=variants[comparisonSide==='a'?0:1][d];
+  const name=valueName(v,OPTIONS[d][v]);
+  $('#canvasTitle').textContent=t('试用 ','Trying ')+comparisonSide.toUpperCase();
+  $('#selectedPlate').textContent=t('正在试用','PROOF')+'  /  '+comparisonSide.toUpperCase();
+  $('#comparisonChoice').textContent=name;
+  $('#lessonReason').textContent=explain(d,v);
+  const sceneName=key=>t(ctx[key],{personal:'Personal',work:'Work',global:'All scenes'}[key]);
+  const current=$('[data-comparison-scope="current"]');
+  current.hidden=room.context==='global';
+  $('#sceneSave').textContent=t('仅用于','Only for ')+sceneName(room.context);
+  current.querySelector('small').textContent=t('保留其他场景的选择','Other scenes stay unchanged');
+  const replaced=scope=>replacedRules(room,d,scope).map(m=>sceneName(m.context)+' · '+valueName(m.preference,OPTIONS[d][m.preference])).join(' / ');
+  const all=replaced('global'),local=replaced('current');
+  $('#replacementSummary').textContent=t('只保存'+DIMENSIONS[d]+'。','Only this attribute will be saved. ')+
+    (local&&room.context!=='global'?t('本场景会替换 ','This scene replaces ')+local+'。 ':'')+
+    (all?t('所有场景会替换 ','All scenes replaces ')+all:t('目前没有旧选择需要替换。','No existing choice will be replaced.'));
 }
 
 // A native read-only dialog keeps the editor, context, undo history and memory untouched.
@@ -386,6 +435,28 @@ function organize() {
   render();
   timer = setTimeout(next, 650);
 }
+function focusProof(){
+  document.body.classList.remove('mobile-editing');
+  $('#mobileEdit').setAttribute('aria-pressed','false');
+  $('#mobileCanvas').setAttribute('aria-pressed','true');
+  const stage=$('.print-desk');
+  stage.tabIndex=-1;stage.focus({preventScroll:true});
+  stage.scrollIntoView({block:'center',behavior:'instant'});
+}
+function renderFeedbackProofs(copy) {
+  const list=$('#feedbackHintChoices');
+  list.replaceChildren();
+  if(!feedbackHints)return;
+  const en=document.documentElement.lang==='en';
+  $('#feedbackHintNote').textContent=en&&feedbackHints.en?feedbackHints.en:feedbackHints.note;
+  list.classList.toggle('proofs',!!feedbackHints.proofs);
+  feedbackHints.choices.forEach((choice,index)=>{
+    const button=document.createElement('button');
+    button.type='button';button.dataset.intentIndex=index;
+    if(feedbackHints.proofs)button.innerHTML=posterSvg({...room,canvas:{...room.canvas,artDirection:choice.value}},copy);
+    button.append(en&&choice.en?choice.en:choice.label);list.append(button);
+  });
+}
 async function submitFeedback(text) {
   stop();
   comparison=null;comparisonSide=null;feedbackHints=null;lastFeedback=null;
@@ -411,14 +482,19 @@ async function submitFeedback(text) {
     parserLabel = "模型失败，已降级本地规则";
   }
   if (requestEpoch !== epoch) return;
-  if (!parsed || !validChoice(parsed.dimension, parsed.value)) {
+  const hasExclusion=/别|不要|不想|不喜欢|不像|避免|拒绝|\b(?:avoid|not|without)\b/i.test(text);
+  const explicitInverse=/^(?:不要留白|不要装饰|(?:别|不要)(?:用|把字体改成)?衬线体?(?:，工作要利落)?)$/.test(text);
+  if ((hasExclusion&&!explicitInverse) || !parsed || !validChoice(parsed.dimension, parsed.value)) {
     speak(
       "还没理解整句话。下面给出几个手动起点，选择只试用本张作品；不会取半句擅自写入记忆。",
     );
-    feedbackHints=feedbackSuggestions(text);render();
+    feedbackHints=feedbackSuggestions(text);
+    if(feedbackHints.proofs)speak(t('先看看两种可能，点选后只改这一张。','Try a proof. This affects one poster only.'));
+    render();
     requestAnimationFrame(()=>{const hints=$('#feedbackHints');hints.focus({preventScroll:true});hints.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
     return;
   }
+  if($('#input').value.trim()===text)$('#input').value='';
   trialParameter(room,parsed.dimension,parsed.value);lastFeedback={dimension:parsed.dimension,value:parsed.value};
   speak(parserLabel+'：只试用这项调整，没有新增长期偏好。满意后可明确选择记住的场景。');
   render();
@@ -489,11 +565,12 @@ document.addEventListener("change", (e) => {
     render();
   }
 });
+$('#input').addEventListener('input',()=>{feedbackHints=null;$('#feedbackHints').hidden=true;});
 $("#feedbackForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const t = $("#input").value.trim();
   if (t) {
-    $("#input").value = "";
+
     submitFeedback(t);
   }
 });
@@ -555,8 +632,8 @@ $("#showCanvas").onclick = () => showBrain(false);
 $("#showBrain").onclick = () => showBrain(true);
 
 
-$('#startIntuition').onclick=()=>{stop();comparison=null;comparisonSide=null;activePath='explore';explorer=new Room();render();$('#probe').scrollIntoView({block:'nearest'});};
-$('#backToComparison').onclick=()=>{comparisonSide=null;render();};
+$('#startIntuition').onclick=()=>{$('.studio-options').open=false;stop();comparison=null;comparisonSide=null;activePath='explore';explorer=new Room();render();$('#probe').scrollIntoView({block:'nearest'});};
+$('#backToComparison').onclick=()=>{comparisonSide=null;render();frameStudy($('#comparisonPanel'));};
 function beginComparison(dimension){
   if(!comparison)comparisonReturn={element:document.activeElement,scroll:scrollY};
   stop();explorer=null;comparisonSide=null;
@@ -567,7 +644,7 @@ function beginComparison(dimension){
     const notice=dimension==='artDirection'
       ? ['比较两种整体构图。此处无法把偏好归因到单一参数。','Comparing complete compositions. A choice cannot be attributed to a single parameter.']
       : [`只改变${names[dimension]}，其余画布设置锁定。选择方案可先试用，再决定是否授权。`,`Only ${fields[dimension]} changes. All other canvas settings are held constant. Try a variant before saving a rule.`];
-    document.dispatchEvent(new CustomEvent('demo-insight',{detail:notice}));render();$('#comparisonPanel').scrollIntoView({block:'nearest'});speak(dimension==='artDirection'?'同一内容，两套整体构图；选择不推断其他参数。':'只比较这一项；选择不会立即写入记忆。');
+    document.dispatchEvent(new CustomEvent('demo-insight',{detail:notice}));render();frameStudy($('#comparisonPanel'));speak(dimension==='artDirection'?'同一内容，两套整体构图；选择不推断其他参数。':'只比较这一项；选择不会立即写入记忆。');
   }catch(e){speak(e.message)}
 }
 function startFlexibleComparison(){const current=Object.hasOwn(DIRECTIONS,room.canvas.artDirection)?room.canvas.artDirection:'swiss';$('#compareA').value=current;$('#compareB').value=Object.keys(DIRECTIONS).find(d=>d!==current);syncPairOptions();beginComparison('artDirection');}
@@ -578,10 +655,13 @@ for(const id of ['compareA','compareB']){$('#'+id).innerHTML=Object.entries(DIRE
 $('#compareA').value='swiss';$('#compareB').value='deconstructed';syncPairOptions();
 $('#refreshComparison').onclick=()=>beginComparison('artDirection');
 $('#closeComparison').onclick=()=>{comparison=null;comparisonSide=null;render();if(comparisonReturn){scrollTo({top:comparisonReturn.scroll,behavior:'instant'});comparisonReturn.element?.focus({preventScroll:true});}speak('已关闭对照；尚未确认的选择不会被记住。');};
-$('#skipComparison').onclick=()=>{try{applyComparison(room,comparison,'skip');comparison=null;comparisonSide=null;render();speak('两张都不选，没有新增或修改任何偏好。');}catch(e){speak(e.message);}};
+$('#skipComparison').onclick=()=>{try{applyComparison(room,comparison,'skip');comparison=null;comparisonSide=null;render();frameStudy($('.print-desk'));speak('两张都不选，没有新增或修改任何偏好。');}catch(e){speak(e.message);}};
 document.addEventListener('click',e=>{
-  const side=e.target.closest('[data-comparison-side]');if(side){comparisonSide=side.dataset.comparisonSide;render();return;}
-  const scope=e.target.closest('[data-comparison-scope]');if(scope){try{stop();if(scope.dataset.comparisonScope!=='once')memoryUndo=JSON.stringify(room);applyComparison(room,comparison,comparisonSide,scope.dataset.comparisonScope);comparison=null;comparisonSide=null;render();speak('只更新了本次对照的维度和你授权的范围。换内容或场景，继续验证是否适用。');}catch(err){speak(err.message);}}
+  const side=e.target.closest('[data-comparison-side]');if(side){comparisonSide=side.dataset.comparisonSide;render();frameStudy($('.print-desk'));return;}
+  const scope=e.target.closest('[data-comparison-scope]');if(scope){try{stop();if(scope.dataset.comparisonScope!=='once')memoryUndo=JSON.stringify(room);applyComparison(room,comparison,comparisonSide,scope.dataset.comparisonScope);comparison=null;comparisonSide=null;render();
+    const message=scope.dataset.comparisonScope==='once'?t('已用在这张海报上，未保存到我的审美。','Used on this poster only. No preference saved.'):t('已按你的选择记住。可在「我的审美」里撤回。','Saved. Undo in My taste.');
+    $('#appliedNote').textContent=message;$('#appliedNote').hidden=false;
+    speak(message);frameStudy($('.print-desk'));}catch(err){speak(err.message);}}
 });
 $('#directDimension').innerHTML=Object.entries(DIMENSIONS).map(([d,label])=>`<option value="${d}">${label}</option>`).join('');
 function directValues(){const d=$('#directDimension').value;$('#directValue').innerHTML=Object.entries(OPTIONS[d]).map(([v,label])=>`<option value="${v}">${label}</option>`).join('');$('#directValue').value=room.canvas[d];}
@@ -620,8 +700,8 @@ function confirmReplaceEditor(includeCurrent=false,kind='content'){if(!editorDra
 function syncContentEditor(){const c=editorDraft||room.draftContent||content[room.content%content.length];['editCategory','editTitle','editSubtitle','editFooter'].forEach((id,i)=>$('#'+id).value=c[i].replace(/<br\s*\/?\s*>/gi,'\n'));detailIds.forEach((id,i)=>$('#'+id).value=(editorDetails||room.artwork.details)[detailKeys[i]]);}
 $('#posterContentForm').addEventListener('input',e=>{if(!['editCategory','editTitle','editSubtitle','editFooter',...detailIds].includes(e.target.id))return;editorDetails=Object.fromEntries(detailIds.map((id,i)=>[detailKeys[i],$('#'+id).value]));editorDraft=['editCategory','editTitle','editSubtitle','editFooter'].map(id=>$('#'+id).value);persist();syncEditStatus();$('#contentStatus').textContent='文案草稿已保留；点更新画布后，比较和导出才使用新文案。没有写入偏好。';});
 function applyContent(){if(room.pending||running)return false;const values=['editCategory','editTitle','editSubtitle','editFooter'].map(id=>$('#'+id).value.trim());const error=validateCopy(values);if(error){$('#contentStatus').textContent=error;return false;}stop();comparison=null;comparisonSide=null;room.draftContent=values;room.artwork.details=Object.fromEntries(detailIds.map((id,i)=>[detailKeys[i],$('#'+id).value.trim()]));editorDraft=null;editorDetails=null;room.log('edit_poster_content',{fields:['category','title','subtitle','footer'],preference_inferred:false});render();$('#contentPreset').value='custom';$('#contentStatus').textContent='画布已更新；没有写入任何偏好，导出会使用这份内容。';return true;}
-$('#posterContentForm').onsubmit=e=>{e.preventDefault();if(applyContent()&&e.submitter?.id==='mobileApply')setMobileMode(false);};
-function setMobileMode(editing){document.body.classList.toggle('mobile-editing',editing);$('#mobileCanvas').setAttribute('aria-pressed',String(!editing));$('#mobileEdit').setAttribute('aria-pressed',String(editing));const target=editing?$('.poster-content-editor'):$('.canvas-update-bar');target.scrollIntoView({block:'start',behavior:'instant'});if(!editing)$('#mobileCanvas').focus({preventScroll:true});}
+$('#posterContentForm').onsubmit=e=>{e.preventDefault();if(applyContent())frameStudy($('.print-desk'));};
+function setMobileMode(editing){document.body.classList.toggle('mobile-editing',editing);$('#mobileCanvas').setAttribute('aria-pressed',String(!editing));$('#mobileEdit').setAttribute('aria-pressed',String(editing));const target=editing?$('.poster-content-editor'):$('.print-desk');target.scrollIntoView({block:'start',behavior:'instant'});if(!editing)$('#mobileCanvas').focus({preventScroll:true});}
 $('#mobileEdit').onclick=()=>setMobileMode(true);$('#mobileCanvas').onclick=()=>setMobileMode(false);$('#mobileBackCanvas').onclick=()=>setMobileMode(false);
 function previewDirection(value){
   if(!validChoice('artDirection',value)||room.pending)return;
@@ -630,11 +710,11 @@ function previewDirection(value){
   publicStyles.add(value);
   $('#styleOffer').hidden=true;
   closeDirectionLibrary();
-  render();syncContentEditor();speak('只切换本张构图；其他参数和长期记忆不变。可继续编辑、比较或导出。');
+  render();syncContentEditor();frameStudy($('.print-desk'));speak('只切换本张构图；其他参数和长期记忆不变。可继续编辑、比较或导出。');
 }
 function renderDirections(c){
   if($('#directionGallery').hidden)return;
-  $('#directionGallery').innerHTML=Object.entries(DIRECTIONS).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${d.name}</strong><span>${d.detail}</span><small>${d.use} · ${d.capacity}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
+  $('#directionGallery').innerHTML=Object.entries(DIRECTIONS).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${valueName(id,d.name)}</strong><span>${mood(id)}</span><small>${t(d.use+" · "+d.capacity,["2–3 lines · Talks","Short title · Music","2–4 lines · Reading","Short title · Workshops","2–3 lines · Slow walks","2–3 lines · Screenings"][Object.keys(DIRECTIONS).indexOf(id)])}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
 }
 function closeDirectionLibrary(){const dialog=$('#directionLibrary');$('#directionGallery').hidden=true;$('#openDirections').setAttribute('aria-expanded','false');$('#quickDirections').setAttribute('aria-expanded','false');if(dialog.open)dialog.close();galleryReturn?.focus({preventScroll:true});}
 $('#openDirections').onclick=()=>{galleryReturn=$('#quickDirections');$('#directionGallery').hidden=false;$('#openDirections').setAttribute('aria-expanded','true');$('#quickDirections').setAttribute('aria-expanded','true');renderDirections(room.draftContent||content[room.content%content.length]);$('#directionLibrary').showModal();};
@@ -680,6 +760,10 @@ if(badStyle||(restoredCanvas&&linkedDirection&&linkedDirection!==room.canvas.art
   $('#applyLink').onclick=()=>previewDirection(linkedDirection);
   $('#keepCanvas').onclick=()=>{offer.hidden=true;$('#quickDirections').focus({preventScroll:true});};
 }
+setupPractice();
+setupInk();
+translateStudy();
+document.addEventListener('demo-language',()=>{translateStudy();render();});
 render();
 syncContentEditor();
 
@@ -687,9 +771,10 @@ $('#rememberFeedback').onclick=()=>{if(lastFeedback)openRule(lastFeedback.dimens
 document.addEventListener('click',e=>{
  const intent=e.target.closest('[data-intent-index]');
  if(intent&&feedbackHints){const choice=feedbackHints.choices[Number(intent.dataset.intentIndex)];if(!choice)return;stop();comparison=null;comparisonSide=null;
+  if(choice.compare){feedbackHints=null;beginComparison(choice.compare);return;}
   if(choice.setting==='titleScale'){room.posterSettings={...room.posterSettings,titleScale:Math.min(1.3,Math.max(.65,(room.posterSettings?.titleScale||1)+choice.delta))};lastFeedback=null;}
   else{trialParameter(room,choice.dimension,choice.value);lastFeedback={dimension:choice.dimension,value:choice.value};}
-  feedbackHints=null;render();speak('按你点击的选项临时试用；未理解或执行整句要求，也未保存偏好。可检查画布后再决定。');
+  feedbackHints=null;render();focusProof();speak('按你点击的选项临时试用；未理解或执行整句要求，也未保存偏好。可检查画布后再决定。');
  }
  const revoke=e.target.closest('[data-revoke]');if(revoke){stop();memoryUndo=JSON.stringify(room);if(revokePreference(room,revoke.dataset.revoke)){comparison=null;comparisonSide=null;render();speak('已撤销这条场景规则。当前作品保留，今后不再按它整理；也可撤回上次记忆操作。');}}
 });
