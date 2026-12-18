@@ -1,6 +1,12 @@
 # TasteRoom · Preference Lab
 
-## V3 development preview · Read a poster
+## V4 · One brief, twelve layouts
+
+Choose one of 24 original briefs. Explore three compositions by mood or compare any of the twelve. Vertical folios, cinema, typographic rhythm, paper cut, Art Deco and Op art join the original six. Layout check shows a reversible trial using measured spacing, ink contrast and type scale.
+
+Print set adapts the applied canvas to album, magazine and social covers, invitations, tickets and banners. Each piece has its own copy while the dialog stays open. Export PNG or SVG before closing. No edits to the set are written to the poster or to preference rules.
+
+## V3 · Read a poster
 
 Open **Design lens**, move the margin slider and switch to **Original**. Apply your edits to the poster only when ready. Compare two designs and try the same choice on a film night, a campaign and a work update. Confirm a scope to save a preference. **My taste → Taste notes** exports an illustrated PNG with confirmed values and preset labels only.
 
@@ -59,7 +65,7 @@ Edit poster copy and export SVG or 900x1200 PNG without saving a preference. A/B
 
 ## Try it
 
-The current product includes six independent compositions, two artwork candidates, any explicit A/B direction pair, and reusable preference briefs. JSON v1 and previous Markdown briefs are validated and previewed before merging rules; artwork exports never contain private feedback. [Implementation boundaries](docs/PRODUCT-DEPTH.md).
+The current product includes twelve independent compositions, two artwork candidates, any explicit A/B direction pair, and reusable preference briefs. JSON v1 and previous Markdown briefs are validated and previewed before merging rules; artwork exports never contain private feedback. [Implementation boundaries](docs/PRODUCT-DEPTH.md).
 
 1. Choose among Swiss, deconstructed, editorial, Bauhaus, Japanese whitespace and two-ink compositions using the same copy. Keep up to two candidate artworks without saving preference rules.
 2. Use a single-variable comparison for typography, spacing, colour or another dimension. Pick A, B or neither; a choice alone is not permission to save a rule.

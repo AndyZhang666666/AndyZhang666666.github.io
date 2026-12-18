@@ -1,18 +1,21 @@
-import {openTransfer} from './transfer.js?v=3';
-import {openArchive} from './archive.js?v=3';
-import {openLens} from './lens.js?v=3';
-import {checkPaint} from './paint.js?v=3';
-import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=20261218-4';
-import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=20261112-craft1';
-import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=20261218-v3';
-import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=20261112-craft1';
-import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=20261218';
-import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=20261218-v3';
-import {DIRECTIONS,layoutStatus} from './directions.js?v=20261218-v3';
-import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=20261218-v3';
-import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=20261218-v3';
-import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=20261218-v3";
-import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=20261218-v3';
+import {showSet} from './materials.js?v=4';
+import {intents} from './themes.js?v=4';
+import {pickTheme,checkLayout} from './curator.js?v=4';
+import {openTransfer} from './transfer.js?v=4';
+import {openArchive} from './archive.js?v=4';
+import {openLens} from './lens.js?v=4';
+import {checkPaint} from './paint.js?v=4';
+import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=4';
+import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=4';
+import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=4';
+import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=4';
+import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=4';
+import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=4';
+import {DIRECTIONS,layoutStatus} from './studio-directions.js?v=4';
+import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=4';
+import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=4';
+import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=4";
+import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=4';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const room = new Room();
@@ -182,7 +185,7 @@ const badStyle=['v','direction'].some(k=>linkedStyle.getAll(k).length>1) ||
  (linkedStyle.has('direction')&&!Object.hasOwn(DIRECTIONS,linkedDirection));
 const publicStyles=new Set(['swiss']);
 let lastStyle=null,wasComparing=false;
-const styleNames={swiss:'Swiss',deconstructed:'Deconstructivist',editorial:'Editorial',bauhaus:'Bauhaus',japanese:'Japanese minimal',risograph:'Two-ink print',free:'Custom'};
+const styleNames={...Object.fromEntries(Object.entries(DIRECTIONS).map(([k,v])=>[k,v.en])),swiss:'Swiss',deconstructed:'Deconstructivist',editorial:'Editorial',bauhaus:'Bauhaus',japanese:'Japanese minimal',risograph:'Two-ink print',free:'Custom'};
 function syncStyle(direction){
   $('#directionPreview').dataset.style=direction;
   if(comparison){wasComparing=true;return;}
@@ -291,6 +294,7 @@ function render() {
   $('#undoMemory').disabled=!memoryUndo||!!room.pending||running;
   $$(".phases li").forEach((el,i)=>el.classList.toggle('current',i===(comparisonSide?2:comparison?1:0)));
   $('#openLens').hidden=!!comparison||!ready||!!room.pending||running;
+  $('#editionTools').hidden=$('#openLens').hidden;
   if(lensBackup && lensBackup.stamp!==stamp)lensBackup=null;
   $('#restoreLens').hidden=!lensBackup||!!comparison||!!room.pending;
   $('#openArchive').hidden=!ready||!!room.pending||running;
@@ -688,7 +692,7 @@ function startFlexibleComparison(){const current=Object.hasOwn(DIRECTIONS,room.c
 $('#startComparison').onclick=()=>beginComparison('typography');
 $('#comparisonDimension').onchange=()=>beginComparison($('#comparisonDimension').value);
 function syncPairOptions(){for(const [a,b] of [['compareA','compareB'],['compareB','compareA']])for(const option of $('#'+a).options)option.disabled=option.value===$('#'+b).value;}
-for(const id of ['compareA','compareB']){$('#'+id).innerHTML=Object.entries(DIRECTIONS).map(([key,d])=>`<option value="${key}">${d.name}</option>`).join('');$('#'+id).onchange=()=>{syncPairOptions();beginComparison('artDirection')};}
+for(const id of ['compareA','compareB']){$('#'+id).innerHTML=Object.entries(DIRECTIONS).map(([key,d])=>`<option value="${key}">${valueName(key,d.name)}</option>`).join('');$('#'+id).onchange=()=>{syncPairOptions();beginComparison('artDirection')};}
 $('#compareA').value='swiss';$('#compareB').value='deconstructed';syncPairOptions();
 $('#refreshComparison').onclick=()=>beginComparison('artDirection');
 $('#closeComparison').onclick=()=>{comparison=null;comparisonSide=null;render();if(comparisonReturn){scrollTo({top:comparisonReturn.scroll,behavior:'instant'});comparisonReturn.element?.focus({preventScroll:true});}speak('已关闭对照；尚未确认的选择不会被记住。');};
@@ -751,9 +755,14 @@ function previewDirection(value){
 }
 function renderDirections(c){
   if($('#directionGallery').hidden)return;
-  $('#directionGallery').innerHTML=Object.entries(DIRECTIONS).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${valueName(id,d.name)}</strong><span>${mood(id)}</span><small>${t(d.use+" · "+d.capacity,["2–3 lines · Talks","Short title · Music","2–4 lines · Reading","Short title · Workshops","2–3 lines · Slow walks","2–3 lines · Screenings"][Object.keys(DIRECTIONS).indexOf(id)])}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
+  const el=$('#intentFilter'),selected=el.value;
+  el.innerHTML='<option value="">'+t('看全部 12 种','All 12 layouts')+'</option>'+intents.map(([zh,en],i)=>'<option value="'+i+'">'+t(zh,en)+'</option>').join('');
+  el.value=selected;
+  const ids=intents[selected]?.[2]||Object.keys(DIRECTIONS);
+  $('#directionGallery').innerHTML=ids.map(id=>[id,DIRECTIONS[id]]).map(([id,d])=>`<button type="button" class="direction-card" data-direction="${id}" aria-pressed="${displayedRoom().canvas.artDirection===id}"><span class="direction-thumbnail">${posterSvg({...room,canvas:{...room.canvas,artDirection:id}},c)}</span><strong>${valueName(id,d.name)}</strong><span>${mood(id)}</span><small>${t(d.use+" · "+d.capacity,d.hint||["2–3 lines · Talks","Short title · Music","2–4 lines · Reading","Short title · Workshops","2–3 lines · Slow walks","2–3 lines · Screenings"][Object.keys(DIRECTIONS).indexOf(id)])}</small></button>`).join('')+`<button type="button" class="free-direction" data-direction="free">高级：自由参数<span>使用下方参数调整，不作为一种艺术风格</span></button>`;
 }
-function closeDirectionLibrary(){const dialog=$('#directionLibrary');$('#directionGallery').hidden=true;$('#openDirections').setAttribute('aria-expanded','false');$('#quickDirections').setAttribute('aria-expanded','false');if(dialog.open)dialog.close();galleryReturn?.focus({preventScroll:true});}
+$('#intentFilter').onchange=()=>renderDirections(room.draftContent||content[room.content%content.length]);
+function closeDirectionLibrary(){$('#intentFilter').value='';const dialog=$('#directionLibrary');$('#directionGallery').hidden=true;$('#openDirections').setAttribute('aria-expanded','false');$('#quickDirections').setAttribute('aria-expanded','false');if(dialog.open)dialog.close();galleryReturn?.focus({preventScroll:true});}
 $('#openDirections').onclick=()=>{galleryReturn=$('#quickDirections');$('#directionGallery').hidden=false;$('#openDirections').setAttribute('aria-expanded','true');$('#quickDirections').setAttribute('aria-expanded','true');renderDirections(room.draftContent||content[room.content%content.length]);$('#directionLibrary').showModal();};
 $('#quickDirections').onclick=()=>$('#openDirections').click();$('#closeDirectionLibrary').onclick=closeDirectionLibrary;$('#directionLibrary').addEventListener('cancel',e=>{e.preventDefault();closeDirectionLibrary();});
 function renderCandidates(){
@@ -770,7 +779,31 @@ $('#reduceTitle').onclick=()=>{if(room.pending)return;stop();comparison=null;com
 $('#titleScale').oninput=()=>{if(room.pending)return;stop();comparison=null;comparisonSide=null;room.posterSettings.titleScale=Number($('#titleScale').value)/100;render();};
 $('#lineBreaks').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;room.posterSettings.lineBreaks=$('#lineBreaks').value;render();};
 $('#densityControl').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;trialParameter(room,'layoutDensity',$('#densityControl').value);render();};
-$('#contentPreset').onchange=()=>{if($('#contentPreset').value==='custom'||room.pending)return;if(!confirmReplaceEditor(true)){$('#contentPreset').value='custom';return;}stop();comparison=null;comparisonSide=null;const starter=contentStarters[Number($('#contentPreset').value)];room.draftContent=[...starter.copy];room.artwork.details={...starter.details};editorDetails=null;render();syncContentEditor();speak('已填入原创示例内容；构图和偏好保持不变。');};
+function adoptBrief(starter){
+ if(room.pending||!confirmReplaceEditor(true))return false;
+ stop();comparison=null;comparisonSide=null;
+ room.draftContent=[...starter.copy];room.artwork.details={...starter.details};editorDetails=null;
+ render();syncContentEditor();$('#contentPreset').value='custom';
+ speak(t('已更新文字，构图和偏好保持不变。','Text updated. Layout and rules unchanged.'));
+ return true;
+}
+$('#contentPreset').onchange=e=>{
+ if(e.target.value!=='custom')adoptBrief(contentStarters[Number(e.target.value)]);
+ e.target.value='custom';
+};
+$('#pickTheme').onclick=()=>pickTheme(room,adoptBrief);
+const currentCopy=()=>room.draftContent||content[room.content%content.length];
+$('#makeSet').onclick=()=>showSet(room,currentCopy(),copyDirty());
+$('#checkLayout').onclick=()=>{
+ const stamp=artworkFingerprint;
+ checkLayout(room,currentCopy(),next=>{
+  if(stamp!==artworkFingerprint||room.pending)return;
+  const previous=room.posterSettings,fit=room.artwork.imageFit;
+  room.posterSettings=next.posterSettings;room.artwork.imageFit=next.artwork.imageFit;
+  render();lensBackup={previous,fit,stamp:artworkFingerprint};$('#restoreLens').hidden=false;
+  speak(t('仅调整了当前画布，可以撤销。','Adjusted this canvas only. Undo available.'));
+ });
+};
 $('#exportBriefJson').onclick=()=>{if(room.pending||running)return;download('偏爱实验室-偏好说明书.json','application/json;charset=utf-8',JSON.stringify(styleBrief(room),null,2));speak('已导出可重新导入的说明书；其中包含私人反馈依据，请自行保管。');};
 $('#importBrief').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>262144)throw Error('说明书最大 256 KB。');importDraft=parseBrief(await file.text());const preview=importPreview(room,importDraft);$('#importSummary').innerHTML=preview.map(rule=>`<p><strong>${esc(names[rule.dimension])}：${esc(OPTIONS[rule.dimension][rule.value])}</strong><span>${esc(ctx[rule.scope])} · ${esc(rule.status)}</span><small>替换：${rule.replaces.length?rule.replaces.map(old=>esc(OPTIONS[old.dimension][old.value])).join('、'):'无同场景旧规则'}</small></p>`).join('');$('#importDialog').showModal();}catch(error){importDraft=null;speak(error.message)}finally{e.target.value='';}};
 $('#cancelImport').onclick=()=>{importDraft=null;$('#importDialog').close();};
@@ -831,7 +864,7 @@ $('#openLens').onclick=()=>{
 };
 $('#restoreLens').onclick=()=>{
   if(!lensBackup||lensBackup.stamp!==artworkFingerprint)return;
-  room.posterSettings=lensBackup.previous;lensBackup=null;render();$('#openLens').focus();
+  room.posterSettings=lensBackup.previous;if(lensBackup.fit)room.artwork.imageFit=lensBackup.fit;lensBackup=null;render();$('#openLens').focus();
 };
 setupPractice();
 setupInk();

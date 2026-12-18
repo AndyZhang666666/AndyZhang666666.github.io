@@ -84,7 +84,7 @@ try{
     assert.ok(svg.includes('marginDelta')&&!svg.includes('data-overlay'));
     const counts=await p.evaluate(async()=>{
       const {Room}=await import('./engine.js'),{createComparison,paintedPair,applyComparison,DIMENSIONS}=await import('./experiments.js');
-      const {DIRECTIONS}=await import('./directions.js'),{artworkDefault,ARTBOARDS}=await import('./artwork.js');
+      const {DIRECTIONS}=await import('./studio-directions.js'),{artworkDefault,ARTBOARDS}=await import('./artwork.js');
       const {checkPaint}=await import('./paint.js');
       const canvas=document.createElement('canvas');
       canvas.getContext('2d').fillRect(0,0,120,120);
@@ -123,7 +123,7 @@ try{
     await click('#nextVisible');await p.waitForSelector('[data-comparison-side=b]');
     await click('#skipComparison');
     assert.deepEqual((await data()).memories,previous.memories);
-    console.log(counts);assert.equal(counts.same+counts.different,216);assert.ok(counts.blocked>=18);
+    console.log(counts);assert.equal(counts.same+counts.different,432);assert.ok(counts.blocked>=36);
   }
   assert.deepEqual(errors,[]);console.log('PASS',width,palette);
   await p.close();

@@ -1,4 +1,4 @@
-import {t} from './studies.js?v=20261218-4';
+import {t} from './studies.js?v=4';
 
 // Only generated labels and escaped poster markup belong in the proof surface.
 export function sheet(id,title,content){

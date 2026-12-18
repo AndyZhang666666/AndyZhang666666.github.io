@@ -1,5 +1,6 @@
+import {editionNames} from './editions.js?v=4';
 export const OPTIONS = {
-  artDirection: { free: "自由参数", swiss: "瑞士现代主义", deconstructed: "解构主义", editorial: "编辑杂志", bauhaus: "包豪斯几何", japanese: "日式留白", risograph: "双色印刷" },
+  artDirection: { free: "自由参数", swiss: "瑞士现代主义", deconstructed: "解构主义", editorial: "编辑杂志", bauhaus: "包豪斯几何", japanese: "日式留白", risograph: "双色印刷", ...editionNames },
   layoutDensity: { compact: "紧凑", balanced: "均衡", airy: "大留白" },
   typography: {
     rational_sans: "利落无衬线",
@@ -352,6 +353,12 @@ export function parseFeedback(text) {
     ["artDirection", "bauhaus", /包豪斯|bauhaus/i],
     ["artDirection", "japanese", /日式|japanese/i],
     ["artDirection", "risograph", /双色印刷|孔版|risograph/i],
+    ["artDirection", "folio", /中式书刊|竖排题签|竖排|folio/i],
+    ["artDirection", "cinema", /电影满版|电影感|cinema/i],
+    ["artDirection", "typewave", /文字造形|文字造型|typewave/i],
+    ["artDirection", "cutout", /剪纸|cutout/i],
+    ["artDirection", "deco", /装饰艺术|art deco/i],
+    ["artDirection", "optical", /欧普|光学|op art|optical/i],
     ["typography", "rational_sans", /无衬线|利落|不要衬线|别.*衬线|sans/i],
     ["typography", "mono_tech", /等宽|mono/i],
     ["typography", "editorial_serif", /衬线|书刊|serif/i],

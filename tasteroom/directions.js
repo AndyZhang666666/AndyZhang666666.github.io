@@ -1,4 +1,4 @@
-import {artworkLayout,artworkSvg} from './artwork.js?v=20261218-v3';
+import {artworkLayout,artworkSvg} from './artwork.js?v=4';
 // Original compositions. Each direction owns its geometry; previews and exports share this renderer.
 export const DIRECTIONS = {
  swiss:{name:'瑞士现代主义',detail:'清晰层级 / 理性网格',capacity:'标题 2–3 行 · 信息清楚时最有力量',use:'分享会、公开招募',paper:'#f4f2e9',ink:'#191d1c',accent:'#c43c29'},
@@ -38,7 +38,7 @@ export function layoutStatus(room,content){
  return {title,subtitle,pad,size,subtitleSize,subBottom,issues,ok:issues.length===0};
 }
 export function directionSvg(room,content){
- if(room.artwork)return artworkSvg(room,content,DIRECTIONS[room.canvas.artDirection]||DIRECTIONS.swiss);
+ if(room.artwork)return artworkSvg(room,content,DIRECTIONS[room.canvas.artDirection]||DIRECTIONS.swiss,{portfolio:true});
  const c=room.canvas,id=Object.hasOwn(DIRECTIONS,c.artDirection)?c.artDirection:'swiss',d=DIRECTIONS[id],l=layoutStatus(room,content);
  const [paper,ink,accent]=c.colorMood==='monochrome'?[d.paper,d.ink,d.ink]:c.colorMood==='high_contrast'?[id==='risograph'?'#ffe8b0':'#fff',d.ink,d.accent]:[d.paper,d.ink,d.accent];
  const sans="Arial,Helvetica,'PingFang SC',sans-serif",serif="Georgia,'Songti SC',serif",mono="'Courier New',monospace";

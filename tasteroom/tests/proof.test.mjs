@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Room,OPTIONS} from '../engine.js';
 import {artworkDefault,artworkLayout,posterPalette} from '../artwork.js';
-import {DIRECTIONS} from '../directions.js';
+import {DIRECTIONS} from '../studio-directions.js';
 import {createComparison,paintedPair,applyComparison,posterSvg} from '../experiments.js';
 import {confirmedRules} from '../archive.js';
 import {transferPlan} from '../transfer.js';
