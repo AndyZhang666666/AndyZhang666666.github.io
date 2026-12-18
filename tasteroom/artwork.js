@@ -30,9 +30,19 @@ const COMPOSITIONS={
  japanese:{title:.30,sub:.51,size:.85,mediaX:.17,mediaW:.73,mark:'05 / SPACE TO NOTICE'},
  risograph:{title:.235,sub:.43,size:1.08,mediaX:.04,mediaW:.92,mark:'06 / TWO INKS, ONE IDEA'},
 };
+const clamp=(n,min,max)=>Math.max(min, Math.min(max,Number(n)||0));
+export function posterPalette(d,c,settings){
+ const [paper,ink,accent]=c.colorMood==='monochrome'?[d.paper,d.ink,d.ink]:c.colorMood==='high_contrast'?['#ffffff',d.ink,d.accent]:[d.paper,d.ink,d.accent];
+ const strength=clamp(settings?.contrastDelta,-24,40);
+ const mix=color=>!strength?color:'#'+color.slice(1).match(/../g).map((hex,i)=>{
+   const channel=parseInt(hex,16),target=strength>0?0:parseInt(paper.slice(1+2*i,3+2*i),16);
+   return Math.round(channel+(target-channel)*Math.abs(strength)/100).toString(16).padStart(2,'0');
+ }).join('');
+ return [paper,mix(ink),mix(accent)];
+}
 export function artworkLayout(room,content){
  const art=normalizeArtwork(room.artwork),{width:w,height:h}=ARTBOARDS[art.format],wide=art.format==='landscape',square=art.format==='square',c=room.canvas,id=Object.hasOwn(COMPOSITIONS,c.artDirection)?c.artDirection:'swiss',g=COMPOSITIONS[id],manual=room.posterSettings?.lineBreaks==='manual';
- const pad=Math.round(w*({compact:.065,balanced:.08,airy:.10}[c.layoutDensity]||.08)),asym=c.alignment==='asymmetric'?Math.round(w*.022):0;
+ const pad=Math.round(w*({compact:.065,balanced:.08,airy:.10}[c.layoutDensity]||.08)+w*clamp(room.posterSettings?.marginDelta,-2,3)/100),asym=c.alignment==='asymmetric'?Math.round(w*.022):0;
  const titleX=wide?(id==='bauhaus'?w*.53:id==='japanese'?w*.12:pad):id==='japanese'?pad+w*.035:pad;
  const usable=wide?(id==='bauhaus'?w*.39:id==='japanese'?w*.43:w*.455):w-pad*2-(id==='japanese'?w*.10:0)-asym;
  const titleMax=(wide?104:square?104:100)*g.size*(Number(room.posterSettings?.titleScale)||1),title=lines(content[1],Math.max(6,Math.floor(usable/titleMax)),manual),subtitle=lines(content[2],Math.max(15,Math.floor(usable/(wide?27:26))),manual);
@@ -61,7 +71,7 @@ function imageSvg(l){const a=l.art,url=safeImageUrl(a.image);if(!url)return '';c
 }
 export function artworkSvg(room,content,d){
  const l=artworkLayout(room,content),{w,h,pad:p,size,subtitleSize:ss,art,id,wide}=l,c=room.canvas;
- const [paper,ink,accent]=c.colorMood==='monochrome'?[d.paper,d.ink,d.ink]:c.colorMood==='high_contrast'?['#fff',d.ink,d.accent]:[d.paper,d.ink,d.accent];
+ const [paper,ink,accent]=posterPalette(d,c,room.posterSettings);
  const sans="Arial,Helvetica,'PingFang SC',sans-serif",serif="Georgia,'Songti SC',serif",mono="'Courier New',monospace",family=c.typography==='editorial_serif'?serif:c.typography==='mono_tech'?mono:sans;
  const text=(s,x,y,fs,attrs='')=>`<text x="${x}" y="${y}" font-size="${fs}" ${attrs}>${xml(s)}</text>`;
  const center=c.alignment==='centered',tx=center?l.titleX+l.usable/2:l.titleX+l.asym,anchor=center?'middle':'start';

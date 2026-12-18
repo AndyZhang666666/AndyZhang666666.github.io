@@ -1,14 +1,18 @@
+import {openTransfer} from './transfer.js?v=3';
+import {openArchive} from './archive.js?v=3';
+import {openLens} from './lens.js?v=3';
+import {checkPaint} from './paint.js?v=3';
 import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=20261218-4';
 import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=20261112-craft1';
-import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=20261112-craft1';
+import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=20261218-v3';
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=20261112-craft1';
 import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=20261218';
-import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=20261112-craft1';
-import {DIRECTIONS,layoutStatus} from './directions.js?v=20261112-craft1';
-import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=20261112-craft1';
-import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=20261112-craft1';
-import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=20261112-craft1";
-import { createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=20261112-craft1';
+import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=20261218-v3';
+import {DIRECTIONS,layoutStatus} from './directions.js?v=20261218-v3';
+import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=20261218-v3';
+import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=20261218-v3';
+import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=20261218-v3";
+import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=20261218-v3';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const room = new Room();
@@ -20,6 +24,7 @@ let timer,
   queue = [],
   storageOK = true;
 let mode = "mock";
+let lensBackup=null;
 let comparison=null,comparisonSide=null,memoryUndo=null;
 let artworkFingerprint='',editorDetails=null,imageNotice='',imageEpoch=0;
 let exportRequest=null,galleryReturn=null,comparisonReturn=null,keyboardInput=false;
@@ -285,6 +290,10 @@ function render() {
   $('#importBrief').disabled=!!room.pending||running;
   $('#undoMemory').disabled=!memoryUndo||!!room.pending||running;
   $$(".phases li").forEach((el,i)=>el.classList.toggle('current',i===(comparisonSide?2:comparison?1:0)));
+  $('#openLens').hidden=!!comparison||!ready||!!room.pending||running;
+  if(lensBackup && lensBackup.stamp!==stamp)lensBackup=null;
+  $('#restoreLens').hidden=!lensBackup||!!comparison||!!room.pending;
+  $('#openArchive').hidden=!ready||!!room.pending||running;
   renderComparison();
   $('#feedbackHints').hidden=!feedbackHints;
   renderFeedbackProofs(c);
@@ -300,6 +309,7 @@ function frameStudy(target){
   target.scrollIntoView({block:'start',behavior:'instant'});
 }
 
+const proofCache=new WeakMap();
 function renderComparison(){
   const panel=$('#comparisonPanel'),copy=room.draftContent||content[room.content%content.length];
   const desk=$('.print-desk');
@@ -325,6 +335,33 @@ function renderComparison(){
   $('#comparisonDecision').hidden=!comparisonSide;
   if(!comparisonSide)$('#saveForLater').open=false;
   if(!comparisonSide){
+    const current=comparison;
+    let proof=proofCache.get(current);
+    if(!proof){
+      proof={state:'checking'};
+      proofCache.set(current,proof);
+      checkPaint(paintedPair(room,current,copy)).then(state=>{
+        proof.state=state;
+        if(current===comparison&&!comparisonSide)renderComparison();
+      });
+    }
+    if(proof.state!=='different'){
+      $('#lookCloser').replaceChildren();
+      const note=document.createElement('p');
+      note.setAttribute('role','status');
+      note.textContent=proof.state==='checking'?t('正在核对画面…','Checking the artwork…'):
+        proof.state==='unknown'?t('未能核对画面，暂不记录。','Could not check the artwork. No choice recorded.'):
+        t('两张海报看起来一样，这次不记录偏好。','These posters look alike. No preference will be recorded.');
+      container.append(note);
+      if(proof.state!=='checking'){
+        const next=document.createElement('button');
+        next.type='button';next.id='nextVisible';
+        next.textContent=d==='typography'?t('改比留白 →','Compare spacing →'):t('改比字体 →','Compare type →');
+        next.onclick=()=>beginComparison(d==='typography'?'layoutDensity':'typography');
+        container.append(next);
+      }
+      return;
+    }
     studyDetail(comparison,copy);
     variants.forEach((variant,i)=>{
       const side=i?'B':'A';
@@ -657,8 +694,8 @@ $('#refreshComparison').onclick=()=>beginComparison('artDirection');
 $('#closeComparison').onclick=()=>{comparison=null;comparisonSide=null;render();if(comparisonReturn){scrollTo({top:comparisonReturn.scroll,behavior:'instant'});comparisonReturn.element?.focus({preventScroll:true});}speak('已关闭对照；尚未确认的选择不会被记住。');};
 $('#skipComparison').onclick=()=>{try{applyComparison(room,comparison,'skip');comparison=null;comparisonSide=null;render();frameStudy($('.print-desk'));speak('两张都不选，没有新增或修改任何偏好。');}catch(e){speak(e.message);}};
 document.addEventListener('click',e=>{
-  const side=e.target.closest('[data-comparison-side]');if(side){comparisonSide=side.dataset.comparisonSide;render();frameStudy($('.print-desk'));return;}
-  const scope=e.target.closest('[data-comparison-scope]');if(scope){try{stop();if(scope.dataset.comparisonScope!=='once')memoryUndo=JSON.stringify(room);applyComparison(room,comparison,comparisonSide,scope.dataset.comparisonScope);comparison=null;comparisonSide=null;render();
+  const side=e.target.closest('[data-comparison-side]');if(side&&proofCache.get(comparison)?.state==='different'){comparisonSide=side.dataset.comparisonSide;render();frameStudy($('.print-desk'));return;}
+  const scope=e.target.closest('[data-comparison-scope]');if(scope&&proofCache.get(comparison)?.state==='different'){try{stop();if(scope.dataset.comparisonScope!=='once')memoryUndo=JSON.stringify(room);applyComparison(room,comparison,comparisonSide,scope.dataset.comparisonScope,room.draftContent||content[room.content%content.length]);comparison=null;comparisonSide=null;render();
     const message=scope.dataset.comparisonScope==='once'?t('已用在这张海报上，未保存到我的审美。','Used on this poster only. No preference saved.'):t('已按你的选择记住。可在「我的审美」里撤回。','Saved. Undo in My taste.');
     $('#appliedNote').textContent=message;$('#appliedNote').hidden=false;
     speak(message);frameStudy($('.print-desk'));}catch(err){speak(err.message);}}
@@ -760,6 +797,42 @@ if(badStyle||(restoredCanvas&&linkedDirection&&linkedDirection!==room.canvas.art
   $('#applyLink').onclick=()=>previewDirection(linkedDirection);
   $('#keepCanvas').onclick=()=>{offer.hidden=true;$('#quickDirections').focus({preventScroll:true});};
 }
+function editRules(change){
+  stop();
+  memoryUndo=JSON.stringify({memories:room.memories,seq:room.seq});
+  change();
+  comparison=null;comparisonSide=null;
+  render();
+}
+$('#tryContexts').onclick=()=>{
+  if(!comparisonSide||room.pending||proofCache.get(comparison)?.state!=='different')return;
+  openTransfer(room,comparison,comparisonSide,change=>{
+    editRules(change);
+    $('#appliedNote').hidden=false;
+    $('#appliedNote').textContent=t('已保存场景规则，原海报保持不变。可在「我的审美」中撤回。','Scene rules saved. Poster unchanged. Undo in My taste.');
+  });
+};
+$('#openArchive').onclick=()=>openArchive(room,
+  id=>editRules(()=>revokePreference(room,id)),
+  ()=>$('#undoMemory').click(),()=>!!memoryUndo);
+$('#openLens').onclick=()=>{
+  if(comparison||room.pending||running)return;
+  const stamp=artworkFingerprint;
+  openLens(room,room.draftContent||content[room.content%content.length],settings=>{
+    if(stamp!==artworkFingerprint||room.pending)return;
+    const previous=room.posterSettings;
+    room.posterSettings=settings;
+    render();
+    lensBackup={previous,stamp:artworkFingerprint};
+    $('#restoreLens').hidden=false;
+    $('#appliedNote').hidden=false;
+    $('#appliedNote').textContent=t('已调整这张作品，没有改动你的偏好。','Poster adjusted. Your saved taste is unchanged.');
+  });
+};
+$('#restoreLens').onclick=()=>{
+  if(!lensBackup||lensBackup.stamp!==artworkFingerprint)return;
+  room.posterSettings=lensBackup.previous;lensBackup=null;render();$('#openLens').focus();
+};
 setupPractice();
 setupInk();
 translateStudy();
