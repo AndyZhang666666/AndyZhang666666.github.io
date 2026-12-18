@@ -1,3 +1,4 @@
+import {openLens} from './lens.js?v=3';
 import {checkPaint} from './paint.js?v=3';
 import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=20261218-4';
 import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=20261112-craft1';
@@ -21,6 +22,7 @@ let timer,
   queue = [],
   storageOK = true;
 let mode = "mock";
+let lensBackup=null;
 let comparison=null,comparisonSide=null,memoryUndo=null;
 let artworkFingerprint='',editorDetails=null,imageNotice='',imageEpoch=0;
 let exportRequest=null,galleryReturn=null,comparisonReturn=null,keyboardInput=false;
@@ -286,6 +288,9 @@ function render() {
   $('#importBrief').disabled=!!room.pending||running;
   $('#undoMemory').disabled=!memoryUndo||!!room.pending||running;
   $$(".phases li").forEach((el,i)=>el.classList.toggle('current',i===(comparisonSide?2:comparison?1:0)));
+  $('#openLens').hidden=!!comparison||!ready||!!room.pending||running;
+  if(lensBackup && lensBackup.stamp!==stamp)lensBackup=null;
+  $('#restoreLens').hidden=!lensBackup||!!comparison||!!room.pending;
   renderComparison();
   $('#feedbackHints').hidden=!feedbackHints;
   renderFeedbackProofs(c);
@@ -789,6 +794,24 @@ if(badStyle||(restoredCanvas&&linkedDirection&&linkedDirection!==room.canvas.art
   $('#applyLink').onclick=()=>previewDirection(linkedDirection);
   $('#keepCanvas').onclick=()=>{offer.hidden=true;$('#quickDirections').focus({preventScroll:true});};
 }
+$('#openLens').onclick=()=>{
+  if(comparison||room.pending||running)return;
+  const stamp=artworkFingerprint;
+  openLens(room,room.draftContent||content[room.content%content.length],settings=>{
+    if(stamp!==artworkFingerprint||room.pending)return;
+    const previous=room.posterSettings;
+    room.posterSettings=settings;
+    render();
+    lensBackup={previous,stamp:artworkFingerprint};
+    $('#restoreLens').hidden=false;
+    $('#appliedNote').hidden=false;
+    $('#appliedNote').textContent=t('已调整这张作品，没有改动你的偏好。','Poster adjusted. Your saved taste is unchanged.');
+  });
+};
+$('#restoreLens').onclick=()=>{
+  if(!lensBackup||lensBackup.stamp!==artworkFingerprint)return;
+  room.posterSettings=lensBackup.previous;lensBackup=null;render();$('#openLens').focus();
+};
 setupPractice();
 setupInk();
 translateStudy();
