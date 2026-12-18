@@ -69,3 +69,50 @@ dialog.proof button:is(.ink-button,[aria-pressed=true]){
   @keyframes proof-guide{from{opacity:0;clip-path:inset(0 0 90% 0)}to{opacity:1;clip-path:inset(0)}}
 }
 @media(prefers-reduced-motion:reduce){.proof button{transition:none}}
+
+dialog#transfer{width:min(890px,95vw)}
+.trial-content{padding:16px 26px 22px}
+.trial-nav,.trial-bottom{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.trial-nav button{flex:1}
+#trialPair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px;margin:10px 0}
+#trialPair button{padding:12px 10px 0}
+#trialPair button:not([aria-pressed=true]){background:var(--work-paper)}
+#trialPair button[aria-pressed=true]{background:var(--work-accent);color:var(--work-panel)}
+#trialPair[aria-busy=true]{min-height:30dvh;display:flex;align-items:center;justify-content:center}
+#trialPair button:focus-visible{outline-offset:1px}
+#trialPair span{color:inherit}
+#trialPair svg{width:100%;height:min(43dvh,460px);display:block}
+#trialPair span{display:block;padding:12px 0}
+#trialPair button[aria-pressed=true] span:before{content:'✓ '}
+#trialSummary{flex:1;white-space:pre-wrap;font-size:14px}
+.trial-bottom{margin:12px 0}
+#mapping{font-size:14px;display:flex;align-items:center;gap:6px}
+#mapping[hidden]{display:none}
+#acceptTrial{flex-shrink:0}
+@media(max-width:700px){
+  dialog#transfer{width:100%}
+  .trial-content{padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+  .trial-content button,#trialPair button{padding:5px;font-size:13px}
+  #trialPair{gap:6px}
+  #trialPair svg{height:auto;aspect-ratio:3/4}
+  #trialPair span{padding:7px 0}
+  #mapping{order:3;width:100%}
+  #mapping select{font-size:16px;flex:1}
+}
+
+.archive-body{display:grid;grid-template-columns:44% 1fr}
+#cardSheet{display:flex;justify-content:center;align-items:center;min-height:245px;padding:24px;background:var(--work-paper)}
+#cardSheet canvas{width:100%;height:auto;max-height:62dvh;object-fit:contain}
+.archive-info{display:flex;flex-direction:column;gap:14px;padding:22px}
+#records{max-height:48dvh;overflow:auto}
+#records>div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px 0;border-top:1px solid var(--work-line)}
+#records small{display:block;color:var(--work-muted);margin-top:4px}
+#records button{flex-shrink:0}
+#archiveState:empty{display:none}
+@media(max-width:700px){
+  .archive-body{display:block}
+  #cardSheet{min-height:100px;padding:12px}
+  #cardSheet canvas{max-height:33dvh}
+  .archive-info{padding:14px}
+  #records{max-height:29dvh}
+}

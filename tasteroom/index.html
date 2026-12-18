@@ -112,6 +112,7 @@
                 <h3 id="comparisonChoice"></h3>
                 <p id="lessonReason"></p>
                 <button data-comparison-scope="once" data-en="Use for this poster">只用在这一张</button>
+                <button id="tryContexts" data-en="Try in three settings ↗">换个场合试试 ↗</button>
                 <button id="backToComparison" data-en="← Compare again">← 再比一比</button>
                 <details id="saveForLater"><summary data-en="Use this again…">以后也想这样用…</summary>
                   <p id="replacementSummary" class="hint"></p>
@@ -190,7 +191,7 @@
             场景继承全局规则；明确规则优先于推测。
           </p>
           <div class="memory-task-actions"><button type="button" id="rememberDirection" hidden>记住当前场景的设计方向</button><button type="button" id="crossSceneCompare" aria-haspopup="dialog" aria-expanded="false" aria-controls="sceneComparisonDialog" aria-label="跨场景同文对比（个人 vs 工作）">个人 / 工作授权对照</button></div><p class="layer-label">授权记忆 · 按场景分别保留</p><div id="authorizedScenes" class="authorized-scenes"></div><p class="scope-compatibility">个人场景沿用原“日常审美”存储标识，旧规则保留；时间缺失的旧规则会明确标注。</p>
-          <div id="tastePortrait"></div><section class="effective-area"><h3>当前有效偏好</h3><div id="effectiveRules"></div></section><details class="memory-area"><summary>完整记忆与依据</summary>
+          <button id="openArchive" data-en="Taste notes &amp; PNG ↗">审美档案与导出 ↗</button><div id="tastePortrait"></div><section class="effective-area"><h3>当前有效偏好</h3><div id="effectiveRules"></div></section><details class="memory-area"><summary>完整记忆与依据</summary>
             <h3>明确规则 <span id="explicitCount">0</span></h3>
             <div id="explicitMemories"></div>
             <h3>偏爱推测 <span id="implicitCount">0</span></h3>

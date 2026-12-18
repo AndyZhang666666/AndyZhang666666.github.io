@@ -323,11 +323,14 @@ export class Room {
     }
   }
   save() {
+    // Leave room for all authorized scene rules under the v1 restore limit.
+    const active=this.memories.filter(m=>m.status==='active'&&!m.id.startsWith('once_'));
+    const keep=Math.min(135,150-active.length);
     return JSON.stringify({
       version: 1,
       memories: [
-        ...this.memories.filter(m=>m.status==='overridden'&&!m.id.startsWith('once_')).slice(-135),
-        ...this.memories.filter(m=>m.status==='active'&&!m.id.startsWith('once_')),
+        ...(keep>0?this.memories.filter(m=>m.status==='overridden'&&!m.id.startsWith('once_')).slice(-keep):[]),
+        ...active,
       ],
       round: this.round,
       context: this.context,

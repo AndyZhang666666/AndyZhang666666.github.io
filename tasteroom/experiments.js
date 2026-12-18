@@ -1,5 +1,5 @@
 import {artworkSignature} from './artwork.js?v=20261218-v3';
-import { OPTIONS, validChoice } from './engine.js?v=20261112-craft1';
+import { OPTIONS, validChoice } from './engine.js?v=20261218-v3';
 import { directionSvg, balancedLines, fit, layoutStatus } from './directions.js?v=20261218-v3';
 export const DIMENSIONS = { artDirection:'设计方向',layoutDensity:'留白',typography:'字体',alignment:'对齐',colorMood:'色彩',decorElements:'装饰' };
 const copy=x=>JSON.parse(JSON.stringify(x));

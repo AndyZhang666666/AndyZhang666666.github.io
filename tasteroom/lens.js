@@ -5,7 +5,7 @@ import {DIRECTIONS} from './directions.js?v=20261218-v3';
 import {sheet} from './proof.js?v=3';
 
 const layers={
-  margin:['留白','Space','把两边空出来','Leave room at the edges','往右拖，试着给文字留更多呼吸的空间。注意标题何时开始换行。','Add space on the sides. Watch when the headline wraps.'],
+  margin:['留白','Space','把两边空出来','Leave room at the edges','往右拖，两侧的空白变宽。看看文字和图形的边缘，哪一处跟着动了？','Drag right to widen the margins. Which edges of the type and artwork move together?'],
   grid:['网格','Grid','文字沿哪条线站齐？','Find the common edge','竖线标出页边和标题的起点，横线穿过文字基线。看看哪些元素故意错开了。','Vertical guides trace margins and the title axis. Horizontal lines mark baselines. Notice what breaks alignment.'],
   font:['字体','Type','看字的笔画和收尾','Look at the strokes','放大标题，看看笔画的末端。回到画布可以单独比较两种字体。','Zoom in on the terminals. Back on the canvas you can compare typefaces in isolation.'],
   colour:['色彩','Ink','让墨色深一点','How dark is the ink?','往左减淡，往右加深。缩小看，检查小字还能不能读清。','Lighten or deepen the ink. Check the smaller text at a distance.'],
@@ -87,9 +87,10 @@ export function openLens(room,copy,apply){
     $('#zoomTitle').setAttribute('aria-pressed',zoom);
     $('#zoomTitle').textContent=zoom?t('看全图','Fit poster'):t('放大标题','Zoom title');
     const metric=$('#lensMetric');
+    const base=artworkLayout({...room,posterSettings:original},copy);
     metric.textContent=({
       grid:t('标题轴线','Title axis')+'  '+Math.round(l.titleX+(room.canvas.alignment==='centered'?l.usable/2:l.asym))+' px',
-      margin:t('左右页边各 ','Each margin ')+l.pad+' px  /  '+(l.pad/l.w*100).toFixed(1)+'%',
+      margin:t('左右页边各 ','Each margin ')+(before||base.pad===l.pad?'':base.pad+' → ')+l.pad+' px  /  '+(l.pad/l.w*100).toFixed(1)+'%',
       colour:t('纸 · 字 · 强调色','Paper · Type · Accent'),
       scale:t('标题 / 说明 ','Title / caption ')+Math.round(l.size)+' / '+l.subtitleSize+' px',
       font:t('标题占宽 ','Title width ')+Math.round(width/l.w*100)+'%',
@@ -102,6 +103,7 @@ export function openLens(room,copy,apply){
       const key=sliders[k][0],fallback=k==='scale'?1:0;
       return (draft[key]??fallback)!==(original[key]??fallback);
     });
+    if(layer==='colour')metric.prepend((Number(shown.posterSettings?.contrastDelta)||0)+'%  ');
     if(!l.ok){metric.textContent=t('内容过密，请缩小标题或减少页边。','Check text fit. Reduce size or spacing.');}
     $('#commitLens').hidden=before||(!l.ok&&changed);
     $('#commitLens').textContent=changed?t('应用到海报','Apply to poster'):t('完成','Done');
