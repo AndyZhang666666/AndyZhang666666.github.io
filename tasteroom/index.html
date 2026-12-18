@@ -13,7 +13,7 @@
 
 
 
-  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261218-5"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script><link rel="stylesheet" href="proof.css?v=3"><link rel="stylesheet" href="editions.css?v=4">
+  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261218-5"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script><link rel="stylesheet" href="proof.css?v=3"><link rel="stylesheet" href="editions.css?v=4.1">
 </head>
   <body><header><div class="demo-context" data-demo-card="taste" data-guide-zh="换一套构图，再只换字体，比较哪一个变化影响你的选择。" data-guide-en="Switch composition, then compare fonts with the rest of the poster held constant."><div class="context-row"><a href="/works/#project-taste">← 返回作品卡</a><h1>
         <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -62,7 +62,13 @@
               <button id="openLens" data-en="◎ Design lens">◎ 设计透视镜</button><div class="export-bar"><span id="runState">临时画布</span><button type="button" id="quickDirections" aria-expanded="false" aria-controls="directionGallery">更换构图 <span aria-hidden="true">▾</span></button><div class="history-tools"><button id="undo" aria-label="撤回上一步">↶ <span data-en="Undo">撤回</span></button><button id="redo" aria-label="重做">↷ <span data-en="Redo">重做</span></button></div><button id="exportPng" class="primary-export">导出 PNG ↗</button><details class="format-menu"><summary aria-label="其他导出格式">更多格式</summary><div><button id="exportPoster">导出 SVG</button><p>可编辑的矢量文字；不含偏好记录。</p></div></details></div>
             </div>
             
-            <div id="editionTools"><button type="button" id="pickTheme" data-en="24 briefs">主题库 · 24</button><button type="button" id="checkLayout" data-en="Layout check">设计诊断</button><button type="button" id="makeSet" data-en="Print set">成套物料 ↗</button></div>
+            <div id="editionTools">
+              <button type="button" id="pickMood" data-en="By mood" aria-haspopup="dialog" aria-controls="directionLibrary" aria-expanded="false">按感受选</button>
+              <button type="button" id="checkLayout" data-en="Layout check" aria-haspopup="dialog">设计诊断</button>
+              <button type="button" id="pickTheme" data-en="24 briefs">主题库 · 24</button>
+              <button type="button" id="makeSet" data-en="Print set">成套物料 ↗</button>
+            </div>
+            <div class="trial-result"><button id="restoreLens" hidden data-en="↶ Undo layout">↶ 撤销排版</button><div id="appliedNote" role="status" hidden></div></div>
             <p id="latestExport"  class="latest-export" role="status" hidden><span id="exportStamp"></span><a id="latestDownloadLink">重新保存文件</a></p>
             <div class="mobile-work-mode" aria-label="当前工作面"><button type="button" id="mobileCanvas" aria-pressed="true">画布与对照</button><button type="button" id="mobileEdit" aria-pressed="false">编辑内容 <span id="mobileDirty" hidden>●</span></button></div><div class="canvas-provenance" id="canvasProvenance" role="status"><span id="provenanceDirection"></span><span id="provenanceTrial"></span><button type="button" id="restoreSceneDirection" hidden>恢复本场景已记方向</button></div>
             <div class="creation-board">
@@ -125,7 +131,7 @@
               </div>
             </section>
             </div>
-            <button id="restoreLens" hidden data-en="↶ Restore pre-lens settings">↶ 恢复透视镜调整前的参数</button><div id="appliedNote" role="status" hidden></div>
+
             <section class="candidate-tray" aria-label="临时作品候选"><div><h3>留住两个候选</h3><p>只存作品快照，不存成审美规则。</p><button id="pinCandidate">留作候选</button></div><div id="candidateList"></div></section>
             <div class="transport">
               <button id="pause">暂停整理</button><button id="newContent">换一套新内容 ↗</button>
@@ -209,7 +215,7 @@
         </aside>
       </div>
     </main>
-    <dialog id="directionLibrary" aria-labelledby="directionLibraryTitle"><div class="gallery-heading"><div><p class="studio-eyebrow">SAME WORDS · TWELVE COMPOSITIONS</p><h2 id="directionLibraryTitle" data-en="One brief, twelve layouts">同一份文案，十二种构图</h2><p>同一份画布文案与图片，只改变构图方向；不会保存偏好。</p></div><button id="closeDirectionLibrary" type="button">关闭构图库</button></div><label class="chooser"><span data-en="How should it feel?">想给人什么感觉？</span><select id="intentFilter"></select></label><div id="directionGallery"  class="direction-gallery" aria-label="十二种构图：使用当前同一份文案" hidden></div></dialog>
+    <dialog id="directionLibrary" aria-labelledby="directionLibraryTitle"><div class="gallery-heading"><div><p class="studio-eyebrow">SAME WORDS · TWELVE COMPOSITIONS</p><h2 id="directionLibraryTitle" data-en="One brief, twelve layouts">同一份文案，十二种构图</h2><p>先看哪张最接近你想要的感觉。试用只改变这张作品，不会保存偏好。</p></div><button id="closeDirectionLibrary" type="button">关闭构图库</button></div><div id="moodPicker" hidden><div id="moodChoices" role="group" aria-label="Mood / 感受"></div><p id="moodStory" role="status"></p></div><label class="chooser"><span data-en="How should it feel?">想给人什么感觉？</span><select id="intentFilter"></select></label><div id="directionGallery"  class="direction-gallery" aria-label="十二种构图：使用当前同一份文案" hidden></div></dialog>
     <dialog id="unappliedExportDialog" aria-labelledby="unappliedExportTitle"><p class="studio-eyebrow">EXPORT ARTWORK</p><h2 id="unappliedExportTitle">还有未应用的文字编辑</h2><p>画布仍是上次更新的版本。选择要带走哪一张；这不会保存审美偏好。</p><div class="export-choice-actions"><button type="button" id="exportCurrentCanvas">导出当前画布</button><button type="button" id="applyThenExport">先更新再导出</button><button type="button" id="cancelUnappliedExport">取消，继续编辑</button></div><p id="unappliedExportError" role="status"></p></dialog>
     <dialog id="importDialog" aria-labelledby="importTitle"><h2 id="importTitle">把旧偏爱带回来</h2><p>只合并下列规则，保留原有场景和“明确／待验证”属性。其他规则与文案不变；取消不会写入。</p><div id="importSummary"></div><div class="takeaway-actions"><button id="confirmImport">确认导入并应用当前场景</button><button id="cancelImport">取消</button></div></dialog>
     <dialog id="saveRuleDialog" aria-labelledby="saveRuleTitle"><form method="dialog"><h2 id="saveRuleTitle">记住哪一项？</h2><p id="saveRuleDescription"></p><label>适用范围<select id="saveRuleScope"><option value="current">当前场景</option><option value="global">全局（所有场景）</option></select></label><p id="saveRuleReplaced"></p><div class="takeaway-actions"><button id="confirmRule" value="confirm">确认保存这项规则</button><button value="cancel">取消，继续临时试用</button></div></form></dialog>
@@ -237,7 +243,7 @@
       <p id="practiceNote" role="status"></p>
       <button id="practiceReset" data-en="Reset exercise">重置练习</button>
     </dialog>
-    <script type="module" src="app.js?v=4"></script>
+    <script type="module" src="app.js?v=4.1"></script>
     <script type="module" src="demo-help.js?v=4"></script>
   </body>
 </html>
