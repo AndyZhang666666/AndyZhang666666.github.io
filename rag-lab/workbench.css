@@ -59,3 +59,13 @@ button:active:not(:disabled){transform:scale(.98);transition-duration:70ms}
  .workspace-nav button{padding:7px 10px}
  .intro:has(+ #policySpread:not([hidden])) #dateTrial{display:none}
 }
+
+#eligibilityCheck {border-block:1px solid var(--line);margin:16px 0;padding:14px 0;font-variant-numeric:tabular-nums}
+#eligibilityCheck h4{font-size:16px;margin:0}
+#eligibilityCheck p {font-size:14px;color:var(--muted);margin:6px 0 10px}
+#eligibilityCheck button {display:block;width:100%;min-height:44px;padding:9px 12px;text-align:left;white-space:normal;border:1px solid var(--line);color:var(--ink);background:var(--surface);margin-top:5px}
+#eligibilityCheck button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+#eligibilityCheck [data-valid]{margin-top:10px;font-size:14px;line-height:1.6}
+#eligibilityCheck [data-valid=true] strong{color:var(--success)}
+#eligibilityCheck [data-valid=false] strong{color:var(--accent)}
+#eligibilityCheck a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;color:var(--ink)}
