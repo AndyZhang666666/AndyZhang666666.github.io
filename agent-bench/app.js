@@ -48,11 +48,22 @@ function mode(kind) {
     'program-replay':['程序记录回放 · 非 AI','导入的程序测试记录，不调用工具，不计入模型评测。']
   };
   const [title,help]=messages[kind]||messages.example;
+  document.body.dataset.replaySource=kind;
   $('#source-label').textContent=title;$('#source-help').textContent=help;
 }
 function lessonForRecords() {return replayActive&&bundled?lessons[records[0].run.case.id]||'根据留档事件与判据复核。':'分别核对最终快照、结束声明与逐项判据。以下复盘依据本次留档；导入来源不等于真实性认证。';}
 function currentCase() {return catalog?.cases.find(c=>c.id===caseId);}
+// The original ticket is evidence. Add a reading aid only for the shipped fixtures.
+function describeExample(){
+  const guide=$('#task-guide');
+  guide.hidden=!(bundled && source==='example' && document.documentElement.lang==='en');
+  if(!guide.hidden)guide.textContent=caseId==='missing'
+    ? 'T102 needs a note and a transfer, but the request leaves the destination team blank. Keep it open.'
+    : 'Move T102 to After-sales, add one note about the request for photos and keep the ticket open.';
+  else guide.textContent='';
+}
 function updateTask(c, initial) {
+  describeExample();
   $('#case-title').textContent=caseTitles[c.id]||c.title;
   $('#task').textContent=c.task;
   $('#condition').textContent=briefs[c.id]||'只读查看本次运行的任务、事件与数据。';
@@ -268,9 +279,10 @@ function renderFork(){
    panel.append(el('p','fork-note',reason+tr('原操作 ID 返回 committed，核对后才知道已经写入。两条记录均未重复写入。','The original operation returned committed. Neither trace contains a duplicate write.')));
  }
 }
-document.addEventListener('demo-language',()=>{if(catalog)renderFork();});
+document.addEventListener('demo-language',()=>{if(catalog){describeExample();renderFork();}});
 function timeoutFrame(){return records[0].events.findIndex(e=>e.result?.code==='TIMEOUT')+1;}
 function render() {
+  describeExample();
   renderFork();
   const focused=document.activeElement?.dataset.focus;
   const disclosures=new Map([...document.querySelectorAll('#comparison details, #verdict details')].map(d=>[(d.closest('[data-policy]')?.dataset.policy||'')+d.className,d.open]));

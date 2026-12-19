@@ -206,6 +206,13 @@ class APITests(StoreTests):
         try:
             with (opener or self.http).open(req,timeout=5) as response:return response.status,json.load(response)
         except urllib.error.HTTPError as e:return e.code,json.load(e)
+    def test_english_replay_assets(self):
+        for name in ('lab-labels.js', 'labels.js'):
+            with self.http.open(self.base+'/demos/continuity/'+name+'?v=1219', timeout=4) as response:
+                self.assertEqual(response.status, 200)
+                self.assertIn('javascript', response.headers['Content-Type'])
+                self.assertIn(b'demo-ui-labels', response.read())
+
     def test_api_lifecycle_and_replay_read_only(self):
         code,pair=self.request('/api/pairs',dict(case_id='normal',request_id='api-normal',mode='program'));self.assertEqual(code,201)
         rid=pair[0]['run']['id']

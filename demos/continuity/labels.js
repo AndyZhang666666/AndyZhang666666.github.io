@@ -643,11 +643,15 @@ for(const [zh,en] of Object.entries({
 }))labels.set(zh,en);
 // Translate authored interface labels only. Inputs, documents, artwork, and evidence remain verbatim.
 const original = new WeakMap();
-const ui='button,a,summary,legend,option,label,h1,h2,h3,h4,th,dt,small,[data-ui-label],.fork-table td,.intro p,.trap-entry p,.memory-label,h1 span,.scenario-choices summary span,.presets button strong,.presets button span,.scenario-current,#modeLabel,#modeDescription,.runtime-badge p,.runtime-content,.section-title .quiet,.field-hint,#evidenceCount,#scopeSummary,#answerStatus,#staleLabel,#linkNotice,.case-picks button,.event-node span,.event-node b,.event-node strong,.intro .eyebrow,.task-sheet .muted,.intro .lead,.rule-preview,.mode-summary,#provenanceDirection,#provenanceTrial,#canvasEditStatus,#canvasEditNote,.candidate-tray p,.layout-warning,.canvas-foot,.runtime-content p,.mode p,.budget-view small,.budget-view label,#trialResult,#trialValue,.measure-label strong,#coverage-count';
+const extension = { labels, rules: [], selectors: [] };
+// Only the two replay labs install this optional dictionary before initialization.
+document.dispatchEvent(new CustomEvent('demo-ui-labels', {detail:extension}));
+const ui=['button,a,summary,legend,option,label,h1,h2,h3,h4,th,dt,small,[data-ui-label],.fork-table td,.intro p,.trap-entry p,.memory-label,h1 span,.scenario-choices summary span,.presets button strong,.presets button span,.scenario-current,#modeLabel,#modeDescription,.runtime-badge p,.runtime-content,.section-title .quiet,.field-hint,#evidenceCount,#scopeSummary,#answerStatus,#staleLabel,#linkNotice,.case-picks button,.event-node span,.event-node b,.event-node strong,.intro .eyebrow,.task-sheet .muted,.intro .lead,.rule-preview,.mode-summary,#provenanceDirection,#provenanceTrial,#canvasEditStatus,#canvasEditNote,.candidate-tray p,.layout-warning,.canvas-foot,.runtime-content p,.mode p,.budget-view small,.budget-view label,#trialResult,#trialValue,.measure-label strong,#coverage-count', ...extension.selectors].join(',');
 const exclude='svg,textarea,pre,code,[contenteditable=true],.demo-context,[data-zh],.direction-thumbnail,.poster,.evidence-text,#sources,#original,.event-data';
 function translate(value){
  if(labels.has(value))return labels.get(value);
  const rules=[
+  ...extension.rules,
   [/^当前构图：(.+) · (.+)$/,(_,style,state)=>'Layout · '+(labels.get(style)||style)+' · '+(state.includes('临时')?'Trial only':state.includes('全局')?'Global rule':'Saved for this scene')],
   [/^(\d+) 个段落$/,(_,n)=>n+' passage'+(n==='1'?'':'s')],
   [/^(\d+) → (\d+) 家可行 · (.+)$/,(_,a,b,name)=>a+' → '+b+' options · '+(b==='0'?'No shared match':name)],
