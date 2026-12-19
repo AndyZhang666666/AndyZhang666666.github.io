@@ -80,7 +80,8 @@ assert.equal(afterBook[9].totalAsk,referenceBook[9].totalAsk-50);assert.equal(af
 assert.equal(afterBook[9].bidPrice,4997.75);assert.equal(afterBook[9].askPrice,5002.50);
 assert.equal(poseAt(4).phase,'hold');assert.equal(poseAt(8).arm,0);
 const data=JSON.parse(fs.readFileSync('data.json')),html=fs.readFileSync('index.html','utf8');
-assert.equal(data.projects.length,22);assert.equal(new Set(data.projects.map(p=>p.id)).size,22);
+assert.equal(data.projects.length,23);assert.equal(new Set(data.projects.map(p=>p.id)).size,23);
+assert.ok(data.projects.some(p=>p.id==='decision-lab'));
 for(const o of objects){assert.equal(fs.readFileSync('works/index.html','utf8').split('id="project-'+o.id+'"').length,2);assert.ok(html.includes('href="/assets/cv/'+o.cv+'.pdf"'));assert.ok(fs.existsSync('studio/'+o.folder+'/index.html'));}
 assert.ok(lookup('改善跨语言搜索').items.some(h=>h.task.id==='studio-menu'));
-console.log('Passed menu recovery and regression, scene edits, ledger conservation and expiry, research controls, three PDF routes and 22 distinct projects.');
+console.log('Passed menu recovery and regression, scene edits, ledger conservation and expiry, research controls, three PDF routes and 23 distinct projects.');

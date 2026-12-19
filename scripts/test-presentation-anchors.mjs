@@ -4,35 +4,43 @@ import {execFileSync} from 'node:child_process';
 import {test} from 'node:test';
 import {rasterSize} from '../content/raster-size.mjs';
 import {presentationCases} from '../content/presentation-mode.mjs';
-import {enhancePortfolioV2} from '../content/portfolio-v2.mjs';
 
-test('all eight high-point images reserve their actual intrinsic dimensions',()=>{
- let checked=0;
- for(const href of Object.values(presentationCases)){
+test('the four presentation targets reserve the published images at their true dimensions',()=>{
+ const expected={trust:1,taste:2,bundles:2,rag:1};
+ const covers=JSON.parse(fs.readFileSync('docs/verification/public-covers-20261113.json','utf8'));
+ assert.equal(covers.passed,true);
+ assert.deepEqual(Object.keys(presentationCases).sort(),Object.keys(expected).sort());
+ for(const [id,href] of Object.entries(presentationCases)){
   const url=new URL(href,'https://example.test');
+  assert.equal(url.hash,'#mechanism');
   const html=fs.readFileSync('.'+url.pathname+'index.html','utf8');
-  for(const match of html.matchAll(/<img src="([^"]+)" width="(\d+)" height="(\d+)"/g)){
-   const actual=rasterSize(fs.readFileSync('.'+match[1]));
-   assert.deepEqual({width:Number(match[2]),height:Number(match[3])},actual,match[1]);
-   checked++;
+  assert.equal(html.split('id="mechanism" class="section case-highlight-target"').length,2,href);
+  const images=[...html.matchAll(/<img src="([^"]+)" width="(\d+)" height="(\d+)"/g)];
+  assert.equal(images.length,expected[id],href);
+  assert.equal((html.match(/<img\b/g)||[]).length,images.length,href);
+  for(const [,src,w,h] of images){
+   const size={width:Number(w),height:Number(h)};
+   if(id!=='trust'){
+    assert.deepEqual(size,rasterSize(fs.readFileSync('.'+src)),src);
+    continue;
+   }
+   // The Eval screenshot is pinned to a commit in the standalone repo.
+   // Its recorded intrinsic size remains verifiable during an offline run.
+   const capture=covers.checks.find(row=>row.route===url.pathname && row.selector==='.case-figure img');
+   assert.match(src,/^https:\/\/raw\.githubusercontent\.com\/AndyZhang666666\/llm-output-eval\/[0-9a-f]{40}\//);
+   assert.equal(src,capture.src);
+   assert.deepEqual(size,{width:capture.width,height:capture.height});
+   if(process.env.EVAL_COVER)assert.deepEqual(size,rasterSize(fs.readFileSync(process.env.EVAL_COVER)),src);
   }
  }
- assert.equal(checked,8);
 });
-test('case content preserves the anchor follow-up with only the approved V2 navigation enhancement',()=>{
- const before='0621651cfe4c295fa37bf4300e6a5480445787f5';
- // Scope this historical follow-up to the case pages that existed then.
- // Newly approved projects have their own integration checks.
+test('all published case pages keep their reviewed content and navigation',()=>{
+ const before='855d58c0b390a7af51515fc3fd55ecf9dac8c22c';
  const files=execFileSync('git',['ls-tree','-r','--name-only',before,'--','cases'],{encoding:'utf8'}).trim().split('\n').filter(file=>file.endsWith('/index.html'));
+ assert.equal(files.length,12);
  for(const file of files){
-  const dir=file.split('/')[1];
-  if(!fs.existsSync(file))continue;
   const old=execFileSync('git',['show',`${before}:${file}`],{encoding:'utf8'});
-  const current=fs.readFileSync(file,'utf8');
-  const permitted=Object.values(presentationCases).some(href=>href.startsWith(`/cases/${dir}/`));
-  const expected=permitted?old.replaceAll('width="1440" height="1000"','width="1440" height="900"').replace('id="mechanism" class="section"','id="mechanism" class="section case-highlight-target"').replace('/assets/case-studies.css?v=20261101-integrated1','/assets/case-studies.css?v=20261103-anchor1'):old;
-  const paletteMarkup=fs.readFileSync('index.html','utf8').match(/<div class="palette-switch"[^]*?<\/div>/)[0];
-  assert.equal(current,enhancePortfolioV2(expected,{casePage:true,paletteMarkup}),file);
+  assert.equal(fs.readFileSync(file,'utf8'),old,file);
  }
 });
 test('invalid images fail rather than reintroducing a made-up aspect ratio',()=>{
