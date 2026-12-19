@@ -26,7 +26,8 @@ for (const file of ['index.html','works/index.html']) {
   assert.ok(html.includes('/assets/decision-studio.css'));
   assert.ok(html.includes(cover));
   assert.equal(html.split('id="decision-studio"').length,2);
-  assert.ok(html.indexOf(cover) < html.indexOf('class="print-nav"'));
+  assert.ok(html.indexOf(cover) > html.indexOf('class="print-stack"'));
+  assert.ok(html.includes('value="life" data-order="taste,trust,rag,bundles"'));
   assert.ok(html.includes('全部 '+projects.length+' 项作品'));
 }
 assert.match(read('works/index.html'), /id="work-list">\s*<article id="project-decision-lab"/);

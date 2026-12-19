@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {menuTrial} from '../assets/menu-try.mjs';
+import {previewURL,perHundred} from '../assets/preview-entry.mjs';
+import {simulateOne} from '../assets/demo-preview/bundle-model.mjs';
+import {withoutPresentationQuery} from '../content/presentation-mode.mjs';
+
+const url=(name,choice)=>new URL(previewURL(name,choice),'https://example.test');
+const fields=(name,choice)=>Object.fromEntries(url(name,choice).searchParams);
+const {candidate}=JSON.parse(fs.readFileSync(new URL('../assets/demo-preview/bundle-candidate.json',import.meta.url),'utf8'));
+for(const [rate,amount] of [[0,-95.61],[.05,-76.40],[.12,-49.51],[.24,-3.40],[.25,.44],[.5,96.50],[1,288.61]]){
+ const {marginLift}=simulateOne({...candidate,adoption:rate});
+ assert.equal(perHundred(marginLift),Math.abs(amount).toFixed(2));
+ assert.equal(Math.sign(marginLift),Math.sign(amount));
+ assert.deepEqual(fields('bundles',rate),{v:'1',sample:'cola-rice',adoption:String(rate),discount:'0.12'});
+}
+for(const [scope,date,snapshot] of [['present','2026-10-28','baseline'],['historic','2026-06-30','baseline'],['revised','2026-10-28','revised'],['before','2020-01-01','baseline']]){
+ assert.deepEqual(fields('rag',scope),{v:'1',sample:'monitor',role:'employee',date,snapshot});
+}
+for(const style of ['swiss','deconstructed','editorial','bauhaus','japanese','risograph']){
+ assert.deepEqual(fields('taste',style),{direction:style});
+}
+const sample={v:'1',sample:'e06',dimension:'structure'};
+assert.deepEqual(fields('trust'),sample);
+for(const viewpoint of ['supported','unsupported','needs_context']){
+ assert.deepEqual(fields('trust',viewpoint),{...sample,viewpoint});
+}
+for(const input of ['__proto__','constructor','typed text &note=other',null,undefined,NaN,-1,1.5,{}]){
+ for(const id of ['trust','taste','bundles','rag','menu'])assert.equal(previewURL(id,input),previewURL(id));
+}
+assert.throws(()=>previewURL('unknown'));
+for(const popular of [false,true]){
+ const m=menuTrial(popular);
+ assert.deepEqual([m.total,m.hit,m.top,m.rank],[18,18,popular?14:18,popular?2:1]);
+ const location=url('menu',popular);
+ assert.equal(location.hash,'#rule-lab');
+ assert.deepEqual(fields('menu',popular),{v:'1',sample:'wrap',baseline:'alias',candidate:'wide',expand:'1',popular:popular?'1':'0',extra:'0'});
+}
+for(const tour of ['strategy','ai','growth']){
+ const shared='https://example.test/?track=search&present=1&tour='+tour+'#selected';
+ assert.equal(withoutPresentationQuery(shared),'https://example.test/?track=search#selected');
+}
+console.log('PASS: five public preview handoffs, signed per-100 results, search counterexample and tour exit');

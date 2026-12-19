@@ -60,7 +60,9 @@ function run(){
   result.tabIndex=-1;
   result.focus({preventScroll:true});
   const box=result.getBoundingClientRect();
-  if(box.top<65||box.top+Math.min(box.height,280)>innerHeight)result.scrollIntoView({block:'start'});
+  const available=window.visualViewport?.height||innerHeight;
+  const end=result.querySelector('a')?.getBoundingClientRect().bottom??box.bottom;
+  if(box.top<78||box.top>available*.46||end>available-48)result.scrollIntoView({block:'start'});
 }
 document.querySelector('#taskForm').onsubmit=e=>{e.preventDefault();run();};
 examples.forEach(b=>b.onclick=()=>{active=b.dataset.task;input.value=sampleTitle(active);run();});

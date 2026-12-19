@@ -62,12 +62,12 @@
       ]
     }
   },
-  "scope": "Four selected demos and their owned cards/cases only",
+  "scope": "Four case studies, five available exhibits and Studio menu copy",
   "order": [
-    "trust",
     "taste",
-    "bundles",
-    "rag"
+    "trust",
+    "menu",
+    "bundles"
   ],
   "protectedSections": [
     "top",
@@ -98,15 +98,15 @@
     },
     {
       "file": "tasteroom/engine.js",
-      "sha256": "0e88f97e387654b3d775d60ba94c51102d710fe7bdefecacb0da7910b59e628f"
+      "sha256": "69fb9c0f770d59ab6b8dc3bdcc638c0010044a756e076845c6c212823171cdb4"
     },
     {
       "file": "tasteroom/artwork.js",
-      "sha256": "5ec481522bb6ee8d0594541c50a335229293023319d708ad634cace9d47392eb"
+      "sha256": "4eeb786f31f5aa7235bb85c9e5af7878ee1d19690c48295969d7acca4e32d3f6"
     },
     {
       "file": "tasteroom/directions.js",
-      "sha256": "a5436fb8d3e825d4131c0dccb6768ec05734ca1152ec0fb0996bead9da3114bf"
+      "sha256": "c5530249111351c860018b745a0571c594d78610b4d157d0d12e449fef9a73d9"
     },
     {
       "file": "rag-lab/engine.mjs",

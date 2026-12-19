@@ -367,8 +367,8 @@
       "nameEn": "TasteRoom",
       "subtitle": "喜欢整张，不代表喜欢每个参数",
       "subtitleEn": "Liking a poster is not a preference for every parameter",
-      "description": "用自己的图文做一张海报：六套构图、三种尺寸、两份候选。作品先带走，哪些方向值得下次沿用，再明确授权。",
-      "descriptionEn": "Create a poster from your own image and copy: six layouts, three sizes and two candidates. Export first, then explicitly authorise what to reuse.",
+      "description": "想让人停下来看，还是先看清主题？从 6 种感受里选一个，比较 3 种推荐。再换文案，看看相同的设计还能不能用。",
+      "descriptionEn": "Should people stop to look or read the title first? Pick one of six moods, compare three suggestions, then try a second brief.",
       "url": "/tasteroom/?direction=swiss",
       "github": "https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/tasteroom",
       "tags": [
@@ -398,8 +398,8 @@
         "Make the artwork’s provenance visible: Distinguish scene consent, inherited global rules and temporary edits. Restoring a scene direction reuses its rule without new memory; new content reveals what carried forward.",
         "Separate artwork snapshots from durable preference: Candidates include copy, size, parameters and image reference, with replacement confirmation. Images stay local; exports omit private feedback. Preference briefs remain separate, reversible and importable."
       ],
-      "result": "保留原授权、恢复及存储断言，补充六构图×三尺寸排版与未应用编辑的导出检查；实际操作与截图见仓库验收记录。尚无真人审美准确率或任务完成率声明。 六套构图提供足够的差异，也明确容量边界，没有变成任意拖拽设计工具。字体依赖系统，SVG 跨设备字形可能不同；PNG 保留当前渲染。偏好规则不是人格测量或学习准确率。",
-      "resultEn": "Existing consent, recovery and storage assertions are retained, with added six-by-three layout and unapplied-edit export checks. Repository records contain actual operations and screenshots; no measured taste accuracy or real-user completion rate is claimed. Six compositions offer meaningful differences with explicit capacity limits, rather than an unrestricted design editor. SVG fonts may differ across systems; PNG preserves the current render. Rules are not personality measurements or evidence of learning accuracy.",
+      "result": "第二份文案只用于预览。关闭对照后原文与偏好不变，应用诊断建议后可以撤销。是否更容易完成第一张作品还需要真人试用。 同一构图遇到更长的标题可能失效。诊断能指出边距和层级问题，作品适不适合受众仍由创作者判断。",
+      "resultEn": "The second brief is temporary. Closing it preserves the original copy and preferences. Diagnostic changes can be undone. First-time completion still needs user testing. A longer title can break a layout. Diagnostics flag margin and hierarchy issues. The author decides what fits the audience.",
       "featured": true,
       "demoLabel": "立即体验",
       "demoLabelEn": "Try it now",
@@ -417,13 +417,13 @@
           "en": "When a person says “I like it”, which part do they mean?"
         },
         "decision": {
-          "zh": "用自己的图文做一张海报：六套构图、三种尺寸、两份候选。作品先带走，哪些方向值得下次沿用，再明确授权。",
-          "en": "Create a poster from your own image and copy: six layouts, three sizes and two candidates. Export first, then explicitly authorise what to reuse."
+          "zh": "想让人停下来看，还是先看清主题？从 6 种感受里选一个，比较 3 种推荐。再换文案，看看相同的设计还能不能用。",
+          "en": "Should people stop to look or read the title first? Pick one of six moods, compare three suggestions, then try a second brief."
         },
         "image": "/assets/work/showcase/taste.jpg",
         "caption": {
-          "zh": "偏爱实验室 · 作品工作台、六构图与三尺寸",
-          "en": "TasteRoom · Artwork studio, six compositions and three formats"
+          "zh": "偏爱实验室 · 按感受找方向，换一份文案复验",
+          "en": "TasteRoom · Choose a mood, then try a second brief"
         },
         "kind": "demo",
         "thumbnail": "/assets/work/showcase/taste-crop.jpg",
@@ -1411,12 +1411,12 @@
     },
     {
       "id": "menu-search",
-      "name": "一道菜，三种拼法",
-      "nameEn": "One dish, three spellings",
+      "name": "一道菜，三种搜法",
+      "nameEn": "One dish, three search rules",
       "subtitle": "找回了音译菜名，排在第一位的还是那道菜吗？",
       "subtitleEn": "Does the right dish still rank first after adding aliases?",
-      "description": "在同一份双语菜单上比较三种搜索规则，逐条核对找回与错配，可带入自己的菜名和别名。",
-      "descriptionEn": "Compare three rules on a bilingual menu, inspect gains and losses, and try your own aliases.",
+      "description": "放宽候选和优先热销分开试。先看 18 条查询，再换 8 条新问法验证首位结果。",
+      "descriptionEn": "Separate candidate expansion from popularity ranking. Inspect 18 queries, then try 8 new phrasings.",
       "url": "/studio/menu/",
       "group": "main",
       "category": "strategy",
@@ -1426,10 +1426,10 @@
       "context": "找回了音译菜名，排在第一位的还是那道菜吗？",
       "contextEn": "Does the right dish still rank first after adding aliases?",
       "approach": [
-        "使用原创菜品与标注查询。导出保留规则、目标菜和每条查询前后的排序。"
+        "保留同样的卷类候选。只切换销量排序，18 条样例的首位正确数从 14 变成 18。复验组只有 8 条，无法外推到真实流量。"
       ],
       "approachEn": [
-        "Original dishes and labeled queries. The export includes the rules, expected dish and both result lists."
+        "Keep the same candidates and switch off popularity. Correct top results rise from 14 to 18 on this example. Eight follow-up labels cannot establish live performance."
       ],
       "result": "使用自编材料，可在本机导出这次操作的结果。",
       "resultEn": "Original material, with a locally exportable result.",
@@ -1446,8 +1446,8 @@
           "height": 700
         },
         "caption": {
-          "zh": "一道菜，三种拼法 · 实际界面",
-          "en": "One dish, three spellings · Actual interface"
+          "zh": "一道菜，三种搜法 · 实际界面",
+          "en": "One dish, three search rules · Actual interface"
         }
       }
     },

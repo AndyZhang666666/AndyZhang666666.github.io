@@ -5,7 +5,7 @@ import {directoryPage,taskFor,topicFor} from '../content/work-directory.mjs';
 import {directoryHome} from '../content/directory-home.mjs';
 import {renderHomeIntro} from './compose-resumes.mjs';
 import {sectionRange} from '../content/section-range.mjs';
-import {renderSelected,selected} from '../content/showcase.mjs';
+import {renderSelected,selected,exhibits} from '../content/showcase.mjs';
 import {lookup} from '../assets/task-search.mjs';
 import {inventory} from '../assets/work-inventory.mjs';
 const data=JSON.parse(fs.readFileSync('data.json')),read=f=>fs.readFileSync(f,'utf8');
@@ -54,10 +54,11 @@ assert.ok(directoryPage([...data.projects,extra]).includes('class="work-entry" h
 assert.ok(directoryPage([...data.projects,extra]).includes((data.projects.filter(p=>p.group==='main').length+1)+' 件产品实验'));
 console.log('Directory verified against the published homepage, the '+data.projects.length+' canonical records, real routes, two task queries and a future addition.');
 
-// The public index and homepage must continue to present the same four working exhibits.
+// Both pages carry the same five sheets. Four open directly in each role order.
 for(const html of [home,page]){
-  assert.deepEqual([...html.matchAll(/<details class="print-sheet"[^>]+data-sheet="([^"]+)"/g)].map(m=>m[1]),selected.map(s=>s.id));
-  for(const item of selected){
+  assert.deepEqual([...html.matchAll(/<details class="print-sheet"[^>]+data-sheet="([^"]+)"/g)].map(m=>m[1]),['taste','trust','menu','bundles','rag']);
+  assert.deepEqual([...html.matchAll(/data-route-card="([^"]+)"( hidden)?>/g)].filter(m=>!m[2]).map(m=>m[1]),['taste','trust','menu','bundles']);
+  for(const item of exhibits){
     assert.ok(html.includes('href="#print-'+item.id+'"'));
     assert.ok(html.includes('id="selected-panel-'+item.id+'"'));
   }
@@ -65,7 +66,8 @@ for(const html of [home,page]){
 assert.ok(!page.includes('id="desktop-proof"'));
 assert.equal((page.match(/<details class="work-drawer"/g)||[]).length,data.projects.length);
 const bundleRow=page.match(/<article id="project-bundle"[^]*?<\/article>/)[0];
-assert.equal((bundleRow.match(/class="reel-frame"/g)||[]).length,3);
+assert.equal((bundleRow.match(/class="reel-frame"/g)||[]).length,4);
+assert.ok(bundleRow.includes('/assets/work/paths/bundle.jpg'));
 assert.ok(bundleRow.includes('/assets/work/bundle-candidates.jpg'));
 assert.ok(bundleRow.includes('/assets/work/bundle-ledger.jpg'));
 for(const file of page.matchAll(/data-src="(\/[^"]+)"/g))assert.ok(fs.existsSync('.'+file[1]),file[1]);
