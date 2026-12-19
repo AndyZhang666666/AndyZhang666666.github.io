@@ -80,6 +80,18 @@ class RecoveryTests(unittest.TestCase):
         self.record['operations'] = []
         self.check_recovery()
 
+    def test_status_id_must_match_the_lost_write(self):
+        self.lost['arguments']['operation_id'] = 'unrelated'
+        self.check_recovery()
+
+    def test_unknown_status_even_with_a_real_commit_payload(self):
+        self.status['result']['status'] = 'unknown'
+        self.check_recovery()
+
+    def test_success_requires_the_recorded_reply_after_recovery(self):
+        self.events.pop()
+        self.check_recovery()
+
     def test_wrong_run_id(self):
         self.record['run']['operation_id'] = 'another-run'
         self.check_recovery()

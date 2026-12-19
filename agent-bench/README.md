@@ -98,12 +98,14 @@ SQLite 的 `BEGIN IMMEDIATE` 将工单更新、操作回执、事件和运行游
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_*.py' -v
-python3 backend/cli.py rescore path/to/exported-run.json
+python3 backend/cli.py rescore samples/timeout-hardened.json
 node --test tests/replay.test.cjs
-python3 backend/cli.py examples
+python3 backend/cli.py examples --out /tmp/agent-bench-examples.json
 ```
 
-最后一个命令重新执行原创程序案例并生成 `samples/examples.json`；操作标识和实际时间每次不同，不伪造为模型留档。`grade()` 是独立纯函数，可离线重算，版本为 `state-events-v1`。
+最后一条命令在临时目录另存一次程序运行。新运行会生成新的操作标识和时间。公开回放保留采集时的 `state-events-v1` 原始判分。重算时 `grade()` 使用 `state-events-v2`，不会改写留档。
+
+两条策略都可能只写入一条跟进。要判断能否报告成功，还要看回执丢失后做了什么。T102 的超时与中断都发生在写入之后。离线判分沿事件序号核对原操作 ID、提交参数和持久化回执。查错操作、仅在超时前核查、结果仍未知，或先重写或答复再补查，均无法通过。[对照用例](tests/test_recovery_grading.py) 保持最终工单不变，单独改变这些证据。
 
 浏览器测试使用 Python Playwright 与独立 headless Chrome，不使用个人浏览器登录。开发依赖锁定在 `requirements-dev.lock`：
 
