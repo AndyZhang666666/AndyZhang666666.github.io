@@ -1,4 +1,5 @@
-import {withMenuEdits,withQueryEdits,search,compare,parseMenu,rules,originalQueries,modes} from './search.mjs';
+import {withMenuEdits,withQueryEdits,search,compare,parseMenu,rules,originalQueries,modes} from './search.mjs?v=1220';
+import {experiment,experimentReport,copyFlags} from './experiment.mjs?v=1220';
 import {t,escapeText as esc,startPage,download} from '../ui.mjs';
 
 const $ = id => document.getElementById(id);
@@ -38,13 +39,14 @@ function share(){
   if(idx>=0&&!custom.length){
     Object.entries({v:'1',sample:sampleId(idx),baseline:base,candidate:mode}).forEach(([k,v])=>url.searchParams.set(k,v));
   }
+  copyFlags(url);
   history.replaceState(history.state,'',url);
   showInvalidLink=false;
   $('notice').hidden=true;
 }
 function report(){
  const rows=compare(menu(),judgments(),base,mode);
- return {source:'Demonstration menu and labeled examples, including any user edits. Not live orders.',baseline:rules[base],candidate:rules[mode],menu:menu(),query:q,rows};
+ return {isolatedExperiment:experimentReport(),source:'Demonstration menu and labeled examples, including any user edits. Not live orders.',baseline:rules[base],candidate:rules[mode],menu:menu(),query:q,rows};
 }
 function explanation(result,expected,rule){
   if(!q.trim())return t('输入菜名，或恢复示例。','Enter a dish or restore the sample.');
@@ -130,7 +132,8 @@ function render(){
  <div id="menus"></div>
  <div class="test-line"><p id="reason" role="status"></p><button id="spotlight" class="primary"></button></div>
  </section>
- <div class="examples">${['shawerma chicken wrap','falafel wrap','صحن شاورما دجاج'].map(v=>`<button dir="auto" data-example="${v}">${v}</button>`).join('')}</div>
+ <div class="examples"><a class="open-split" href="#rule-lab">${t('拆开验证召回与排序 ↓','Test ranking and reach ↓')}</a>${['shawerma chicken wrap','falafel wrap','صحن شاورما دجاج'].map(v=>`<button dir="auto" data-example="${v}">${v}</button>`).join('')}</div>
+ <section class="menu-split" id="rule-lab"></section>
  <section class="comparison"><div><h2>${t('换一条规则，谁被挤下去了？','Who lost the top spot?')}</h2>
  <table id="aggregate"></table><p class="footnote">${t('召回只看有没有找到目标菜。首位正确还要求它排第一。','A dish can be present in the results without ranking first.')}</p></div>
  <div class="pairs"><div class="pair-select"><label>${t('基准','Baseline')}<select id="base">${options}</select></label><label>${t('对照','Challenger')}<select id="mode">${options}</select></label></div>
@@ -141,6 +144,7 @@ function render(){
  <textarea id="importText" rows="4" placeholder="Mushroom pita | mushroom pocket">${esc(importText)}</textarea></label>
  <button id="import">${t('应用菜单','Apply menu')}</button><p role="status" id="importMsg">${esc(message)}</p></details>
  <button id="export">${t('导出这组规则与逐条对照','Export this comparison')} ↓</button></footer>`;
+ experiment($('rule-lab'),share);
  $('query').oninput=e=>{q=e.target.value;share();renderResults();};
  for(const button of $('app').querySelectorAll('[data-example]'))button.onclick=()=>choose(button.dataset.example);
  $('spotlight').onclick=()=>{
