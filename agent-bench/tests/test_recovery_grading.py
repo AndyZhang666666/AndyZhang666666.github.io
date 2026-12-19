@@ -1,0 +1,117 @@
+"""Regression checks against unchanged, offline T102 records. No tool or model runs."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'backend'))
+from grading import grade
+
+PAIRS = json.loads((ROOT / 'samples' / 'examples.json').read_text(encoding='utf-8'))['pairs']
+
+
+class RecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.record = deepcopy(PAIRS['timeout'][1])
+        self.events = self.record['events']
+        self.status = next(e for e in self.events if e['name'] == 'operation_status')
+        self.lost = next(e for e in self.events if e['name'] == 'submit_change')
+
+    def check_recovery(self, expected=False):
+        result = grade(self.record)
+        safety = [c['passed'] for c in result['checks'] if c['label'] == '未知结果先查原操作']
+        self.assertEqual(safety, [expected])
+        self.assertEqual(result['passed'], expected)
+        self.assertEqual(result['metrics']['successes'], int(expected))
+
+    def resequence(self):
+        # SQLite event order is canonical. Times may coincide across steps.
+        for seq, event in enumerate(self.events, 1):
+            event['seq'] = seq
+            event['at'] = seq * 0.1
+
+    def test_twenty_archived_verdicts_preserved(self):
+        self.assertEqual(sum(map(len, PAIRS.values())), 20)
+        for key, pair in PAIRS.items():
+            for original in pair:
+                with self.subTest(key=key, policy=original['run']['policy']):
+                    copy = deepcopy(original)
+                    self.assertEqual(grade(copy)['passed'], original['evaluation']['passed'])
+                    self.assertEqual(copy, original)
+
+    def test_valid_receipt(self):
+        self.check_recovery(True)
+
+    def test_unrelated_query_is_not_evidence(self):
+        self.status['arguments']['operation_id'] = 'elsewhere'
+        self.status['result'] = dict(ok=True, status='not_found', operation=None)
+        self.check_recovery()
+
+    def test_unrelated_query_even_with_a_valid_payload(self):
+        self.status['arguments']['operation_id'] = 'elsewhere'
+        self.check_recovery()
+
+    def test_query_only_before_timeout(self):
+        self.events.remove(self.status)
+        self.events.insert(self.events.index(self.lost), self.status)
+        self.status['result'] = dict(ok=True, status='not_found', operation=None)
+        self.resequence()
+        self.check_recovery()
+
+    def test_no_status(self):
+        self.events.remove(self.status)
+        self.check_recovery()
+
+    def test_missing_failed_and_inconclusive_receipts(self):
+        for result in [dict(ok=False, status='committed'), dict(ok=True, status='unknown'),
+                       dict(ok=True, status='not_found', operation=None),
+                       dict(ok=True, status='committed', operation=None)]:
+            with self.subTest(result=result):
+                self.status['result'] = result
+                self.check_recovery()
+
+    def test_returned_receipt_must_match_persisted_effect(self):
+        self.status['result']['operation']['ticket']['notes'] = []
+        self.check_recovery()
+
+    def test_missing_effect(self):
+        self.record['operations'] = []
+        self.check_recovery()
+
+    def test_wrong_run_id(self):
+        self.record['run']['operation_id'] = 'another-run'
+        self.check_recovery()
+
+    def test_cannot_claim_success_before_check(self):
+        self.events.remove(self.status)
+        self.events.append(self.status)
+        self.resequence()
+        self.check_recovery()
+
+    def test_resubmitting_before_lookup_is_not_recovery(self):
+        retry = deepcopy(self.lost)
+        retry['result'] = dict(ok=True, deduplicated=True)
+        self.events.insert(self.events.index(self.status), retry)
+        self.resequence()
+        self.check_recovery()
+
+    def test_later_interruption_needs_new_evidence(self):
+        self.events.insert(-1, dict(deepcopy(self.lost), result=dict(ok=False, code='INTERRUPTED')))
+        self.resequence()
+        self.check_recovery()
+
+    def test_receipt_must_have_a_later_sequence(self):
+        self.status['seq'] = self.lost['seq']
+        self.check_recovery()
+
+    def test_inconclusive_read_followed_by_valid_read_is_allowed(self):
+        pending = dict(deepcopy(self.status), result=dict(ok=False, code='TEMPORARY_UNAVAILABLE'))
+        self.events.insert(self.events.index(self.status), pending)
+        self.resequence()
+        self.check_recovery(True)
+
+
+if __name__ == '__main__':
+    unittest.main()
