@@ -18,6 +18,7 @@ function render(){
   result.replaceChildren();result.hidden=!submitted;announcement.textContent='';
   if(!submitted)return;
   const {items,missing,limitations,gaps}=lookup(input.value),index=lang(),copyLines=[];
+  if(items.length)result.append(node('strong',phrase('找到 '+items.length+' 份相关材料',items.length+' relevant '+(items.length===1?'result':'results')),'task-count'));
   for(const {label,neighbor} of gaps){
     const reason=phrase('暂无直接作品 · ','No direct example · ')+label[index];
     const text=phrase('可参考相邻任务 · ','Related task · ')+neighbor.title[index];
@@ -33,6 +34,7 @@ function render(){
     body.append(node('p',phrase('对应任务 · ','Task · ')+parts.join(' / '),'task-context'));
     const action=task.owner?phrase('看经历','View experience'):task.url.startsWith('/cases/')||task.url.includes('/works/#')?phrase('读案例','Read case'):phrase('直接体验','Open demo');
     const link=node('a',action+' ↗');link.href=task.url;
+    if(index===1&&['growth','decision-lab'].includes(task.id))body.append(node('small','Tool interface in Chinese'));
     if(task.id==='pmax')body.append(node('small',phrase('广告首投有经历记录，暂无可操作的投放工具。','First-campaign work is documented. No interactive ad tool is available.')));
     row.append(body,link);result.append(row);
     copyLines.push(task.name[index]+' · '+task.kind[index],parts.join(' / '),task.desc[index],new URL(task.url,location.origin).href,'');

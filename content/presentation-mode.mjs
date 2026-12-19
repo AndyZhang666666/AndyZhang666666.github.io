@@ -23,6 +23,7 @@ export function enhancePresentationHTML(html) {
 
 export function withoutPresentationQuery(href) {
   const url = new URL(href);
+  if(url.searchParams.get('present')==='1'&&['ai','strategy','growth'].includes(url.searchParams.get('tour')))url.searchParams.delete('tour');
   url.searchParams.delete('present');
   return url.href;
 }

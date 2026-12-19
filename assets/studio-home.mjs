@@ -1,3 +1,4 @@
+import {previewURL,perHundred} from './preview-entry.mjs?v=1220';
 import {escapeText as esc,t} from '../studio/ui.mjs';
 import {setupResearch} from './research-instruments.mjs';
 import {mountCoverDesk} from './cover-desk.mjs';
@@ -68,15 +69,15 @@ if(selected){
     const controls='<label>'+t('候选规则','Candidate rule')+' <select id="filmRule">'+[['literal',t('按原词','Literal')],['alias',t('加入 shawerma 别名','Add shawerma alias')],['wide',t('卷类扩展，按销量排','Expand wraps, prioritize sales')]].map(([k,v])=>'<option value="'+k+'" '+(k===rule?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
     if(act===0)body='<blockquote lang="en">'+qry+'</blockquote>'+controls+'<p>'+t('首位结果','Top dish')+' <strong>'+esc(dish(results[0]?.dish.id))+'</strong></p>';
     if(act===1){const lost=batch.filter(r=>r.status==='lost'),won=batch.filter(r=>r.status==='won');body=controls+'<div class="film-metrics"><b>+'+won.length+' <small>'+t('首位找回','recovered')+'</small></b><b>−'+lost.length+' <small>'+t('首位变差','regressed')+'</small></b></div><ul>'+[...lost,...won].slice(0,3).map(r=>'<li>'+esc(r.q)+' · '+esc(dish(r.before[0]))+' → '+esc(dish(r.after[0]))+'</li>').join('')+'</ul>';}
-    if(act===2)body='<p>'+t('用这批标注查询作依据，选一个发布判断。','Make a release decision from this labeled batch.')+'</p><div class="film-decisions">'+[[1,t('仅放行别名','Ship aliases only')],[2,t('再标注错配','Label more mismatches')],[3,t('保留原规则','Keep baseline')]].map(([v,l])=>'<button data-decision="'+v+'" aria-pressed="'+(decision===String(v))+'">'+l+'</button>').join('')+'</div>'+link('/studio/menu/',t('用自己的菜单复验','Test your own menu'));
+    if(act===2)body='<p>'+t('用这批标注查询作依据，选一个发布判断。','Make a release decision from this labeled batch.')+'</p><div class="film-decisions">'+[[1,t('仅放行别名','Ship aliases only')],[2,t('再标注错配','Label more mismatches')],[3,t('保留原规则','Keep baseline')]].map(([v,l])=>'<button data-decision="'+v+'" aria-pressed="'+(decision===String(v))+'">'+l+'</button>').join('')+'</div>'+link('/studio/menu/?v=1&sample=wrap&baseline=literal&candidate='+rule,t('接着核对每条查询','Inspect this batch'));
    }
    if(route==='growth'){
     model??=await import('./demo-preview/bundle-model.mjs');
-    const args=JSON.parse(document.getElementById('bundlePreviewInput').textContent),r=model.simulateOne({...args,adoption:rate}),be=model.breakEvenAdoption(args),val=n=>'¥'+n.toFixed(2);
-    const slider='<label>'+t('新增采纳率','New adoption')+' <select id="filmRate">'+[.05,.1,.2,.35,.5].map(v=>'<option value="'+v+'" '+(v===rate?'selected':'')+'>'+Math.round(v*100)+'%</option>').join('')+'</select></label>';
-    if(act===0)body='<blockquote>'+t('可乐＋鸡腿饭','Cola + chicken rice')+'</blockquote>'+slider+'<p>'+t('每个覆盖订单的新增毛利贡献','Added contribution per covered order')+' <b>'+val(r.addedMargin)+'</b></p>';
-    if(act===1)body=slider+'<dl class="film-accounts">'+[[t('新增购买的贡献','Added contribution'),val(r.addedMargin)],[t('原本就买齐的顾客获得让利','Discounts to existing buyers'),'−'+val(r.existingLoss)],[t('增量毛利 / 覆盖订单','Incremental margin / covered order'),val(r.marginLift)]].map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl>';
-    if(act===2)body='<div class="film-score">'+(be.rate===null?t('不可达','Unreachable'):(be.rate*100).toFixed(1)+'%')+'</div><p>'+t('内置模拟订单的平衡采纳率。实际是否达到，还要验证成本与真实采纳。','Break-even adoption for these synthetic orders. Real costs and take-up still need validation.')+'</p>'+link('/bundle-lab/simulate/',t('换一组经营假设','Try a different scenario'));
+    const args=JSON.parse(document.getElementById('bundlePreviewInput').textContent),r=model.simulateOne({...args,adoption:rate}),be=model.breakEvenAdoption(args),val=n=>(n<0?'−':'')+'¥'+perHundred(n);
+    const slider='<label>'+t('新增采纳率','New adoption')+' <select id="filmRate">'+[.05,.1,.2,.25,.35,.5].map(v=>'<option value="'+v+'" '+(v===rate?'selected':'')+'>'+Math.round(v*100)+'%</option>').join('')+'</select></label>';
+    if(act===0)body='<blockquote>'+t('可乐＋鸡腿饭','Cola + chicken rice')+'</blockquote>'+slider+'<p>'+t('每 100 个覆盖订单的新增毛利贡献','Added contribution per 100 covered orders')+' <b>'+val(r.addedMargin)+'</b></p>';
+    if(act===1)body=slider+'<dl class="film-accounts">'+[[t('新增购买的贡献','Added contribution'),val(r.addedMargin)],[t('原本就买齐的顾客获得让利','Discounts to existing buyers'),'−'+val(r.existingLoss)],[t('增量毛利 / 100 个覆盖订单','Incremental margin / 100 covered orders'),val(r.marginLift)]].map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl><small>'+t('净额按原值计算，分项四舍五入可能相差 1 分。','Net uses unrounded values. Rounded lines may differ by ¥0.01.')+'</small>';
+    if(act===2)body='<div class="film-score">'+(be.rate===null?t('不可达','Unreachable'):(be.rate*100).toFixed(1)+'%')+'</div><p>'+t('内置模拟订单的平衡采纳率。实际是否达到，还要验证成本与真实采纳。','Break-even adoption for these synthetic orders. Real costs and take-up still need validation.')+'</p>'+link(previewURL('bundles',rate),t('带入当前采纳率','Keep this adoption rate'));
    }
    if(myTicket!==ticket)return;
    film.innerHTML='<header><small>'+ (act+1)+' / 3　'+titles()[route]+'</small><h3 tabindex="-1">'+series()[route][act]+'</h3></header><div class="film-page'+(focus?' film-opening':'')+'">'+body+'</div><nav><button id="prevAct" '+(!act?'disabled':'')+'>← '+t('上一幕','Back')+'</button><button id="nextAct">'+(act===2?t('回到自由演示','Back to free tour'):t('下一幕','Next'))+' →</button></nav>';
@@ -92,9 +93,19 @@ if(selected){
    if(focus)film.querySelector('h3').focus({preventScroll:true});
   }catch(err){if(myTicket===ticket)film.innerHTML='<p>'+t('此幕资料暂时无法载入。','This scene could not load.')+'</p>'+link(({ai:'/llm-output-eval/',strategy:'/studio/menu/',growth:'/bundle-lab/simulate/'})[route],t('打开完整工具','Open full tool'));}
  }
- function step(dir){if(act===2&&dir>0){route='free';act=0;syncRoute();show();picker.focus();return;}act=Math.max(0,Math.min(2,act+dir));show(true);}
+ function step(dir){if(act===2&&dir>0){picker.value='free';picker.dispatchEvent(new Event('change',{bubbles:true}));picker.focus();return;}act=Math.max(0,Math.min(2,act+dir));show(true);}
  picker.onchange=()=>{route=picker.value;act=0;show(true);};
  document.addEventListener('keydown',e=>{if(!selected.hasAttribute('data-guided')||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,select,textarea,[contenteditable=true]'))return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1);}});
- new MutationObserver(records=>{if(records.some(x=>x.attributeName==='data-presentation')&&!html.hasAttribute('data-presentation')){route='free';act=0;rule='alias';decision='';review='';revealed=false;rate=.1;}syncRoute();syncSwitch();show();}).observe(html,{attributes:true,attributeFilter:['lang','data-presentation']});
+ function entryRoute(){
+  const requested=new URL(location.href).searchParams.get('tour');
+  return ['ai','strategy','growth'].includes(requested)?requested:'free';
+ }
+ new MutationObserver(records=>{
+  const entry=records.some(x=>x.attributeName==='data-presentation');
+  if(entry&&!html.hasAttribute('data-presentation')){route='free';act=0;rule='alias';decision='';review='';revealed=false;rate=.1;}
+  else if(entry)route=entryRoute();
+  syncRoute();syncSwitch();show(entry);
+ }).observe(html,{attributes:true,attributeFilter:['lang','data-presentation']});
+ if(html.hasAttribute('data-presentation')){route=entryRoute();show(true);}
  syncRoute();syncSwitch();
 }

@@ -1,9 +1,10 @@
-import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs';
+import {perHundred,relay} from './preview-entry.mjs?v=1220';
+import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs?v=1220';
 import {renderProjectCards} from './project-cards.mjs';
 import {createShowcaseMotion} from './showcase-motion.mjs?v=20261109-v2';
 import {renderProductPrinciples,initProductPrinciples} from './product-principles.mjs?v=20261109-v2';
 import {renderAiViews} from './ai-views.mjs';
-import {initExecution,initRag} from './new-work-previews.mjs?v=20261109-v2';
+import {initExecution,initRag} from './new-work-previews.mjs?v=1220';
 import {isMotionReduced} from './motion-governor.mjs?v=20261109-v2';
 
 // The page owns only ephemeral previews. Full tools keep their own state and storage.
@@ -18,7 +19,7 @@ const fixture=id=>JSON.parse(document.getElementById(id).textContent);
 
 // Async profile rendering changes the height above deep-linked work. Correct it once,
 // after data/fonts settle, but never take the scroll back after a visitor starts interacting.
-if(['#selected','#projects','#ai'].includes(location.hash)||/^#print-(trust|taste|bundles|rag)$/.test(location.hash)){
+if(['#selected','#projects','#ai'].includes(location.hash)||/^#print-(trust|taste|bundles|rag|menu)$/.test(location.hash)){
  let touched=false;
  const stop=()=>{touched=true;};
  for(const event of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(event,stop,{once:true,passive:true});
@@ -66,12 +67,12 @@ function initEval(panel){
  });
  reviews.forEach(review=>{review.disabled=false;review.addEventListener('click',()=>{
   const resolved=review.dataset.evalReview==='supported';words(open,resolved?'0 项待定':'1 项待定',resolved?'0 open':'1 open');
-  const [zh,english]=labels[review.dataset.evalReview];press(reviews,review);clear.disabled=false;
+  const [zh,english]=labels[review.dataset.evalReview];press(reviews,review);clear.disabled=false;relay(panel,review.dataset.evalReview);
   words(panel.querySelector('[data-eval-verdict]'),zh,english);
   words(panel.querySelector('[data-eval-status]'),`本页试用：${zh}。原始评分仍为 2 / 5；未写入完整工具。`,`Preview review: ${english}. The original score remains 2 / 5; nothing is saved to the full tool.`);
   feedback(panel.querySelector('.preview-review-record'));
  });});
- clear.addEventListener('click',()=>{press(reviews,null);clear.disabled=true;words(open,'1 项待定','1 open');words(panel.querySelector('[data-eval-verdict]'),'尚未复核','Unreviewed');words(panel.querySelector('[data-eval-status]'),'试用判断已清除；历史评分与原文不变。','Preview review cleared. The saved score and source are unchanged.');});
+ clear.addEventListener('click',()=>{press(reviews,null);clear.disabled=true;relay(panel,null);words(open,'1 项待定','1 open');words(panel.querySelector('[data-eval-verdict]'),'尚未复核','Unreviewed');words(panel.querySelector('[data-eval-status]'),'试用判断已清除；历史评分与原文不变。','Preview review cleared. The saved score and source are unchanged.');});
 }
 async function initTaste(panel){
  const [{directionSvg,DIRECTIONS},{createTastePreview,posterContent}]=await Promise.all([import('../tasteroom/directions.js?v=20261112-craft1'),import('./demo-preview/taste-session.mjs?v=20261112-craft1')]);
@@ -79,7 +80,7 @@ async function initTaste(panel){
  buttons.forEach(button=>{button.disabled=false;button.addEventListener('click',()=>{
   const direction=button.dataset.tasteDirection,{room}=createTastePreview(direction);
   changePoster(panel.querySelector('[data-taste-canvas]'),directionSvg(room,posterContent));
-  panel.querySelector('[data-selected-demo=taste]').href='/tasteroom/?direction='+direction;
+  relay(panel,direction);
   press(buttons,button);const english={swiss:'Swiss modernism',deconstructed:'Deconstructivism',editorial:'Editorial',bauhaus:'Bauhaus geometry',japanese:'Japanese whitespace',risograph:'Two-ink print'};words(panel.querySelector('[data-taste-status]'),`正在试「${DIRECTIONS[direction].name}」；同一文案，只传递方向到完整工具，不保存偏好。`,`Trying ${english[direction]}. The copy stays the same. Only direction transfers to the full tool; no preference is saved.`);
   panel.dataset.artDirection=direction;
  });});
@@ -119,19 +120,20 @@ async function initBundle(panel){
   const flat=Math.abs(result.marginLift)<1e-9;
   words(panel.querySelector('[data-bundle-verdict]'),flat?'刚好持平':positive?'开始多赚':'仍在少赚',flat?'Break-even':positive?'Earning more':'Earning less');
   slider.value=String(Math.round(100*rate));panel.querySelector('[data-bundle-rate]').textContent=slider.value+'%';
-  panel.querySelector('[data-bundle-added]').textContent='+¥'+result.addedMargin.toFixed(3);
-  panel.querySelector('[data-bundle-net]').textContent=(positive?'+':'−')+'¥'+Math.abs(result.marginLift).toFixed(3);
+  panel.querySelector('[data-bundle-added]').textContent='+¥'+perHundred(result.addedMargin);
+  panel.querySelector('[data-bundle-net]').textContent=(positive?'+':'−')+'¥'+perHundred(result.marginLift);
   panel.querySelector('[data-bundle-sign]').dataset.bundleSign=flat?'flat':positive?'positive':'negative';
   const scale=simulateOne({...args,adoption:1}).addedMargin;
   panel.querySelector('[data-bundle-bar]').style.transform=`scaleX(${result.addedMargin/scale})`;
   panel.querySelector('[data-bundle-loss-bar]').style.transform=`scaleX(${result.existingLoss/scale})`;
-  const amount=Math.abs(result.marginLift).toFixed(3),signed=(positive?'+':'−')+'¥'+amount;
-  words(panel.querySelector('[data-bundle-status]'),flat?'当前假设下，新增毛利刚好抵消既有让利。':`当前假设下，每个覆盖订单${positive?'多':'少'}赚 ¥${amount}。这是条件推演，仍需验证真实采纳与成本。`,flat?'The added margin exactly offsets discounts.':`Under these assumptions: ¥${amount} ${positive?'more':'less'} per covered order. Actual adoption and cost still require validation.`);
-  words(panel.querySelector('[data-bundle-plan-result]'),`当前假设净增 ${signed} / 覆盖订单。先核对口径，不能据此宣布上线。`,`The scenario gives ${signed} per covered order. Verify definitions before considering rollout.`);
+  const amount=perHundred(result.marginLift),signed=(positive?'+':'−')+'¥'+amount;
+  words(panel.querySelector('[data-bundle-status]'),flat?'当前假设下，新增毛利刚好抵消既有让利。':`当前假设下，每 100 个覆盖订单${positive?'多':'少'}赚 ¥${amount}。这是条件推演，仍需验证真实采纳与成本。`,flat?'The added margin exactly offsets discounts.':`Under these assumptions: ¥${amount} ${positive?'more':'less'} per 100 covered orders. Actual adoption and cost still require validation.`);
+  words(panel.querySelector('[data-bundle-plan-result]'),`当前假设净增 ${signed} / 100 个覆盖订单。先核对口径，不能据此宣布上线。`,`The scenario gives ${signed} per 100 covered orders. Verify definitions before considering rollout.`);
+  if(animate||panel.dataset.edited)relay(panel,rate);
   press(buttons,buttons.find(b=>Number(b.dataset.bundleAdoption)===rate));
   if(animate)feedback(panel.querySelector('.preview-ledger-total'));
  }
- slider.disabled=false;slider.addEventListener('input',()=>adoption(Number(slider.value)/100,false));
+ slider.disabled=false;slider.addEventListener('input',()=>{panel.dataset.edited='true';adoption(Number(slider.value)/100,false);});
  buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>adoption(Number(b.dataset.bundleAdoption),true));});
  adoption(Number(slider.value)/100,false);
 }
@@ -148,7 +150,7 @@ if(root){
  function fold(id){
   for(const sheet of sheets) sheet.open=sheet.dataset.sheet===id;
  }
- const pending=new Map(),loaders={'trust':initEval,'taste':initTaste,'shared-choice':initShared,'bundles':initBundle,'commute':initCommute,'execution':initExecution,'rag':initRag};
+ const pending=new Map(),loaders={menu:async panel=>(await import('./menu-try.mjs?v=1220')).initMenu(panel,{words,feedback}),'trust':initEval,'taste':initTaste,'shared-choice':initShared,'bundles':initBundle,'commute':initCommute,'execution':initExecution,'rag':initRag};
  function activate(id,announce=true,openSheet=true){
   const tab=allTabs.find(tab=>tab.dataset.selectedId===id);if(!tab||tab.hidden)return;
   const previous=allTabs.find(item=>item.getAttribute('aria-selected')==='true')?.dataset.selectedId;
@@ -170,6 +172,7 @@ if(root){
    event.preventDefault();
    const opening=!sheet.open;
    if(opening)activate(sheet.dataset.sheet);else sheet.open=false;
+   if(hashId())history.replaceState(history.state,'',location.pathname+location.search+(opening?'#print-'+sheet.dataset.sheet:'#selected'));
    cover.focus({preventScroll:true});
    cover.scrollIntoView({block:'start',behavior:'instant'});
   });
@@ -195,21 +198,57 @@ if(root){
    if(event.key===' '){event.preventDefault();activate(tab.dataset.selectedId);}
   });
  });
- direction.addEventListener('change',()=>{
+ const indexBar=root.querySelector('.print-jumps');
+ const offer=root.querySelector('#decision-studio');
+ const stage=root.querySelector('.showcase-shell');
+ const hashId=()=>/^#print-(trust|taste|bundles|rag|menu)$/.test(location.hash)?location.hash.slice(7):'';
+ function arrange(){
   const order=direction.selectedOptions[0].dataset.order.split(',');
+  if(offer&&stage){
+   if(direction.value==='life')stage.before(offer);
+   else stage.after(offer);
+  }
+  for(const s of sheets)s.hidden=!order.includes(s.dataset.sheet);
+  for(const c of indexBar.children)c.hidden=!order.includes(c.dataset.routeCard);
   allTabs.forEach(tab=>{tab.hidden=!order.includes(tab.dataset.selectedId);});
   for(const id of order){
    tabs.append(allTabs.find(tab=>tab.dataset.selectedId===id));
    if(stack){
     stack.append(sheets.find(sheet=>sheet.dataset.sheet===id));
-    root.querySelector('.print-jumps').append(root.querySelector('[data-jump="'+id+'"]'));
+    indexBar.append(indexBar.querySelector('[data-route-card="'+id+'"]'));
    }
   }
-  if(!presentation())fold(null);
-  activate(order[0],true,presentation());
+  // Keep the unused sheet last so sticky offsets and keyboard order follow the paper stack.
+  for(const sheet of sheets)if(sheet.hidden)stack.append(sheet);
+  return order;
+ }
+ function showWork(id){
+  if(!id||presentation())return;
+  const target=sheets.find(sheet=>sheet.dataset.sheet===id);
+  if(!target)return;
+  if(target.hidden){direction.value=id==='rag'?'ai':'all';arrange();}
+  activate(id);
+  target.querySelector('summary').focus({preventScroll:true});
+  target.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ direction.addEventListener('change',()=>{
+  const order=arrange();if(!presentation())fold(null);activate(order[0],true,presentation());
+  if(hashId())history.replaceState(history.state,'',location.pathname+location.search+'#selected');
  });
+ indexBar.addEventListener('click',event=>{
+  const jump=event.target.closest('a[data-jump]');
+  if(!jump||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(location.hash!==jump.hash)history.pushState(history.state,'',jump.hash);
+  showWork(jump.dataset.jump);
+ });
+ window.addEventListener('hashchange',()=>showWork(hashId()));
  const syncOrientation=()=>tabs.setAttribute('aria-orientation',matchMedia('(max-width: 900px)').matches?'horizontal':'vertical');
- matchMedia('(max-width: 900px)').addEventListener('change',syncOrientation);syncOrientation();activate(direction.selectedOptions[0].dataset.order.split(',')[0],false,presentation());
+ matchMedia('(max-width: 900px)').addEventListener('change',syncOrientation);syncOrientation();
+ const track=new URLSearchParams(location.search).get('track');
+ if([...direction.options].some(opt=>opt.value===track))direction.value=track;
+ const initial=arrange()[0];activate(initial,false,presentation());
+ if(hashId()&&new URLSearchParams(location.search).get('present')!=='1')showWork(hashId());
 }
 
 // One shared, native dialog; original image links remain useful without JavaScript.

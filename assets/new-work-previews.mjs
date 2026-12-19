@@ -1,4 +1,5 @@
 // Read-only, in-memory homepage previews. Full apps retain their own state.
+import {trialScopes as scopes,relay} from './preview-entry.mjs?v=1220';
 import {isMotionReduced} from './motion-governor.mjs?v=20261109-v2';
 const en=()=>document.documentElement.lang.startsWith('en');
 const words=(node,zh,english)=>{node.dataset.zh=zh;node.dataset.en=english;node.textContent=en()?english:zh;};
@@ -16,7 +17,7 @@ export function initExecution(panel){
  });
 }
 
-const scopes={present:{date:'2026-10-28',snapshot:'baseline'},historic:{date:'2026-06-30',snapshot:'baseline'},revised:{date:'2026-10-28',snapshot:'revised'},before:{date:'2020-01-01',snapshot:'baseline'}};
+
 export async function initRag(panel){
  // Load the canonical retrieval engine and public-only corpus on first selection.
  const [{retrieveRun},response]=await Promise.all([import('../rag-lab/engine.mjs'),fetch('/rag-lab/public-corpus.json')]);
@@ -24,7 +25,7 @@ export async function initRag(panel){
  const {documents}=await response.json(),buttons=[...panel.querySelectorAll('[data-rag-scope]')],run=panel.querySelector('[data-rag-run]'),answer=panel.querySelector('[data-rag-answer]');
  let selected='present',displayed='present';
  buttons.forEach(button=>{button.disabled=false;button.addEventListener('click',()=>{
-  selected=button.dataset.ragScope;buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  selected=button.dataset.ragScope;relay(panel,selected);buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
   const pending=selected!==displayed;run.disabled=!pending;answer.dataset.stale=String(pending);
   words(panel.querySelector('[data-rag-status]'),pending?'条件已改变，下面仍是旧条件的结果。点击重新查找后才更新答案。':'下方结果与所选条件一致；引用可展开核对。',pending?'Scope changed. The answer below still belongs to the previous scope. Search again to update it.':'The answer matches the selected scope. Open its citation to inspect it.');
  });});
