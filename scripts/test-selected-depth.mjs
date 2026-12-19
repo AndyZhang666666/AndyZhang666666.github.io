@@ -20,8 +20,10 @@ const read=p=>fs.readFileSync(p,'utf8'),hash=v=>createHash('sha256').update(v).d
 const baseline=JSON.parse(read('docs/verification/selected-depth-baseline-20261109.json'));
 const base=process.env.SITE_BASELINE||baseline.revision,old=p=>execFileSync('git',['show',`${base}:${p}`],{encoding:'utf8'});
 const data=JSON.parse(read('data.json')),prior=JSON.parse(old('data.json')),html=read('index.html');
-const expected={all:['trust','taste','bundles','rag'],ai:['rag','trust','taste','bundles'],life:['taste','trust','rag','bundles'],growth:['bundles','trust','rag','taste']};
-assert.deepEqual(selected.map(x=>x.id),expected.all);
+const canonicalCases=['trust','taste','bundles','rag'];
+const expected={all:['taste','trust','menu','bundles'],ai:['rag','trust','taste','bundles'],search:['menu','rag','trust','bundles'],life:['taste','trust','rag','bundles'],growth:['bundles','menu','trust','taste']};
+assert.deepEqual(selected.map(x=>x.id),canonicalCases);
+assert.deepEqual(directions.map(d=>d.id),Object.keys(expected));
 for(const d of directions){assert.deepEqual(d.order,expected[d.id]);assert.equal(new Set(d.order).size,4);}
 assert.equal(html.includes(renderSelected(data)),true,'All default content/links must be in HTML');
 const newStudios=[['scene-revision','/studio/script/','main'],['menu-search','/studio/menu/','main'],['generation-quote','/studio/credits/','main'],['decision-lab','/decision-lab/','main']];
@@ -119,7 +121,7 @@ assert.equal(read('education.js'),expectedEducation,'Only thesis drawing ownersh
 assert.equal(read('academic-art.js').split('  var paused = false;')[1],old('academic-art.js').split('  var paused = false;')[1],'Original motion and language controls');
 assert.ok(read('education.css').startsWith(old('education.css')),'All preexisting education styles are preserved');
 assert.equal(enhancePortfolioV2(html),html,'V2 enhancement and current selected resource revisions compose idempotently');
-assert.deepEqual(Object.keys(presentationCases),expected.all,'Presentation follows the four current product-owned mechanisms');
+assert.deepEqual(Object.keys(presentationCases),canonicalCases,'Presentation follows the four current product-owned mechanisms');
 for(const href of Object.values(presentationCases)){const url=new URL(href,'https://example.test');assert.ok(read(url.pathname.slice(1)+'index.html').includes(`id="${url.hash.slice(1)}"`),'Real case mechanism: '+href);const entered=new URL(withPresentationQuery(url.href));assert.equal(entered.searchParams.get('present'),'1');assert.equal(new URL(withoutPresentationQuery(entered.href)).href,url.href,'Presentation exit preserves route and anchor');}
 for(const item of selected){
  const file=`cases/${item.id}/index.html`,current=read(file);
@@ -135,3 +137,4 @@ await import('./test-task-lookup.mjs');
 await import('./test-work-directory.mjs');
 
 await import('./test-decision-studio.mjs');
+await import('./test-preview-routes.mjs');

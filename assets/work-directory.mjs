@@ -19,9 +19,10 @@ function translate(){
   language.textContent=english()?'中':'EN';
   for(const [i,names] of [['象牙纸','Ivory'],['深海','Deep sea'],['赤砂','Red sand'],['苔原','Tundra']].entries())palette.options[i].textContent=names[english()?1:0];
 }
+const includesTopic=(row,key)=>key==='all'||(row.dataset.topics||row.dataset.topic).split(' ').includes(key);
 function applyFilter(next){
   topic=filters.some(f=>f.dataset.filter===next)?next:'all';select.value=topic;
-  for(const row of all)row.hidden=topic!=='all'&&row.dataset.topic!==topic;
+  for(const row of all)row.hidden=!includesTopic(row,topic);
   for(const f of filters){if(f.dataset.filter===topic)f.setAttribute('aria-current','true');else f.removeAttribute('aria-current');}
   count.value=String(all.filter(row=>!row.hidden).length);
 }
@@ -99,7 +100,7 @@ function restore(){
   }
   const url=new URL(location.href), anchor=rows.get(url.hash.replace(/^#project-/,''));
   const state=history.state?.works;
-  let next=url.searchParams.get('topic')||'all';if(anchor&&next!=='all'&&next!==anchor.dataset.topic)next=anchor.dataset.topic;
+  let next=url.searchParams.get('topic')||'all';if(anchor&&!includesTopic(anchor,next))next=anchor.dataset.topic;
   applyFilter(next);const gallery=setDrawer(anchor?.dataset.projectId||null);
   const img=history.state?.workImage;
   requestAnimationFrame(()=>{

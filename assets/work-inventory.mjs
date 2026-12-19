@@ -7,8 +7,8 @@ export const inventory = [
       "Agent Execution Bench"
     ],
     "title": [
-      "复核一笔超时操作，再决定是否重试。",
-      "Inspect a timed-out action before deciding to retry."
+      "回执丢失，怎样向客户交代这笔操作？",
+      "What can you tell a customer when a receipt goes missing?"
     ],
     "url": "/agent-bench/",
     "method": "/cases/execution/",
@@ -47,8 +47,8 @@ export const inventory = [
       "TasteRoom"
     ],
     "title": [
-      "用同一份文案试排海报，带走喜欢的版本。",
-      "Try the same copy in different layouts and export a poster."
+      "按感受选版，再换文案检查设计还能否复用。",
+      "Choose by mood, then try a second brief."
     ],
     "url": "/tasteroom/?direction=swiss",
     "method": "/cases/taste/",
@@ -67,8 +67,8 @@ export const inventory = [
       "Suibianju"
     ],
     "title": [
-      "改一人的预算，找出全组都能接受的选项。",
-      "Change one budget and find options everyone can accept."
+      "先预演预算，再邀请两人独立确认同一方案。",
+      "Preview a budget. Collect independent replies on one offer."
     ],
     "url": "/suibianju/",
     "method": "/cases/shared-choice/",
@@ -278,8 +278,8 @@ export const inventory = [
       "Growth Experiment Lab"
     ],
     "title": [
-      "对照实验收益和护栏，决定是否扩大流量。",
-      "Weigh experiment gains and guardrails before a rollout."
+      "同为 20% 导出率，两组人该先改哪一步？",
+      "Two groups export at 20%. Which step should change? · Chinese tool"
     ],
     "url": "/growth-experiment-lab/",
     "method": "/cases/growth/",
@@ -318,8 +318,8 @@ export const inventory = [
       "Bundle Lab"
     ],
     "title": [
-      "调采纳率，算出套餐从哪一刻开始多赚。",
-      "Change adoption and find when a bundle earns more."
+      "每单多花 1 分钱，套餐还能赚钱吗？",
+      "Add ¥0.01 per order. Does the bundle still earn more?"
     ],
     "url": "/bundle-lab/simulate/",
     "method": "/cases/bundles/",
@@ -416,12 +416,12 @@ export const inventory = [
   {
     "id": "menu-search",
     "name": [
-      "一道菜，三种拼法",
-      "One dish, three spellings"
+      "一道菜，三种搜法",
+      "One dish, three search rules"
     ],
     "title": [
-      "试搜一道菜的别名，比较找回和错配。",
-      "Search for a dish by an alias and compare hits with mismatches."
+      "搜鸡肉卷，试着让菜名比销量更重要。",
+      "Search for chicken. Let intent outrank popularity."
     ],
     "url": "/studio/menu/",
     "method": "/works/#project-menu-search",

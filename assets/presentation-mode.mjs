@@ -1,4 +1,4 @@
-import {presentationCases,withPresentationQuery,withoutPresentationQuery} from '../content/presentation-mode.mjs';
+import {presentationCases,withPresentationQuery,withoutPresentationQuery} from '../content/presentation-mode.mjs?v=1220';
 
 const html = document.documentElement;
 const root = document.getElementById('selected');
@@ -29,7 +29,7 @@ function syncHighlight() {
   exit.setAttribute('aria-label',isEnglish() ? 'Exit presentation' : '退出投屏');
 }
 
-function enter({writeHistory = true} = {}) {
+function enter({writeHistory = true, tour} = {}) {
   if (previous) return;
   cancelAnimationFrame(restoreFrame);
   const focused = document.activeElement;
@@ -43,7 +43,9 @@ function enter({writeHistory = true} = {}) {
   };
   if (writeHistory) {
     // History only holds the view URL. Preserve other features' history state verbatim.
-    const href = withPresentationQuery(location.href);
+    const params=new URL(withPresentationQuery(location.href));
+    if(['ai','strategy','growth'].includes(tour))params.searchParams.set('tour',tour);
+    const href=params.href;
     history.pushState(history.state,'',href);
     ownedURLs.add(href);
   }
@@ -111,6 +113,23 @@ function leave() {
 if (root && launcher && bar && exit && highlight) {
   launcher.hidden = false;
   launcher.addEventListener('click',() => enter());
+  for(const trigger of root.querySelectorAll('a[data-tour]'))trigger.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!document.getElementById('studioRoute'))return;
+    event.preventDefault();
+    trigger.focus({preventScroll:true});
+    enter({tour:trigger.dataset.tour});
+  });
+  // Share the active route, never the visitor's choices, notes or position within it.
+  root.addEventListener('change',event=>{
+    if(!previous||exiting||event.target.id!=='studioRoute')return;
+    const url=new URL(location.href);
+    const value=event.target.value;
+    if(['ai','strategy','growth'].includes(value))url.searchParams.set('tour',value);
+    else if(value==='free')url.searchParams.delete('tour');
+    else return;
+    history.replaceState(history.state,'',url.href);
+    if(ownHistoryEntry)ownedURLs.add(url.href);
+  });
   exit.addEventListener('click',leave);
   document.addEventListener('keydown',event => {
     if (!previous || event.key !== 'Escape' || event.defaultPrevented || event.isComposing || document.querySelector('dialog[open]')) return;

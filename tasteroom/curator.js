@@ -67,7 +67,7 @@ export function diagnose(room,copy){
   if(!next)return;
   const measure=readings(next,copy);
   if(!measure.l.ok||index!=null&&measure.rows[index][1]===rows[index][1])return;
-  suggestions.push({label,why,next,after:measure.rows});
+  suggestions.push({label,why,next,axis:index,after:measure.rows});
  }
  if(!l.ok){
   offer(t('重排','Reflow'),t('当前内容放不下。试试重新断行和调整标题，所有原文都保留。','Refit the title and lines without removing words.'),fit());
@@ -121,8 +121,73 @@ export function checkLayout(room,copy,apply,dirty=false){
   }).join('');
   if(!option)return;
   $('#trialPrint').innerHTML=posterSvg(option.next,copy);
+  markChange($('.sideprints figure>svg'),room,copy,option.axis);
+  markChange($('#trialPrint svg'),option.next,copy,option.axis);
   $('#useLayout').onclick=()=>{apply(option.next);close();};
  }
  $('#checkOptions').onclick=e=>{if(e.target.dataset.trial!==undefined)draw(+e.target.dataset.trial);};
  draw(0);
+}
+
+// A second brief is a dry run. It cannot edit a canvas or a preference unless
+// the caller explicitly accepts new copy through the normal replacement guard.
+export function secondBrief(room,copy,adopt,dirty=false){
+ const $=sheet('briefCheck',t('换一份文案，还会喜欢吗？','Does it work for a different brief?'),
+  `<div class="edition-pad">
+    <div class="brief-choices"></div>
+    <div class="sideprints"><figure>${posterSvg(room,copy)}<figcaption>${t('当前作品','Current')}</figcaption></figure>
+      <figure><div id="briefPrint"></div><figcaption id="briefOutcome"></figcaption></figure></div>
+    <p id="briefPrompt"></p>
+    <div class="brief-votes"><button data-again="yes">${t('这次也合适','Works again')}</button><button data-again="no">${t('只适合原图','Only the first')}</button></div>
+    <div id="briefDecision" role="status"></div>
+    <div class="proof-actions"><button id="keepBrief">${t('保留原稿','Keep original')}</button><button id="takeBrief" class="ink-button" hidden>${t('将第二份文案放入画布','Use second brief')}</button></div></div>`);
+ const collection=themes(),dialog=$('#keepBrief').closest('dialog');
+ const indices=[0,17,8,4].filter(i=>collection[i].copy[1]!==copy[1]).slice(0,3);
+ $('.brief-choices').innerHTML=indices.map(i=>`<button data-brief="${i}">${escapeXml(collection[i].copy[0])}</button>`).join('');
+ let chosen=0;
+ function draw(i){
+  chosen=i;
+  const starter=collection[i],view={...room,artwork:{...room.artwork,details:starter.details}};
+  const layout=artworkLayout(view,starter.copy);
+  for(const b of $('.brief-choices').children)b.setAttribute('aria-pressed',String(Number(b.dataset.brief)===i));
+  $('#briefPrint').innerHTML=posterSvg(view,starter.copy);
+  $('#briefOutcome').textContent=layout.ok?t('沿用构图和排版','Same composition and type'):t('文字放不下，请换一份试','Text overflows. Try another brief.');
+  $('#briefPrompt').textContent=(dirty?t('未应用的编辑仍在原处。','Your unapplied edits are safe. '):'')+
+    (i===17?t('找一下活动时间。沿用这套版式，读者能快速找到日期吗？','Can you still find the talk date at a glance?'):
+    t('构图、字号设置和主图沿用。换个标题，你第一眼先看到什么？','Same style, type settings and image. Where does your eye land now?'));
+  $('#briefDecision').replaceChildren();$('#takeBrief').hidden=true;
+  for(const b of $('.brief-votes').children){b.setAttribute('aria-pressed','false');b.hidden=!layout.ok;}
+ }
+ $('.brief-choices').onclick=e=>{if(e.target.dataset.brief)draw(Number(e.target.dataset.brief));};
+ $('.brief-votes').onclick=e=>{
+  const v=e.target.dataset.again;if(!v)return;
+  for(const b of $('.brief-votes').children)b.setAttribute('aria-pressed',String(b.dataset.again===v));
+  $('#takeBrief').hidden=v!=='yes';
+  const reason=v==='yes'?t('这两个主题里都成立。换成别的用途，仍由你决定。','Both briefs worked. Other uses are still up to you.'):
+    t('这份偏爱可能和题材有关，先留在原图里。','This preference may depend on the brief. Keep it with the original.');
+  $('#briefDecision').innerHTML=`<p>${reason} ${t('没有新增偏好。','No rule saved.')}</p><a href="/studio/script/">${t('换成剧本台词，作者怎样拒绝一次修改？','How can a writer reject an edit?')} ↗</a>`;
+ };
+ $('#keepBrief').onclick=()=>dialog.close();
+ $('#takeBrief').onclick=()=>{if(adopt(collection[chosen]))dialog.close();};
+ draw(indices[0]);
+}
+
+// Guides stay in the dialog DOM. The artwork renderer and exported bytes are untouched.
+function markChange(svg,room,copy,axis){
+ if(!svg)return;
+ svg.querySelector('[data-check-guide]')?.remove();
+ if(axis!==0&&axis!==2)return;
+ const l=artworkLayout(room,copy),ns='http://www.w3.org/2000/svg';
+ const g=document.createElementNS(ns,'g');
+ g.setAttribute('aria-hidden','true');g.setAttribute('data-check-guide','');g.setAttribute('pointer-events','none');
+ const path=document.createElementNS(ns,'path');
+ let geometry=`M ${l.pad} 0 V ${l.h} M ${l.w-l.pad} 0 V ${l.h}`;
+ if(axis===0){
+   const top=Math.max(4,l.titleY-l.size),bottom=Math.min(l.h-4,l.titleBottom+l.size*.24);
+   geometry=`M ${l.pad*.45} ${top} h 20 M ${l.pad*.45} ${top} V ${bottom} h 20 M ${l.w-l.pad*.45} ${top} h -20 M ${l.w-l.pad*.45} ${top} V ${bottom} h -20`;
+ }
+ path.setAttribute('d',geometry);path.setAttribute('fill','none');path.setAttribute('stroke-width','4');
+ if(axis===2)path.setAttribute('stroke-dasharray','12 9');
+ path.setAttribute('stroke','#ed532e');
+ g.append(path);svg.append(g);
 }

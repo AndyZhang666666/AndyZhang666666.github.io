@@ -17,11 +17,15 @@ export function directoryHome(html, projects){
   const script='<script src="/assets/work-nav.js"></script>';
   if(!html.includes(script)) html=html.replace('</head>',script+'\n</head>');
   if(!html.includes('rel="icon"'))html=html.replace('</head>','<link rel="icon" href="data:,">\n</head>');
-  html=html.replace(/(assets\/demo-showcase\.mjs\?v=)[^"]+/g,(_,prefix)=>prefix+'20261125-print');
+  html=html.replace(/(assets\/demo-showcase\.mjs\?v=)[^"]+/g,(_,prefix)=>prefix+'20261220-entries');
   if(!html.includes('/assets/print-exhibits.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/print-exhibits.css">\n</head>');
   if(!html.includes('/assets/decision-studio.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/decision-studio.css">\n</head>');
   for(const tag of ['<link rel="stylesheet" href="/assets/poker-film/screen.css">','<script type="module" src="/assets/poker-film/screen.mjs"></script>']){
     if(!html.includes(tag))html=html.replace('</head>',tag+'\n</head>');
   }
-  return html;
+  // Only the portfolio entry points changed. Preserve every other stylesheet and script.
+  html=html.replace(/((?:src|href)="(?:\/?assets\/(?:print-exhibits\.css|studio-home\.mjs|presentation-mode\.mjs)|jd\.(?:css|js)))(?:\?v=[^"]*)?"/g,'$1?v=20261220-entries"');
+  // These two existing links use the same Studio title as the directory.
+  return html.replaceAll('独立作品 · 一道菜，三种拼法','独立作品 · 一道菜，三种搜法')
+    .replaceAll('Independent work · One dish, three spellings','Independent work · One dish, three search rules');
 }

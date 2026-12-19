@@ -12,10 +12,11 @@ export const identity = {
 };
 
 export const directions = [
-  { id:'all', label:L('综合推荐','Overview'), order:['trust','taste','bundles','rag'] },
+  { id:'all', label:L('综合推荐','Overview'), order:['taste','trust','menu','bundles'] },
   { id:'ai', label:L('AI / Agent','AI / Agents'), order:['rag','trust','taste','bundles'] },
+  { id:'search', label:L('搜索与策略','Search & strategy'), order:['menu','rag','trust','bundles'] },
   { id:'life', label:L('生活与创新','Life & innovation'), order:['taste','trust','rag','bundles'] },
-  { id:'growth', label:L('增长与商业化','Growth & monetisation'), order:['bundles','trust','rag','taste'] },
+  { id:'growth', label:L('增长与商业化','Growth & monetisation'), order:['bundles','menu','trust','taste'] },
 ];
 
 export const projects = [
@@ -192,18 +193,18 @@ const depthUpdates = {
  },
  taste: {
   title:L('先做出作品，再决定记住什么。','Make the artwork. Then decide what to remember.'),
-  summary:L('把自己的文案放进六套原创构图，保留两份候选，导出海报。整体风格与单项参数分开比较，确认后才保存有范围的偏好。','Put personal copy into six original compositions, keep two candidates and export a poster. Compare whole styles separately from individual parameters, then explicitly save scoped preferences.'),
+  summary:L('把自己的文案放进12 套原创构图，保留两份候选，导出海报。整体风格与单项参数分开比较，确认后才保存有范围的偏好。','Put personal copy into twelve original compositions, keep two candidates and export a poster. Compare whole styles separately from individual parameters, then explicitly save scoped preferences.'),
   status:L('本地原创 SVG 排版与规则模拟；无生图或模型调用','Original local SVG compositions and rule simulation; no image generation or model calls'),
   watch:L('建议先试：改自己的标题，比较编辑杂志与双色印刷，留一份候选并导出；再决定是否只在日常场景记住方向。','Suggested task: edit a title, compare editorial and two-ink layouts, keep a candidate and export, then decide whether to remember the direction only for everyday use.'),
-  role:L('独立实现作品／偏爱双入口、六套原创构图、同文缩略图、候选、排版控制、任意风格对照、范围记忆及说明书复用。SVG 与 PNG 复用同一渲染，长期规则不随试用自动写入。','Independently implemented artwork and preference entry paths, six original compositions, same-copy thumbnails, candidates, type controls, explicit style comparison, scoped memory and reusable briefs. SVG and PNG share a renderer; trials never automatically save lasting rules.'),
+  role:L('独立实现作品／偏爱双入口、12 套原创构图、同文缩略图、候选、排版控制、任意风格对照、范围记忆及说明书复用。SVG 与 PNG 复用同一渲染，长期规则不随试用自动写入。','Independently implemented artwork and preference entry paths, twelve original compositions, same-copy thumbnails, candidates, type controls, explicit style comparison, scoped memory and reusable briefs. SVG and PNG share a renderer; trials never automatically save lasting rules.'),
   insight:L('喜欢一整张可以只是喜欢这件作品；只有人确认了维度和范围，才值得让下一张沿用。','Liking a whole poster may mean liking that work alone. Reuse a preference only after the person confirms its dimension and scope.'),
   decisions:[
    {title:L('每个方向要真的改变构图','A direction must change the composition'),text:L('瑞士、解构、编辑杂志、包豪斯、日式留白和双色印刷使用不同几何与层级，展示同一份文案及容量提示。字号、换行和密度可微调；过密时保留内容、指出问题并暂停导出。','Swiss, deconstructed, editorial, Bauhaus, Japanese whitespace and two-ink layouts have distinct geometry and hierarchy, with the same copy and capacity guidance. Type size, wrapping and density are adjustable. Dense copy is retained with an actionable warning before export.')},
    {title:L('整体选择不偷换成参数结论','Do not infer parameter preferences from a whole style'),text:L('任意选择两方向比较，依据记为整体构图；只保存方向，不推断字体、色彩或留白。参数对照才保持其他条件不变。选中、导出与保存规则是三件独立的事。','Any two named directions can be compared as whole compositions. Only the direction is recorded, without inferring type, colour or spacing. Parameter tests hold the rest constant. Choosing, exporting and saving memory are separate actions.')},
    {title:L('下一张能复用，也能推翻','Reuse a preference without locking it in'),text:L('两份候选只存作品快照；确认过的偏好单独导出。JSON v1／旧 Markdown 说明书可再导入，先看替换项再确认，保留原场景与线索属性，且支持撤回。','Two candidates store artwork snapshots only. Confirmed preferences export separately. Import JSON v1 or previous Markdown briefs after reviewing replacements, retaining each context and clue/rule status, with undo available.')},
   ],
-  tradeoff:L('六套构图提供足够的差异，也明确容量边界，没有变成任意拖拽设计工具。字体依赖系统，SVG 跨设备字形可能不同；PNG 保留当前渲染。偏好规则不是人格测量或学习准确率。','Six compositions offer meaningful differences with explicit capacity limits, rather than an unrestricted design editor. SVG fonts may differ across systems; PNG preserves the current render. Rules are not personality measurements or evidence of learning accuracy.'),
-  proof:L('核心检查覆盖六构图、任意对照、过期状态、说明书往返与旧草稿兼容。浏览器与导出文件验收由本轮集成记录补充；尚无真人研究证明这些维度足以描述个人审美。','Core checks cover six layouts, explicit pairs, stale states, brief round trips and old drafts. This iteration records browser and exported-file verification separately; no user study establishes that these dimensions represent personal taste.'),
+  tradeoff:L('12 套构图提供足够的差异，也明确容量边界，没有变成任意拖拽设计工具。字体依赖系统，SVG 跨设备字形可能不同；PNG 保留当前渲染。偏好规则不是人格测量或学习准确率。','Twelve compositions offer meaningful differences with explicit capacity limits, rather than an unrestricted design editor. SVG fonts may differ across systems; PNG preserves the current render. Rules are not personality measurements or evidence of learning accuracy.'),
+  proof:L('早期检查覆盖首批六构图、任意对照、过期状态、说明书往返与旧草稿兼容。浏览器与导出文件验收由本轮集成记录补充；尚无真人研究证明这些维度足以描述个人审美。','Early checks covered the first six layouts, explicit pairs, stale states, brief round trips and old drafts. This iteration records browser and exported-file verification separately; no user study establishes that these dimensions represent personal taste.'),
   next:L('观察首次使用者能否完成自己的第一张海报，再把已确认偏好用于第二张。比较直接做作品与先探索的负担，记录过密、反悔和错误记忆，不用风格点击数代替价值。','Observe a first personal poster and a second using confirmed preferences. Compare creation-first and exploration-first effort, recording dense copy, reversals and unwanted memories rather than treating style clicks as value.'),
   artifact:L('自定义海报 SVG／900×1200 PNG、两份本机候选，以及可再次导入的范围偏好说明书；私人反馈不进入图片。','Custom SVG/900×1200 PNG, two local artwork candidates and a reusable scoped preference brief. Private feedback never enters the image.'),
  },

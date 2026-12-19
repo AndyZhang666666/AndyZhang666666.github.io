@@ -1,0 +1,40 @@
+// Match the work an interviewer describes. Roles are fallback routes only.
+// Each suggestion leads to a real action or clearly identified reading material.
+const paths=[
+  [/科普|技术(?:原理|概念|可视化)|复杂.{0,12}(?:讲给|讲清|普通人|非专业)|explain.{0,30}(?:technical|non-technical)/i,'education taste'],
+  [/首投|广告投放|投放广告|商家广告|投放归因|paid ads?|advertis(?:ing|ement)|campaign setup/i,'pmax'],
+  [/智能座舱|车载语音|语音助手|cockpit/i,'voice'],
+  [/客服工单|数字员工|工具调用|执行失败|智能体|执行可靠|失败恢复|\bagents?\b|agent(?:评测|执行)|tool call|retries/i,'agent studio-credits'],
+  [/企业知识库|资料权限|版本冲突|引用质量|智能检索|AI\s*搜索|知识检索|\bRAG\b|knowledge base|retrieval augmented/i,'rag fde'],
+  [/审批流程|异常接管|运营效率|流程自动化|客户交付|企业\s*AI|\bFDE\b|forward deployed|workflow automation/i,'fde agent'],
+  [/新手创作|创作门槛|设计工具|美学|审美|海报|产品设计|AI\s*Native|design tools?|creative tools?|graphic design/i,'taste studio-script'],
+  [/剧本|脚本创作|分镜|改一场戏|内容创作|视频创作|AI\s*创作|AIGC|视频剪辑|台词|一致性检查|scriptwriting|screenplay|video creation/i,'studio-script taste'],
+  [/评测标准|评测报告|测试用例|裁判校准|评价量表|模型评估|大模型评测|模型效果|llm eval|eval rubric/i,'eval filing'],
+  [/财报核验|投研分析|公告核验|filing eval/i,'filing eval'],
+  [/双语搜索|搜索策略|搜索产品|搜推策略|搜索排序.{0,10}提升|跨语言查询|跨语种搜索|查询.{0,6}召回|误排|搜索质量|search (?:quality|product|pm)|bilingual search/i,'studio-menu search'],
+  [/用户增长|增长产品|增长策略|增长实验|激活|流失环节|新手引导|拉新|次日留存|实验设计|增长分群|用户留存|活动留存|growth|activation|onboarding|retention|a\/b test/i,'growth content-growth'],
+  [/付费墙|试用期|付费转化|开通会员|首购转化|续费|订阅定价|paywall|trial conversion|subscription pricing/i,'pricing studio-credits'],
+  [/商业化|优惠券|让利|套餐毛利|盈利|促销|moneti[sz]ation|profit margin|unit economics/i,'bundle growth'],
+  [/退款|实扣|积分退回|赠分|refund|credit expiry/i,'studio-credits credit'],
+  [/通勤|出行|commut(?:ing|e)/i,'catalog-commute'],
+  [/多人决策|线下聚会|朋友聚餐|饭局|group dining/i,'group'],
+  [/自由职业|跳槽|offer对比|career decision/i,'decision-lab'],
+];
+const gaps=[
+  [/^(?:信用卡|银行|酒店|航班).{0,6}退款/i,'studio-credits','行业退款流程','Industry refunds'],
+  [/信息流|推荐(?:策略|系统|产品|算法|模型)|内容分发|内容社区|创作者冷启动|feed ranking|recommender|recommendation system/i,'studio-menu','内容推荐与分发','Feed recommendations'],
+  [/内容安全|内容审核|content moderation|trust and safety/i,'rag','内容审核','Content moderation'],
+  [/跨境电商|cross[- ]border (?:commerce|e-?commerce)/i,'matching','跨境电商','Cross-border commerce'],
+  [/AI\s*眼镜|智能眼镜|smart glasses/i,'voice','智能眼镜','Smart glasses'],
+];
+export const generic=new Set('产品 经理 产品经理 个人 工具 体验 设计 策略 模拟 分析 模型 项目 用户 数据 运营 业务 工作 作品 创新 方案 product products tool tools strategy manager design general ai pm'.split(' '));
+
+export function intentFor(input){
+  const text=input.normalize('NFKC').trim().replace(/\s+/g,' ');
+  const gap=gaps.find(([test])=>test.test(text));
+  if(gap)return {gap:gap.slice(2),ids:[gap[1]]};
+  const path=paths.find(([test])=>test.test(text));
+  if(path)return {ids:path[1].split(' ')};
+  if(/(?:AI|大模型|人工智能)\s*(?:产品(?:经理)?|PM\b|product manager)|\bPM\s*AI\b/i.test(text))return {ids:['eval','agent','taste'],role:true};
+  return null;
+}

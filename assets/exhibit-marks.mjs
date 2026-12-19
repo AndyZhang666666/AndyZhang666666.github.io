@@ -42,7 +42,7 @@ export function mountPaperStack(stack){
  let visible=false, frame=0;
  function paint(){
   frame=0;
-  const cards=[...stack.children];
+  const cards=[...stack.children].filter(card=>!card.hidden);
   const moving=visible&&wide.matches&&!isMotionReduced()&&!document.hidden&&!document.documentElement.hasAttribute('data-presentation')&&!cards.some(c=>c.open);
   const rects=moving?cards.map(c=>c.getBoundingClientRect()):[];
   cards.forEach((card,i)=>{
