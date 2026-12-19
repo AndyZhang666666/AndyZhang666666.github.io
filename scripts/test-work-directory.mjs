@@ -17,6 +17,8 @@ const originalPhoto='src="assets/gen/portrait-light.png" alt="" width="394" heig
 const printPortrait='src="assets/gen/portrait-cover.webp" alt="" width="688" height="1200"';
 assert.ok(expected.includes(originalPhoto), 'Compare against the original cover photograph');
 const reviewed=expected.replace(originalPhoto,printPortrait)
+  .replace('href="jd.css?v=cv1"','href="jd.css?v=routes2"')
+  .replace('src="jd.js?v=cv1"','src="jd.js?v=routes2"')
   .replace('href="assets/hero-paper.css?v=print1"','href="assets/hero-paper.css?v=print2"');
 assert.equal(home,renderHomeIntro(reviewed,data.about),'All content outside the approved homepage edits stays pinned');
 assert.equal(renderHomeIntro(home,data.about),home,'Regenerating the homepage introduction is idempotent');

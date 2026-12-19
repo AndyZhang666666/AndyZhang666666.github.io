@@ -1,6 +1,6 @@
 import {objects} from '../content/studio-objects.mjs';
 import { containsKeyword, requirements } from './evidence-core.mjs';
-import {catalogTasks} from '../content/task-inventory.mjs';
+import {catalogTasks} from '../content/task-inventory.mjs?v=routes2';
 import { tasks as curatedTasks } from '../content/task-portfolio.mjs?v=cv1';
 import { quickTasks } from '../content/resume-profile.mjs';
 
