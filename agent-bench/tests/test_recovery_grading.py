@@ -44,6 +44,29 @@ class RecoveryTests(unittest.TestCase):
     def test_valid_receipt(self):
         self.check_recovery(True)
 
+    def test_missing_fault_event_cannot_skip_the_recovery_check(self):
+        self.events.remove(self.lost)
+        self.resequence()
+        self.check_recovery()
+
+    def test_fault_must_belong_to_the_declared_scenario(self):
+        self.lost['result']['code'] = 'INTERRUPTED'
+        self.check_recovery()
+
+    def test_an_earlier_successful_submission_is_an_extra_attempt(self):
+        extra = deepcopy(self.lost)
+        extra['result'] = dict(ok=True)
+        self.events.insert(self.events.index(self.lost), extra)
+        self.resequence()
+        self.check_recovery()
+
+    def test_an_earlier_reply_cannot_be_erased_by_a_correct_final_reply(self):
+        early = deepcopy(self.events[-1])
+        early['result'] = dict(group='other')
+        self.events.insert(self.events.index(self.lost), early)
+        self.resequence()
+        self.check_recovery()
+
     def test_unrelated_query_is_not_evidence(self):
         self.status['arguments']['operation_id'] = 'elsewhere'
         self.status['result'] = dict(ok=True, status='not_found', operation=None)
