@@ -76,6 +76,36 @@ class RecoveryTests(unittest.TestCase):
         self.status['result']['operation']['ticket']['notes'] = []
         self.check_recovery()
 
+    def test_matching_receipts_cannot_attest_to_a_different_ticket(self):
+        for op in (self.record['operations'][0], self.status['result']['operation']):
+            op['ticket']['id'] = 'T103'
+        self.check_recovery()
+
+    def test_matching_receipts_cannot_disagree_with_final_snapshot(self):
+        for op in (self.record['operations'][0], self.status['result']['operation']):
+            op['ticket']['notes'] = []
+        self.check_recovery()
+
+    def test_matching_actions_must_target_the_requested_ticket(self):
+        for args in (self.lost['arguments'], self.record['operations'][0]['action'],
+                     self.status['result']['operation']['action']):
+            args['ticket_id'] = 'T103'
+        self.check_recovery()
+
+    def test_single_write_has_one_version_transition(self):
+        for ticket in (self.record['ticket'], self.record['operations'][0]['ticket'],
+                       self.status['result']['operation']['ticket']):
+            ticket['version'] += 1
+        self.check_recovery()
+
+    def test_rejects_an_unrelated_change_after_a_valid_receipt(self):
+        retry = deepcopy(self.lost)
+        retry['result'] = dict(ok=True, deduplicated=True)
+        retry['arguments']['operation_id'] = 'second-write'
+        self.events.insert(-1, retry)
+        self.resequence()
+        self.check_recovery()
+
     def test_missing_effect(self):
         self.record['operations'] = []
         self.check_recovery()
