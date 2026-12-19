@@ -22,3 +22,22 @@ for(const [id] of resumes)assert.ok(html.includes('/assets/cv/'+id+'.pdf')&&fs.e
 assert.equal(work.length,7);assert.equal(data.education[0].period,'2024.09 – 2026.03');
 assert.deepEqual(data.experience.map(e=>e.period),['2026.07 – 至今','2026.01 – 2026.06','2025.09 – 2026.01','2024.07 – 2024.10','2024.04 – 2024.07','','']);
 console.log('Verified bilingual task routes, limits, destination evidence, seven work entries and three PDF links.');
+
+for(const alias of ['AI PM','AI产品经理','AI 产品经理','AI product manager'])assert.equal(ids(alias)[0],'eval',alias);
+for(const query of ['产品','产品经理','Product Manager'])assert.deepEqual(ids(query),[]);
+const roleExpectations={
+ '技术原理如何讲给普通人':'education','Agent 产品经理':'agent','用户增长':'growth','商业化产品经理':'bundle',
+ 'AI Native 创新产品':'taste','数字员工':'agent','创作门槛':'taste','剧本':'studio-script','内容创作':'studio-script',
+ '双语搜索':'studio-menu','增长实验':'growth','付费转化':'pricing','企业知识库':'rag','投研分析':'filing',
+ '控制优惠券成本':'bundle','流程自动化':'fde','生成积分退款':'studio-credits','出行':'catalog-commute',
+ '负责 AI Agent 工具调用、执行失败恢复、权限和履约可靠性，搭建 Agent 评测与上线门槛。':'agent',
+ '优化搜索排序，提升跨语言查询的召回，减少错配。':'studio-menu',
+ '实验设计':'growth','AI设计工具':'taste','AI 设计工具':'taste','广告投放':'pmax'
+};
+for(const [q,id] of Object.entries(roleExpectations))assert.equal(ids(q)[0],id,q);
+for(const q of ['推荐策略','信息流内容分发，提升用户留存率','智能眼镜','跨境电商','内容安全']){
+  const r=lookup(q);assert.equal(r.gaps.length,1);assert.ok(r.gaps[0].neighbor.url);assert.ok(!r.items.length,q);
+}
+for(const q of ['付费转化','增长产品经理','投研分析'])assert.doesNotMatch(lookup(q).items[0].task.url,/^\/cases\//);
+assert.equal(lookup('推荐系统；企业知识库').items[0].task.id,'rag');
+console.log('Role aliases, direct demo routes, general job terms and adjacent-only evidence verified.');
