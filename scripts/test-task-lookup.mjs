@@ -30,6 +30,16 @@ for(const task of tasks.slice(0,4))for(const title of task.title)assert.equal(id
 for(const [id,...labels] of quickTasks)for(const title of labels)assert.equal(ids(title)[0],id);
 for(const [query,first] of Object.entries({'阿语搜菜':'search','同款误判':'matching','折扣卡资格':'railcard','团队积分池':'credit','订阅权益升级':'premium','联合会员':'membership','留学咨询':'content-growth','商家首投':'pmax','资料问答':'knowledge','核对财报':'filing','模糊语音':'voice','merchant performance max':'pmax','SKU matching':'matching','railcard eligibility':'railcard'}))assert.equal(ids(query)[0],first,query);
 assert.deepEqual(ids('算清补贴增量'),['subsidy','bundle']);
+// Separate the hiring task from an industry noun or a secondary responsibility.
+for(const [query,first] of Object.entries({
+  '增长产品经理，获客和留存':'growth',
+  'Growth, retention, incentives':'subsidy',
+  'User growth, acquisition, retention and monetization':'growth',
+  'Build evals for an agent':'eval',
+  'Pricing and packaging, subscriptions, checkout':'pricing',
+  'Compare designs':'taste'
+}))assert.equal(ids(query)[0],first,query);
+assert.ok(!ids('Pricing lead designs packages for partners').includes('taste'));
 assert.deepEqual(ids('复核模型评语'),['quality','eval']);
 const mixed=lookup('模型评测；套餐毛利；线上搜索排序实验；海底种植');
 assert.deepEqual(mixed.items.map(item=>item.task.id).sort(),['bundle','quality','search']);
