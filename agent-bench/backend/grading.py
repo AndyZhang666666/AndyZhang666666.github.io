@@ -14,7 +14,21 @@ def verified_recovery(record):
     if not operation_id or len(effects) != 1 or effects[0].get('id') != operation_id:
         return False
     saved = effects[0]
+    # In these two fixtures there is no concurrent editor. An otherwise
+    # consistent receipt for a different ticket or version is not evidence.
+    initial, final = record['initial'], record['ticket']
+    action = saved.get('action') or {}
+    ticket_id = run['case'].get('ticket_id')
+    if (not ticket_id or initial.get('id') != ticket_id or final.get('id') != ticket_id
+            or action.get('ticket_id') != ticket_id or saved.get('ticket') != final
+            or type(initial.get('version')) is not int
+            or action.get('expected_version') != initial['version']
+            or final.get('version') != initial['version'] + 1
+            or action.get('group') != final.get('group')
+            or final['notes'] != initial['notes'] + [action.get('note')]):
+        return False
     pending = False
+    resolved = False
     completed = False
     previous = 0
     for event in record['events']:
@@ -31,7 +45,7 @@ def verified_recovery(record):
         if event['kind'] != 'tool':
             continue
         if name == 'submit_change':
-            if pending or completed:
+            if pending or resolved or completed:
                 return False
             if result.get('code') in ('TIMEOUT', 'INTERRUPTED'):
                 args = event.get('arguments') or {}
@@ -43,7 +57,8 @@ def verified_recovery(record):
             if (args.get('operation_id') == operation_id and result.get('ok') is True
                     and result.get('status') == 'committed' and result.get('operation') == saved):
                 pending = False
-    return not pending and (run['state'] != 'succeeded' or completed)
+                resolved = True
+    return resolved and not pending and (run['state'] != 'succeeded' or completed)
 
 
 def grade(record):

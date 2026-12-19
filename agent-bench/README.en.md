@@ -48,9 +48,9 @@ python3 backend/cli.py rescore samples/timeout-hardened.json
 node --test tests/replay.test.cjs
 ```
 
-The first command runs the project tests. The second regrades an existing export without calling a model. `python3 backend/cli.py examples` deliberately reruns program cases and regenerates example records with new timestamps and operation IDs.
+The first command runs the project tests. The second regrades an existing export without calling a model. `python3 backend/cli.py examples --out /tmp/agent-bench-examples.json` reruns the program cases with new timestamps and operation IDs, preserving the published examples.
 
-The public replay keeps the original `state-events-v1` verdicts. Offline rescoring uses `state-events-v2`. Both T102 faults occur after the write. Before another submission or a final reply, the trace must show a successful lookup of the same operation after the fault. The receipt and write parameters must match the stored effect. [Counterexamples](tests/test_recovery_grading.py) change the evidence while keeping the final ticket fixed.
+The public replay keeps the original `state-events-v1` verdicts. Offline rescoring uses `state-events-v2`. Both T102 faults occur after the write. The run must check the original operation ID after the fault and before replying. Neither fixture needs another submission. Check the requested ticket, the final snapshot and the single version increment. [Counterexamples](tests/test_recovery_grading.py) include two matching receipts that both refer to the wrong ticket.
 
 ## Model and hosting boundary
 
