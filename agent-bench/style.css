@@ -20,3 +20,15 @@
  #fork .fork-choice,#fork .primary {width:100%;margin:2px 0}
  #fork .fork-table :is(td,th) {padding:7px 4px;font-size:13px}
 }
+
+.reply-desk h3{font-size:15px;margin:8px 0}
+.reply-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.reply-actions button{min-height:44px;line-height:1.35;padding:7px}
+.reply-actions button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.reply-outage,.fork-next{display:flex;gap:.55em;align-items:center;min-height:44px;font-size:14px;line-height:1.55;cursor:pointer}
+.reply-outage input{width:18px;height:18px;accent-color:var(--accent)}
+.reply-outcome:not(:empty){display:grid;gap:4px;border-left:3px solid var(--bad);padding:6px 12px;background:var(--surface);font-size:14px;line-height:1.55;margin:0 0 10px}
+.reply-outcome[data-outcome=confirmed]{border-color:var(--good)}
+.reply-outcome[data-outcome=pending]{border-color:var(--warning)}
+.fork-next{color:var(--accent);text-underline-offset:4px}
+@media(max-width:720px){.reply-actions{grid-template-columns:1fr 1fr}}

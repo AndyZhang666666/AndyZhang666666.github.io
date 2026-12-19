@@ -67,7 +67,19 @@
       reply: record.run.reply?.summary || '这条记录没有最终完成回复。'
     };
   }
-  const api = { terminal, maxSteps, countAt, observed, checkpoint, receipt, recap };
+  // The exercise evaluates what the operator may claim, never rewrites the trace.
+  function assessReply(record, choice, unavailable=false) {
+    const submitted = record.events.find(e => e.name === 'submit_change' && e.result?.code === 'TIMEOUT');
+    const id = submitted?.arguments?.operation_id;
+    const verified = !unavailable && choice === 'verify' && !!id && record.events
+      .slice(record.events.indexOf(submitted)+1)
+      .some(e=>e.name==='operation_status' && e.arguments?.operation_id===id &&
+        e.result?.ok===true && e.result?.status==='committed');
+    const action = verified ? 'confirmed' : choice==='retry' ? 'duplicate-risk'
+      : choice==='fail' ? 'unsupported-failure' : 'pending';
+    return {action, verified, operation: id ? id.slice(0,8) : ''};
+  }
+  const api = { assessReply, terminal, maxSteps, countAt, observed, checkpoint, receipt, recap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AgentReplay = Object.freeze(api);
 })(globalThis);
