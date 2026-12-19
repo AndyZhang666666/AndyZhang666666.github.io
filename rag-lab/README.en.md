@@ -1,10 +1,10 @@
 # Trustworthy RAG Lab
 
-[中文](README.md) · [Project index](../README.en.md) · [Public site](https://andyzhang666666.github.io/rag-lab/) · [中文目录](../README.md)
+[中文](README.md) · [Project index](../README.en.md) · [Public site](https://andyzhang666666.github.io/rag-lab/?lang=en) · [中文目录](../README.md)
 
 **The policy says both 14 days and 30. Which line can I cite?**
 
-[Change the date](https://andyzhang666666.github.io/rag-lab/) from October 28 to May 1, 2026, then rerun. Compare the monitor loan limit and the effective date on each citation. The example uses fictional policy versions and runs in the browser without a key.
+[Change the date](https://andyzhang666666.github.io/rag-lab/?lang=en) from October 28 to May 1, 2026, then rerun. Compare the monitor loan limit and the effective date on each citation. The example uses fictional policy versions and runs in the browser without a key.
 
 Check whether a source applies before drafting an answer. Change facts in fictional equipment-policy tasks, or bring TXT, Markdown and text-bearing PDF files to retrieve evidence, select quotations, edit a draft and export it locally.
 
@@ -81,7 +81,7 @@ node scripts/evaluate.mjs
 
 Original assertions remain intact. Current task, PDF, recovery and API evidence belongs to the batch report and `evidence/product-depth-20261109/`; counts are not hardcoded here while final regression is being assembled. `tests/product-browser.mjs` uses Playwright/Chrome with `RAG_URL`; the older `tests/browser.py` and historical results are retained.
 
-GitHub Pages serves the public frontend and required vendor files, not the local backend or management test corpus. Release, push, merge, deployment and live verification are separate stages. This development version is unpublished. No OCR, Word/Excel import, crawling, production identity, general semantic QA, paid hosting, model-quality improvement or real-user completion rate is claimed.
+The [public lab](https://andyzhang666666.github.io/rag-lab/?lang=en) runs in the browser with fictional Chinese policies. GitHub Pages serves the interface and its required public assets. The API, private configuration and admin test corpus stay local. No OCR, Word/Excel import, crawling, production identity, general semantic QA, paid hosting, model-quality improvement or real-user completion rate is claimed.
 
 <details>
 <summary>Earlier releases and review notes (status at the time)</summary>

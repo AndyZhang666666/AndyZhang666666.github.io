@@ -2,29 +2,29 @@
 
 [打开官网](https://andyzhang666666.github.io/) · [English](README.en.md) · [GitHub 主页](https://github.com/AndyZhang666666) · [项目索引](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.md)
 
-**一年少拿 2.4 万元，换一次独立负责新产品的机会，值得吗？**\
-[试玩决策演练室](https://andyzhang666666.github.io/decision-lab/) · [设计过程与 36 秒实录](https://andyzhang666666.github.io/decision-lab/method.html) · [源代码](https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio)
+**工单提交后超时，要不要再试一次？**\
+[回放响应丢失的工单](https://andyzhang666666.github.io/agent-bench/) · [Python 与 SQLite](agent-bench/backend/) · [判分逻辑](agent-bench/backend/grading.py) · [恢复反例](agent-bench/tests/test_recovery_grading.py)
 
-先选一份 Offer，再问未来主管「入职前三个月，产品方向由谁决定？」看看哪封回信会让你改主意。你还可以试试留任或跳槽、跨城工作。三个案例均为原创虚构，公开版在浏览器内运行，不调用在线模型。
+两次都只加了一条跟进，只有一次查了原操作 ID。公开页回放脚本记录，保留当时的判分。在本地改掉回执编号或核查顺序，再跑一遍测试，看哪些记录会被拦下。
+
+**借同一台显示器，为什么一次能借 14 天，一次能借 30 天？**\
+[换个日期重查](https://andyzhang666666.github.io/rag-lab/) · [可信 RAG](rag-lab/) · [检索与版本判断](rag-lab/engine.mjs) · [验证记录](rag-lab/evidence/)
+
+点「换个日期核对」，把日期从 2026 年 10 月 28 日换到 5 月 1 日。先看旧答复为什么需要重查，再核对新引用的生效时间。资料为虚构制度，浏览器直接检索，无需模型密钥。
 
 **18 条查询都能找到目标菜，为什么我还会拒绝这套排序？**\
 [比较三种搜菜规则](https://andyzhang666666.github.io/studio/menu/?example=compare) · [排序实现与标注查询](studio/menu/search.mjs)
 
 搜 `shawerma chicken wrap`，加上拼写别名，鸡肉卷排第一。再把其他卷也搜进来，按热销排序，鹰嘴豆饼卷就抢了第一。把批量对照的候选规则切到「放宽卷类，热销优先」，18 条原创标注查询里，目标菜 **18 次出现，14 次排第一**。这组数据只描述示例菜单。
 
-**工单提交后超时，要不要再试一次？**\
-[回放响应丢失的工单](https://andyzhang666666.github.io/agent-bench/) · [执行评测台](agent-bench/) · [判分逻辑](agent-bench/backend/grading.py)
+**一年少拿 2.4 万元，换一次独立负责新产品的机会，值得吗？**\
+[试玩决策演练室](https://andyzhang666666.github.io/decision-lab/) · [设计过程与 36 秒实录](https://andyzhang666666.github.io/decision-lab/method.html) · [源代码](https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio)
 
-先数工单里有几条跟进，再看哪条路径查了原操作的回执。两条轨道回放的是程序记录，不会提交真实工单。
-
-**借同一台显示器，为什么一次能借 14 天，一次能借 30 天？**\
-[换个日期重查](https://andyzhang666666.github.io/rag-lab/) · [可信 RAG](rag-lab/) · [检索与版本判断](rag-lab/engine.mjs)
-
-点「换个日期核对」，把日期从 2026 年 10 月 28 日换到 5 月 1 日。先看旧答复为什么需要重查，再核对新引用的生效时间。资料为虚构制度，浏览器直接检索，无需模型密钥。
+先选一份 Offer，再问未来主管「入职前三个月，产品方向由谁决定？」看看哪封回信会让你改主意。你还可以试试留任或跳槽、跨城工作。三个案例均为原创虚构，公开版在浏览器内运行，不调用在线模型。
 
 ## 同仓库的其他工具
 
-- [改一场戏](https://andyzhang666666.github.io/studio/script/) · 推迟揭晓，找出提前泄露答案的台词。[代码](studio/script/)
+- [改一场戏](https://andyzhang666666.github.io/studio/script/) · 推迟揭晓，找出提前泄露答案的台词。[设计取舍](studio/README.md#writer-control) · [代码](studio/script/)
 - [制作积分](https://andyzhang666666.github.io/studio/credits/) · 重试一个失败镜头，逐笔核对扣款和退回。[代码](studio/credits/)
 - [偏爱实验室](https://andyzhang666666.github.io/tasteroom/) · 用同一份素材试排，决定哪些偏好值得保留。[代码](tasteroom/)
 - [随便局](https://andyzhang666666.github.io/suibianju/) · 预演预算变化，把同意权留给成员。[代码](suibianju/)

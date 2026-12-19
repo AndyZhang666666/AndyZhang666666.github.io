@@ -1,37 +1,37 @@
 # Andy Zhang · Product experiments
 
-[Live portfolio](https://andyzhang666666.github.io/) · [中文](README.md) · [GitHub profile](https://github.com/AndyZhang666666) · [Project index](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.en.md)
+[Live portfolio](https://andyzhang666666.github.io/?lang=en) · [中文](README.md) · [GitHub profile](https://github.com/AndyZhang666666) · [Project index](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.en.md)
 
-**Would you take ¥24,000 less a year for a chance to lead a new product?**\
-[Try Decision Studio (in Chinese)](https://andyzhang666666.github.io/decision-lab/) · [Design notes and 36-second walkthrough](https://andyzhang666666.github.io/decision-lab/method.html?lang=en) · [Source code](https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio)
+**The ticket update timed out. Should the agent submit it again?**\
+[Replay the missing receipt](https://andyzhang666666.github.io/agent-bench/?lang=en) · [Python & SQLite](agent-bench/backend/) · [Grader](agent-bench/backend/grading.py) · [Recovery tests](agent-bench/tests/test_recovery_grading.py)
 
-Pick an offer, then ask your future manager who gets to set product direction in the first three months. Which reply would change your mind? You can also weigh a job change or a move to another city. All three scenarios are original fiction. The public demo runs in your browser without calling a live AI model.
+Both runs added one note. Only one looked up the original operation ID. The public replay keeps the recorded grades. The offline tests change the receipt or its timing to see which runs still pass.
+
+**Can I borrow the same monitor for 14 days or 30?**\
+[Change the date and rerun](https://andyzhang666666.github.io/rag-lab/?lang=en) · [RAG Lab](rag-lab/README.en.md) · [Retrieval and version checks](rag-lab/engine.mjs) · [Test records](rag-lab/evidence/)
+
+Switch from October 28 to May 1, 2026. The previous answer is flagged for review. Rerun the search and check which policy applies. The browser uses a fictional document set and needs no model key.
 
 **All 18 searches find the right dish. Would you ship this ranking?**\
 [Compare three search rules](https://andyzhang666666.github.io/studio/menu/?lang=en&example=compare) · [Search logic and labels](studio/menu/search.mjs)
 
 Try `shawerma chicken wrap`. Spelling aliases put chicken first. Widen the match to other wraps and sort by popularity, and falafel takes its place. Choose **All wraps, popular first** in the batch comparison. On 18 hand-labeled test queries the target appears **18 times** and ranks first **14 times**. The menu is fictional.
 
-**The ticket update timed out. Should the agent submit it again?**\
-[Replay the missing receipt](https://andyzhang666666.github.io/agent-bench/) · [Agent Bench](agent-bench/) · [How the grade is computed](agent-bench/backend/grading.py)
+**Would you take ¥24,000 less a year for a chance to lead a new product?**\
+[Try Decision Studio (in Chinese)](https://andyzhang666666.github.io/decision-lab/) · [Design notes and 36-second walkthrough](https://andyzhang666666.github.io/decision-lab/method.html?lang=en) · [Source code](https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/_decision-studio)
 
-Count the notes on the ticket, then check which strategy looked up the original operation. Both traces come from recorded program runs. No live service receives a ticket.
-
-**Can I borrow the same monitor for 14 days or 30?**\
-[Change the date and rerun](https://andyzhang666666.github.io/rag-lab/) · [RAG Lab](rag-lab/) · [Retrieval and version checks](rag-lab/engine.mjs)
-
-Switch from October 28 to May 1, 2026. The previous answer is flagged for review. Rerun the search and check which policy applies. The browser uses a fictional document set and needs no model key.
+Pick an offer, then ask your future manager who gets to set product direction in the first three months. Which reply would change your mind? You can also weigh a job change or a move to another city. All three scenarios are original fiction. The public demo runs in your browser without calling a live AI model.
 
 ## More tools in this repository
 
-- [Revise a scene](https://andyzhang666666.github.io/studio/script/) · Move a reveal and fix the lines that give it away. [Source](studio/script/)
-- [Production credits](https://andyzhang666666.github.io/studio/credits/) · Reconcile a failed shot with the balance after a retry. [Source](studio/credits/)
-- [TasteRoom](https://andyzhang666666.github.io/tasteroom/) · Compare layouts before deciding which preferences to keep. [Source](tasteroom/)
-- [Suibianju](https://andyzhang666666.github.io/suibianju/) · Try changing a budget without committing the group. [Source](suibianju/)
+- [Revise a scene](https://andyzhang666666.github.io/studio/script/?lang=en) · Move a reveal and fix the lines that give it away. [Design choice](studio/README.en.md#writer-control) · [Source](studio/script/)
+- [Production credits](https://andyzhang666666.github.io/studio/credits/?lang=en) · Reconcile a failed shot with the balance after a retry. [Source](studio/credits/)
+- [TasteRoom](https://andyzhang666666.github.io/tasteroom/?lang=en) · Compare layouts before deciding which preferences to keep. [Source](tasteroom/)
+- [Suibianju](https://andyzhang666666.github.io/suibianju/?lang=en) · Try changing a budget without committing the group. [Source](suibianju/)
 
-[Studio downloads](studio/README.en.md) · [23 works in the catalog](https://andyzhang666666.github.io/works/#catalog)
+[Studio downloads](studio/README.en.md) · [23 works in the catalog](https://andyzhang666666.github.io/works/?lang=en#catalog)
 
-[Three role-specific résumés (Chinese PDFs)](https://andyzhang666666.github.io/#resumes) · [Find work by task](https://andyzhang666666.github.io/#jd)
+[Three role-specific résumés (Chinese PDFs)](https://andyzhang666666.github.io/?lang=en#resumes) · [Find work by task](https://andyzhang666666.github.io/?lang=en#jd)
 
 ## Standalone repositories
 

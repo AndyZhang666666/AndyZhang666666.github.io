@@ -85,7 +85,7 @@ node scripts/evaluate.mjs
 
 原固定案例与断言继续保留。新任务、个人资料、PDF、恢复与API的具体证据见批次报告及 `evidence/product-depth-20261109/`，不在此硬编码尚在汇总的检查数量。新浏览器脚本为 `tests/product-browser.mjs`，使用Playwright与本机Chrome，`RAG_URL`指定地址；旧 `tests/browser.py`和历史记录原样保留。
 
-GitHub Pages只供给公开前端与必要vendor；后端、原始corpus、本地配置及管理测试原文继续排除。本机API按静态白名单供给资源，不能用暴露整个仓库的普通文件服务冒充权限控制。推送、合并、部署和线上核验分别记录；本开发版尚未公开发布。
+[公开实验台](https://andyzhang666666.github.io/rag-lab/)在浏览器里运行，使用虚构的公开制度样本。GitHub Pages 只提供前端和运行所需资源。后端、原始语料库、本地配置和管理测试原文保留在本地。验证权限边界时请使用本地 API 的静态资源白名单，避免把整份仓库作为文件站点开放。
 
 未提供OCR、网页爬取、Word／Excel、通用语义问答、真实企业系统、生产鉴权或付费托管；未宣称模型质量、生产准确率或真人任务完成率。
 

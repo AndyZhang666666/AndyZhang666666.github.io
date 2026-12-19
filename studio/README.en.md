@@ -10,13 +10,28 @@ Search for `shawerma chicken wrap`. The target goes from missing to first to sec
 
 ## Revise a scene
 
-[Move the reveal to scene five](https://andyzhang666666.github.io/studio/script/) · [Story rules](script/story.mjs) · [UI](script/)
+[Move the reveal to scene five](https://andyzhang666666.github.io/studio/script/?lang=en) · [Story rules](script/story.mjs) · [UI](script/)
 
 Which line gives away the sender before the character knows? Change it to a guess, remove it or introduce a clue earlier. Download **Markdown** with the revised script, unresolved lines and edit log. The tool tracks lines marked by the author.
 
+### Writer control
+
+In scene 3, Ahe says “Lin Lan sent this letter.” Move the reveal to scene 5 and that line gives the story away. Is Ahe guessing, or did she see a clue? Those choices tell different stories.
+
+I left that call to the writer. The editor checks the lines the writer marked, so an unmarked hint can slip through. Marking up a short edit can also take longer than rewriting it.
+
+| Five-scene sample | Open flags |
+| --- | ---: |
+| Sender revealed in scene 3 | 0 |
+| Move the reveal to scene 5 | 2 |
+| Turn the first line into a question | 1 |
+| Cut the second line | 0 |
+
+[Reproduce the sequence](../scripts/test-studio.mjs). The count tracks unresolved markings in this fictional script. A clear list says nothing about the quality of the rewrite or time saved in production.
+
 ## Production credits
 
-[Retry the second shot](https://andyzhang666666.github.io/studio/credits/) · [Ledger rules](credits/ledger.mjs) · [UI](credits/)
+[Retry the second shot](https://andyzhang666666.github.io/studio/credits/?lang=en) · [Ledger rules](credits/ledger.mjs) · [UI](credits/)
 
 The independent retry example settles 36 CR and expires 6 CR. To download your own **JSON** ledger, return to the quote, reserve credits and process individual shots. Reconcile holds, charges, returns and expired credits by shot and owner. CR is a fictional unit.
 

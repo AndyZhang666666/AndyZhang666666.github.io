@@ -1,6 +1,6 @@
 # Agent Execution Bench
 
-[中文](README.md) · [Live example](https://andyzhang666666.github.io/agent-bench/) · [Product scope](docs/PRD.md) · [Test report](docs/TEST-REPORT.md)
+[中文](README.md) · [Live example](https://andyzhang666666.github.io/agent-bench/?lang=en) · [Product scope](docs/PRD.md) · [Test report](docs/TEST-REPORT.md)
 
 **The ticket update timed out. Did it go through?**
 
