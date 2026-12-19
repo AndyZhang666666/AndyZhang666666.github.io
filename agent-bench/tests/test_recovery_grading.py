@@ -3,11 +3,13 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'backend'))
 from grading import grade
+from cli import examples
 
 PAIRS = json.loads((ROOT / 'samples' / 'examples.json').read_text(encoding='utf-8'))['pairs']
 
@@ -40,6 +42,22 @@ class RecoveryTests(unittest.TestCase):
                     copy = deepcopy(original)
                     self.assertEqual(grade(copy)['passed'], original['evaluation']['passed'])
                     self.assertEqual(copy, original)
+
+    def test_fresh_sqlite_runs_match_archived_outcomes(self):
+        with TemporaryDirectory() as folder:
+            export = Path(folder) / 'fresh.json'
+            examples(export)
+            pairs = json.loads(export.read_text(encoding='utf-8'))['pairs']
+        self.assertEqual(pairs.keys(), PAIRS.keys())
+        for key, originals in PAIRS.items():
+            self.assertEqual(len(pairs[key]), len(originals))
+            for old, fresh in zip(originals, pairs[key]):
+                with self.subTest(key=key, policy=old['run']['policy']):
+                    self.assertNotEqual(old['run']['id'], fresh['run']['id'])
+                    self.assertEqual(old['run']['policy'], fresh['run']['policy'])
+                    self.assertEqual(old['run']['state'], fresh['run']['state'])
+                    self.assertEqual(old['ticket'], fresh['ticket'])
+                    self.assertEqual(old['evaluation']['passed'], fresh['evaluation']['passed'])
 
     def test_valid_receipt(self):
         self.check_recovery(True)

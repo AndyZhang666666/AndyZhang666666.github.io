@@ -16,7 +16,7 @@
 
 [播放过程回放](../docs/assets/github/agent-replay.gif)。动图为只读程序记录的逐步回放，展示节奏不代表执行耗时。
 
-[设计与交互](docs/INTERACTION.md) · [验证记录](docs/TEST-REPORT.md)
+[回执判分与 20 条留档对照](docs/RECOVERY-CHECKS.md) · [设计与交互](docs/INTERACTION.md) · [验证记录](docs/TEST-REPORT.md)
 
 ## 先沿着一条记录走一遍
 
