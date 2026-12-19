@@ -10,7 +10,7 @@ Both runs added one note. Only one looked up the original operation ID. The publ
 **Can I borrow the same monitor for 14 days or 30?**\
 [Change the date and rerun](https://andyzhang666666.github.io/rag-lab/?lang=en) · [RAG Lab](rag-lab/README.en.md) · [Retrieval and version checks](rag-lab/engine.mjs) · [Test records](rag-lab/evidence/)
 
-Switch from October 28 to May 1, 2026. The previous answer is flagged for review. Rerun the search and check which policy applies. The browser uses a fictional document set and needs no model key.
+Select “06 / 30”, then “07 / 01”. One day changes the monitor loan limit from 30 days to 14. Compare the effective dates on the two citations. The fictional policies are searched in your browser without a key.
 
 **All 18 searches find the right dish. Would you ship this ranking?**\
 [Compare three search rules](https://andyzhang666666.github.io/studio/menu/?lang=en&example=compare) · [Search logic and labels](studio/menu/search.mjs)

@@ -46,7 +46,9 @@
 <details>
 <summary>本地对照与演示说明</summary>
 
-在仓库根目录双击 [studio-preview.command](../studio-preview.command)，打开[新旧版对照](http://127.0.0.1:8971/studio-review.html)。本轮候选基于官网提交 `f1677dc`。新旧对照使用两个本地端口。启动器从 Git 中提取固定版本作对照，之后修改其他工作目录也不会改变底稿。单独检出此仓库时也可以在根目录运行 `node scripts/preview.mjs`，通过 8860 端口使用候选版及三个工具。
+要查看当前代码，在仓库根目录运行 `node scripts/preview.mjs`，再打开 `http://127.0.0.1:8860/studio/script/`。在线试用可直接进入[改一场戏](https://andyzhang666666.github.io/studio/script/)。
+
+要和早期设计对照，在 macOS 上双击 [studio-preview.command](../studio-preview.command)。它需要本地 Git 历史包含 `f1677dc`，会在本机启动两个服务，打开 `http://127.0.0.1:8971/studio-review.html`。对照底稿固定为该次提交。
 
 官网首页的人像下方可以打开三张纸签。进入「90 秒投屏」，选择 AI 产品、策略产品或增长商业化后，用上一幕、下一幕或左右方向键放映。Escape 返回原位置。学术区域的控件分别演示姿态反馈和盘口深度，数据用于说明交互机制。
 

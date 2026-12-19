@@ -81,8 +81,19 @@ async function review(browser, width){
     assert.match(await text('#answerNote'),/原文/);
     await toggle();
     assert.equal(await page.locator('#question').inputValue(),query);
+    // On wider screens the optional date trial marks the answer as stale.
+    // The two cutover shortcuts below are present at every width.
+    if(width>=768)for(const [date,days] of [['2026-05-01','30'],['2026-10-28','14']]){
+      await page.locator('#dateTrial').click();
+      await page.locator('#stale').waitFor();
+      assert.equal(await page.locator('#date').inputValue(),date);
+      await page.locator('#staleRerun').click();
+      await page.locator('#policyClause').filter({hasText:days}).waitFor();
+      assert.ok((await text('#runScope')).includes(date));
+    }
     await page.locator('[data-cutover="2026-06-30"]').click();
     await page.locator('#policyClause').filter({hasText:'30'}).waitFor();
+    assert.equal(await page.locator('#date').inputValue(),'2026-06-30');
     await controls(['#scopeDiff','#answerHeadline','#answerNote','#runScope']);
     assert.match(await text('#scopeDiff'),/Different evidence/);
     assert.match(await text('#sources blockquote'),/30 天/);
@@ -92,6 +103,7 @@ async function review(browser, width){
     await toggle();
     await page.locator('[data-cutover="2026-07-01"]').click();
     await page.locator('#policyClause').filter({hasText:'14'}).waitFor();
+    assert.equal(await page.locator('#date').inputValue(),'2026-07-01');
     assert.equal(await text('#sources blockquote'),evidence);
     assert.equal(await page.locator('#question').inputValue(),query);
     assert.deepEqual(failures,[]);

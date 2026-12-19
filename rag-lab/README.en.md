@@ -4,7 +4,7 @@
 
 **The policy says both 14 days and 30. Which line can I cite?**
 
-[Change the date](https://andyzhang666666.github.io/rag-lab/?lang=en) from October 28 to May 1, 2026, then rerun. Compare the monitor loan limit and the effective date on each citation. The example uses fictional policy versions and runs in the browser without a key.
+[Open the policy](https://andyzhang666666.github.io/rag-lab/?lang=en). Select “06 / 30”, then “07 / 01”. One day changes the monitor loan limit from 30 days to 14. Compare the effective dates on the two citations. The fictional policies are searched in your browser without a key.
 
 Check whether a source applies before drafting an answer. Change facts in fictional equipment-policy tasks, or bring TXT, Markdown and text-bearing PDF files to retrieve evidence, select quotations, edit a draft and export it locally.
 
