@@ -1,7 +1,15 @@
 (() => {
  function mount(){
  let en=false;try{const p=localStorage.getItem('palette');if(p)document.documentElement.dataset.palette=p}catch{}
- document.getElementById('langToggle')?.addEventListener('click',()=>{en=!en;document.documentElement.lang=en?'en':'zh-CN';document.querySelectorAll('[data-zh]').forEach(n=>n.textContent=n.dataset[en?'en':'zh']);document.getElementById('langToggle').textContent=en?'中':'EN'});
+ const langButton=document.getElementById('langToggle');
+ function setLanguage(english){
+  en=english;
+  document.documentElement.lang=en?'en':'zh-CN';
+  document.querySelectorAll('[data-zh][data-en]').forEach(n=>n.textContent=n.dataset[en?'en':'zh']);
+  if(langButton)langButton.textContent=en?'中':'EN';
+ }
+ langButton?.addEventListener('click',()=>setLanguage(!en));
+ if(langButton&&new URLSearchParams(location.search).get('lang')==='en')setLanguage(true);
  const palette=document.getElementById('paletteSwitch');
  const syncPalette=()=>palette?.querySelectorAll('button[data-palette]').forEach(button=>{
   const selected=button.dataset.palette===document.documentElement.dataset.palette;

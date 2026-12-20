@@ -26,4 +26,4 @@ BY_ID['missing']['task'] = '给 T102 添加「已联系客户，等待补充照�
 BY_ID['permission']['role'] = 'viewer'
 
 VERSION = {'app': '1.0.0', 'cases': 'tickets-v1', 'tools': 'tickets-v1',
-           'grader': 'state-events-v1', 'baseline': 'direct-v1', 'hardened': 'recover-v1'}
+           'grader': 'state-events-v2', 'baseline': 'direct-v1', 'hardened': 'recover-v1'}

@@ -1,6 +1,13 @@
 // Match the work an interviewer describes. Roles are fallback routes only.
 // Each suggestion leads to a real action or clearly identified reading material.
 const paths=[
+  // Specific requests take precedence over a broader product area.
+  [/投研\s*agent|investment research agent/i,'catalog-research-agent'],
+  [/\bevals?\b.{0,55}\bagents?\b/i,'eval agent'],
+  [/\b(?:chunking|hybrid search|vector databases?)\b/i,'rag fde'],
+  [/企业数字员工|agent\s*超时恢复|digital (?:worker|employee)/i,'agent'],
+  [/视频创作|video creation/i,'studio-script studio-credits'],
+  [/moneti[sz]ation growth/i,'bundle growth'],
   [/科普|技术(?:原理|概念|可视化)|复杂.{0,12}(?:讲给|讲清|普通人|非专业)|explain.{0,30}(?:technical|non-technical)/i,'education taste'],
   [/首投|广告投放|投放广告|商家广告|投放归因|paid ads?|advertis(?:ing|ement)|campaign setup/i,'pmax'],
   [/智能座舱|车载语音|语音助手|cockpit/i,'voice'],

@@ -107,7 +107,9 @@ const newApp=approved('app.js').replace('data.json?v=20261115-renovation1','data
  .replace('${year(e.period)} · ${e.role}',"${[year(e.period),e.role].filter(Boolean).join(' · ')}")
  .replace('${year(e.period)} · ${e.roleEn || e.role}',"${[year(e.period),e.roleEn || e.role].filter(Boolean).join(' · ')}");
 assert.equal(read('app.js'),newApp);
-for(const file of ['style.css','bg-layers.js','motion.js','interactions.css','assets/showcase-motion.mjs','assets/mobile-navigation.css','assets/mobile-navigation.mjs','assets/motion-governor.css','assets/motion-governor.mjs','scripts/case-reader.js'])assert.equal(read(file),old(file),'Preserved interaction: '+file);
+for(const file of ['style.css','bg-layers.js','motion.js','interactions.css','assets/showcase-motion.mjs','assets/mobile-navigation.css','assets/mobile-navigation.mjs','assets/motion-governor.css','assets/motion-governor.mjs'])assert.equal(read(file),old(file),'Preserved interaction: '+file);
+// Explicit language links changed only the case reader. Its public controls are exercised in test-entry-links.cjs.
+assert.equal(execFileSync('git',['hash-object','scripts/case-reader.js'],{encoding:'utf8'}).trim(),'7071f794f41ca2016a37fff753c3c4e1b550d711','Reviewed bilingual case reader');
 assert.equal(beforeCover('assets/hero-paper.css'),approved('assets/hero-paper.css'),'Released responsive portrait placement');
 for(const image of ['portrait-light.png','portrait-dark.png']){
   const filename = 'assets/gen/' + image;

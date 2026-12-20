@@ -13,6 +13,41 @@
     if((lang==='en'||lang==='zh') && document.documentElement.lang.startsWith('en')!==(lang==='en'))document.getElementById('langToggle')?.click();
   }
   document.addEventListener('portfolio:ready',syncLanguage,{once:true});
+
+  // The first native jump may use the shorter, pre-rendered page. Only correct
+  // a missed destination on entry. History restoration and later jumps stay native.
+  const entryTargets={
+    '#contact':'#contact a[href^="mailto:"]',
+    '#jd':'#jdInput',
+    '#work':'#work h2',
+    '#resumes':'#resumes a'
+  };
+  const entry=location.hash;
+  const historyVisit=performance.getEntriesByType?.('navigation')[0]?.type==='back_forward';
+  if(entryTargets[entry] && !historyVisit){
+    const navigation=new AbortController();
+    const signal=navigation.signal;
+    const cancel=()=>navigation.abort();
+    for(const event of ['wheel','touchstart','pointerdown','keydown','hashchange','pagehide']){
+      window.addEventListener(event,cancel,{signal,passive:true});
+    }
+    document.addEventListener('portfolio:ready',async()=>{
+      await document.fonts?.ready;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(signal.aborted)return;
+        cancel();
+        if(location.hash!==entry)return;
+        const section=document.getElementById(entry.slice(1));
+        const goal=document.querySelector(entryTargets[entry]);
+        if(!section || !goal)return;
+        const top=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+        const bounds=goal.getBoundingClientRect();
+        if(bounds.top>=top && bounds.bottom<=innerHeight)return;
+        const fits=bounds.bottom-section.getBoundingClientRect().top+top<=innerHeight;
+        (fits ? section : goal).scrollIntoView({block:fits?'start':'center',behavior:'instant'});
+      }));
+    },{signal,once:true});
+  }
   window.addEventListener('pageshow',e=>{
     if(!e.persisted)return;
     syncLanguage();

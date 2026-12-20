@@ -1,4 +1,4 @@
-import {lookup} from './assets/task-search.mjs?v=1220';
+import {lookup} from './assets/task-search.mjs?v=1220b';
 import {quickTasks} from './content/resume-profile.mjs';
 const sampleTitle=(id)=>quickTasks.find(row=>row[0]===id)?.[lang()+1];
 
@@ -9,6 +9,40 @@ const lang=()=>document.documentElement.lang==='en'?1:0;
 const phrase=(zh,en)=>[zh,en][lang()];
 const node=(tag,txt,cls)=>{const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;return el;};
 let active='', submitted=false;
+const paths=[
+  ['企业数字员工','Digital worker'],
+  ['复核评分','LLM judge'],
+  ['视频创作','Video creation'],
+  ['用户增长','User growth'],
+  ['套餐毛利','Bundle margin']
+];
+function destination(task){
+  const url=new URL(task.url,location.origin);
+  if(lang() && (url.pathname==='/' || /^\/(cases|demos|pricing-model-sim|agent-bench|rag-lab|studio|llm-output-eval|bundle-lab)\//.test(url.pathname)))url.searchParams.set('lang','en');
+  return url.pathname+url.search+url.hash;
+}
+function showChoices(){
+  const title=phrase('选一个更具体的方向试试','Try a more specific task');
+  result.append(node('h3',title));
+  const picks=node('div','','task-directions');
+  picks.setAttribute('role','group');
+  picks.setAttribute('aria-label',title);
+  for(const pair of paths){
+    const button=node('button',pair[lang()]);
+    button.type='button';
+    button.onclick=()=>{
+      input.value=button.textContent;
+      active='';
+      run();
+      result.querySelector('a')?.focus({preventScroll:true});
+    };
+    picks.append(button);
+  }
+  result.append(picks);
+  const link=node('a',phrase('浏览全部作品 →','Browse all work →'));
+  link.href=lang()?'/works/?lang=en':'/works/';
+  result.append(link);
+}
 function setControls(){
   submit.disabled=!input.value.trim();
   for(const button of examples)button.setAttribute('aria-pressed',String(button.dataset.task===active));
@@ -23,7 +57,7 @@ function render(){
     const reason=phrase('暂无直接作品 · ','No direct example · ')+label[index];
     const text=phrase('可参考相邻任务 · ','Related task · ')+neighbor.title[index];
     const gap=node('div','','task-note task-gap'),a=node('a',text+' ↗');
-    a.href=neighbor.url;
+    a.href=destination(neighbor);
     gap.append(node('strong',reason),a);result.append(gap);
     copyLines.push(reason,text,new URL(a.href,location.origin).href,'');
   }
@@ -33,16 +67,23 @@ function render(){
     body.append(node('small',task.kind[index]),node('h3',task.owner?task.name[index]+' · '+task.title[index]:task.name[index]),node('p',task.desc[index]));
     body.append(node('p',phrase('对应任务 · ','Task · ')+parts.join(' / '),'task-context'));
     const action=task.owner?phrase('看经历','View experience'):task.url.startsWith('/cases/')||task.url.includes('/works/#')?phrase('读案例','Read case'):phrase('直接体验','Open demo');
-    const link=node('a',action+' ↗');link.href=task.url;
+    const link=node('a',action+' ↗');link.href=destination(task);
     if(index===1&&['growth','decision-lab'].includes(task.id))body.append(node('small','Tool interface in Chinese'));
     if(task.id==='pmax')body.append(node('small',phrase('广告首投有经历记录，暂无可操作的投放工具。','First-campaign work is documented. No interactive ad tool is available.')));
     row.append(body,link);result.append(row);
-    copyLines.push(task.name[index]+' · '+task.kind[index],parts.join(' / '),task.desc[index],new URL(task.url,location.origin).href,'');
+    copyLines.push(task.name[index]+' · '+task.kind[index],parts.join(' / '),task.desc[index],link.href,'');
   }
   function note(message){result.append(node('p',message,'task-note'));copyLines.push(message);}
   if(limitations.length)note(phrase('可查看跨语言召回规则与匹配纠错。独立训练或调优排序、召回模型的经历暂无公开材料。','Available evidence covers multilingual retrieval rules and matching decisions. Independent training or tuning of ranking and retrieval models has no public case here.'));
-  if(missing.length)note(phrase('尚未找到公开材料 · ','No public material found for · ')+missing.join(' / '));
-  if(!items.length){const link=node('a',phrase('换一个任务，或浏览完整作品库 →','Try another task, or browse all work →'));link.href='/works/';result.append(link);}
+  if(items.some(({task})=>task.id==='agent') && /版本回退|回滚|roll\s?back/i.test(input.value)){
+    note(phrase('工单案例可核对人工批准、版本冲突和中断恢复。已提交的变更不会自动回滚。',
+      'The ticket example covers approvals, version conflicts and recovery. It does not undo committed changes.'));
+  }
+  if(missing.length && items.length)note(phrase('尚未找到公开材料 · ','No public material found for · ')+missing.join(' / '));
+  if(!items.length){
+    note(phrase('没有找到直接对应的材料。你可以补充任务或场景。','No direct match. Add a task or a scenario.'));
+    showChoices();
+  }
   else{
     const copy=node('button',phrase('复制结果和链接','Copy results and links'),'jd-copy');
     copy.type='button';

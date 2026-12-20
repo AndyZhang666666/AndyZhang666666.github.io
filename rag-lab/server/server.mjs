@@ -37,7 +37,10 @@ async function bodyJson(req,maxBytes=4096) {
   catch { throw new ApiError(400, 'invalid_json', 'JSON 格式无效。'); }
 }
 
-const shellFiles=new Map([['/demos/continuity/shell.js','text/javascript'],['/demos/continuity/labels.js','text/javascript'],['/demos/continuity/shell.css','text/css']]);
+const shellFiles=new Map([
+  ['/demos/continuity/shell.js','text/javascript'],['/demos/continuity/labels.js','text/javascript'],
+  ['/demos/continuity/lab-labels.js','text/javascript'],['/demos/continuity/shell.css','text/css']
+]);
 const staticFiles = new Map([
   ['citation-inspector.mjs','text/javascript'],['workbench.css','text/css'],['vendor/floating-ui.mjs','text/javascript'],['vendor/floating-ui.LICENSE.txt','text/plain'],['task-loop.mjs','text/javascript'],['import-errors.mjs','text/javascript'],['workspace.mjs','text/javascript'],['task-catalog.mjs','text/javascript'],['personal-workbench.mjs','text/javascript'],['vendor/pdf.mjs','text/javascript'],['vendor/pdf.worker.mjs','text/javascript'],
   ['index.html', 'text/html'], ['app.mjs', 'text/javascript'], ['engine.mjs', 'text/javascript'],

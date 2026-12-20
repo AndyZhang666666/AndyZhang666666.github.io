@@ -135,7 +135,22 @@ for (const button of cutoverButtons) button.onclick = () => {
   run({focus:false});
   button.focus({preventScroll:true});
 };
-document.addEventListener('demo-language',()=>{if($('stale').hidden)displayPolicy(currentRun);});
+function describeScope(diff){
+  const summary=$('scopeDiff');
+  summary.hidden=!diff;
+  if(!diff || !english()){summary.textContent=diff?.message||'';return;}
+  if(diff.previousRedacted){
+    summary.textContent='Access changed. The earlier answer and citations have been cleared.';
+    return;
+  }
+  const dates=diff.previous.date===diff.current.date?'':diff.previous.date+' → '+diff.current.date+'. ';
+  summary.textContent=dates+(diff.evidenceChanged?'Different evidence. ':'Same evidence. ')+
+    (diff.resultChanged?'The answer changed.':'The answer is unchanged.');
+}
+document.addEventListener('demo-language',()=>{
+  if($('stale').hidden)displayPolicy(currentRun);
+  describeScope(currentRun?.scopeDiff);
+});
 function hidePrivateHistory() {
   const identity = `${$('role').value}:${$('runtime').value}:${$('adminCredential').value}`;
   if (viewerIdentity !== null && identity !== viewerIdentity) {
@@ -285,7 +300,7 @@ function render(run) {
   displayPolicy(run);
  const fact=run.facts?.find(f=>f.facet==='duration'),source=run.citations?.[0];
  if(fact&&source){document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`${run.date} 适用 v${source.version}，本次借期上限为 ${fact.value}。点引用可核对原句。`,`On ${run.date}, policy v${source.version} applies. Loan limit: ${String(fact.value).replace(/天/g,' days')}. Open the citation to verify.`]}));} else {document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`本次查到 ${run.citations.length} 段可用依据，排除 ${run.excluded?.length||0} 项。核对当前条件下的原因。`,`This search used ${run.citations.length} passages and excluded ${run.excluded?.length||0} items. Inspect the reasons under the current conditions.`]}));}
-  $('scopeDiff').textContent=run.scopeDiff?.message||'';$('scopeDiff').hidden=!run.scopeDiff;
+  describeScope(run.scopeDiff);
   $('exampleDraft').value=run.userDraft??run.answer;
   $('copyExampleAnswer').disabled=false;$('downloadExampleAnswer').disabled=false;
   $('taskNext').textContent=(run.taskNext||[]).join(' ');

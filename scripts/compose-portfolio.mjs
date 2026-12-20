@@ -34,7 +34,7 @@ export function compose(){
  .replace(/(src="(?:app|railnav)\.js|href="(?:jd|assets\/hero-paper)\.css)\?v=[^"]+/g,'$1?v=task1');
  const description='张千羽的产品作品集。查看 AI 应用、海外增长与商业化、策略产品简历，按具体任务找到工作案例和可操作作品。';
  html=html.replace(/<meta (?:property="og:description"|name="twitter:description")[^>]*>\s*/g,'').replace(/<meta name="description"[^>]*>/,`<meta name="description" content="${description}">\n<meta property="og:description" content="${description}">\n<meta name="twitter:description" content="${description}">`);
- html=html.replaceAll('?v=task1','?v=cv1');
+ html=html.replace(/(jd\.(?:js|css))\?v=task1/g,'$1?v=routes2').replaceAll('?v=task1','?v=cv1');
  const data=syncProfile(JSON.parse(fs.readFileSync('data.json','utf8')));
  html=renderHomeIntro(html,data.about);
  fs.writeFileSync('data.json',JSON.stringify(data,null,2)+'\n');

@@ -69,3 +69,6 @@ button:active:not(:disabled){transform:scale(.98);transition-duration:70ms}
 #eligibilityCheck [data-valid=true] strong{color:var(--success)}
 #eligibilityCheck [data-valid=false] strong{color:var(--accent)}
 #eligibilityCheck a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;color:var(--ink)}
+
+html:lang(en) .scenario-choices>summary::after{content:'Expand +'}
+html:lang(en) .scenario-choices[open]>summary::after{content:'Collapse −'}

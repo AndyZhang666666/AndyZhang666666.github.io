@@ -15,6 +15,12 @@ test('personal API is session-owned and no-model; static PDF dependency and capa
   assert.equal((await call('/api/workspaces/'+id+'/draft',t,{runId:r.data.run.id,draft:'x',notes:'',selected:['ADM-FAKE:p1']},'PUT')).status,400);
   assert.equal((await call('/api/workspaces/'+id+'/run',t,{question:'x',date:'2026-10-28',generation:'model'})).status,503);
   const asset=await fetch(base+'/rag-lab/vendor/pdf.mjs');assert.equal(asset.status,200);
+  for(const name of ['lab-labels.js','labels.js']){
+    const labels=await fetch(base+'/demos/continuity/'+name+'?v=1219');
+    assert.equal(labels.status,200);
+    assert.match(labels.headers.get('content-type'),/javascript/);
+    assert.match(await labels.text(),/demo-ui-labels/);
+  }
   assert.equal((await fetch(base+'/rag-lab/corpus/ADM-RES-1.md')).status,404);
   assert.equal(paidCalls,0);
  }finally{s.closeAllConnections();await new Promise(r=>s.close(r));}
