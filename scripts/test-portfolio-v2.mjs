@@ -71,16 +71,25 @@ test('motion migration is idempotent and leaves all non-owner app code unchanged
  assert.ok(!read('motion.js').includes("querySelectorAll('a[href^="));
  assert.ok(!read('railnav.js').includes('preventDefault'));
 });
-test('case theme controls bind after the parser reaches the injected palette',()=>{
- for(const state of ['loading','complete']){
+test('case theme and language controls bind before or after parsing, including English deep links',()=>{
+ for(const state of ['loading','complete'])for(const search of ['', '?lang=en']){
   const listeners=new Map(),stored=new Map([['palette','frost']]);
   let parsed=state==='complete',ready;
   const buttons=['frost','copper','mist','indigo'].map(id=>({dataset:{palette:id},attributes:{},active:false,setAttribute(k,v){this.attributes[k]=v},classList:{toggle(_name,value){buttons.find(button=>button.classList===this).active=value;}}}));
   const palette={querySelectorAll:()=>buttons,addEventListener:(name,callback)=>listeners.set(name,callback)};
-  const language={addEventListener:()=>{}};
-  const doc={readyState:state,documentElement:{dataset:{palette:'frost'}},getElementById:id=>id==='langToggle'?language:id==='paletteSwitch'&&parsed?palette:null,addEventListener:(name,callback)=>{assert.equal(name,'DOMContentLoaded');ready=callback;}};
-  vm.runInNewContext(read('scripts/case-reader.js'),{document:doc,localStorage:{getItem:key=>stored.get(key),setItem:(key,value)=>stored.set(key,value)}});
+  let toggle;
+  const language={addEventListener:(event,fn)=>{assert.equal(event,'click');toggle=fn}};
+  const title={dataset:{zh:'增长',en:'Growth'},textContent:'增长'};
+  const doc={readyState:state,documentElement:{lang:'zh-CN',dataset:{palette:'frost'}},getElementById:id=>id==='langToggle'?language:id==='paletteSwitch'&&parsed?palette:null,addEventListener:(name,callback)=>{assert.equal(name,'DOMContentLoaded');ready=callback;},querySelectorAll:()=>[title]};
+  vm.runInNewContext(read('scripts/case-reader.js'),{document:doc,location:{search},URLSearchParams,localStorage:{getItem:key=>stored.get(key),setItem:(key,value)=>stored.set(key,value)}});
   if(state==='loading'){assert.ok(!listeners.has('click'));parsed=true;ready();}
+  assert.equal(title.textContent,search?'Growth':'增长');
+  toggle();
+  assert.equal(title.textContent,search?'增长':'Growth');
+  assert.equal(doc.documentElement.lang,search?'zh-CN':'en');
+  toggle();
+  assert.equal(title.textContent,search?'Growth':'增长');
+  assert.equal(stored.size,1);
   assert.ok(listeners.has('click'),'Palette never received its listener');
   listeners.get('click')({target:{closest:()=>buttons[1]}});
   assert.equal(doc.documentElement.dataset.palette,'copper');assert.equal(stored.get('palette'),'copper');
