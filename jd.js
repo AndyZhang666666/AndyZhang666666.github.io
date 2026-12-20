@@ -18,7 +18,7 @@ const paths=[
 ];
 function destination(task){
   const url=new URL(task.url,location.origin);
-  if(lang() && (url.pathname==='/' || /^\/(agent-bench|rag-lab|studio|llm-output-eval|bundle-lab)\//.test(url.pathname)))url.searchParams.set('lang','en');
+  if(lang() && (url.pathname==='/' || /^\/(cases|agent-bench|rag-lab|studio|llm-output-eval|bundle-lab)\//.test(url.pathname)))url.searchParams.set('lang','en');
   return url.pathname+url.search+url.hash;
 }
 function showChoices(){

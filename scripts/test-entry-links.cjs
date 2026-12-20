@@ -22,7 +22,7 @@ async function tryDirections(p,en){
     const first=links.first();
     const url=new URL(await first.getAttribute('href'),root);
     assert.equal(url.pathname,path);
-    if(en && path!=='/cases/growth/')assert.equal(url.searchParams.get('lang'),'en');
+    if(en)assert.equal(url.searchParams.get('lang'),'en');
     if(path==='/llm-output-eval/'){
       assert.equal(url.searchParams.get('sample'),'e06');
       assert.equal(url.searchParams.get('dimension'),'structure');
@@ -90,5 +90,20 @@ async function open(browser,width,hash,interrupt) {
       await Promise.all([1440,768,390].map(w=>open(browser,w,id,false)));
     }
     await open(browser,390,'jd',true);
+    const reader=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+    try {
+      await reader.route('**/*',r=>new URL(r.request().url()).origin===root.origin?r.continue():r.abort());
+      for(const name of ['growth','agent-workflow']){
+        await reader.goto(new URL('/cases/'+name+'/?lang=en',root).href);
+        const title=reader.locator('h1').first();
+        const english=await title.innerText();
+        assert.match(english,/[a-zA-Z]{3,}/);
+        assert.equal(await reader.locator('html').getAttribute('lang'),'en');
+        await reader.locator('#langToggle').click();
+        assert.match(await title.innerText(),/[\u4e00-\u9fff]/);
+        await reader.locator('#langToggle').click();
+        assert.equal(await title.innerText(),english);
+      }
+    }finally{await reader.context().close()}
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
