@@ -75,7 +75,7 @@ function updateTask(c, initial) {
 }
 function stopPlayback() {playToken++;playing=false;}
 function selectCase() {
-  prediction='';
+  prediction='';initialReply='';unavailable=false;
  document.dispatchEvent(new CustomEvent('demo-insight',{detail:[`已选择案例 ${caseId}。沿两条执行轨道，核对各自的回执与最终状态。`,`Case: ${caseId}. Follow both tracks and compare their receipts and final states.`]}));
   const link=new URL(location.href);link.searchParams.set('v','1');link.searchParams.set('case',caseId);history.replaceState(history.state,'',link);
   stopPlayback();busy=false;started=false;cursor=0;checkpointPaused=false;replayActive=true;selectedEvent=null;bundled=true;
@@ -209,6 +209,11 @@ function handlingText(r) {const recap=Replay.recap(r);return recap.resolution?ev
 function recapMarkdown() {
   const out=['# Agent 执行复盘', '', $('#source-label').textContent, $('#source-help').textContent, '', '任务：'+records[0].run.case.task, '', lessonForRecords(), ''];
   for(const r of records){const recap=Replay.recap(r);out.push('## '+policyName(r.run.policy),'运行：'+r.run.id,'来源：'+r.source,'结束状态：'+(labels[recap.state]||recap.state),'符合案例预期：'+(recap.passed?'是':'否'),'异常：'+anomalyText(r),'处理：'+handlingText(r),'最终数据：'+recap.ticket.group+' / '+recap.ticket.status+' / '+recap.ticket.notes.length+' 条记录','Agent 回复：'+recap.reply,'',...recap.checks.map(c=>(c.passed?'[通过] ':'[未通过] ')+c.label+'：'+c.detail),'');}
+  if(bundled&&replayActive&&caseId==='timeout'&&prediction){
+    const status=Replay.assessReply(records.find(r=>r.run.policy==='hardened'),prediction,unavailable);
+    out.push('## 个人应答演练（未写入原留档）','揭晓前：'+(replyActions[initialReply]?.[0]||'未选择'),'当前：'+replyActions[prediction][0],
+     '状态查询：'+(unavailable?'假设不可用':'按原记录可用'),'应答判定：'+status.action,'');
+  }
   out.push('边界：依据已有记录只读复盘，不调用模型、不重新执行工具。文件声明不等于真实性认证；播放速度不是运行耗时。');return out.join('\n');
 }
 function renderVerdict() {
@@ -223,7 +228,51 @@ function renderVerdict() {
     const dl=el('dl','recap-facts');for(const [key,value]of [['异常',anomalyText(r)],['处理',handlingText(r)],['实际影响',`${recap.ticket.group} · ${recap.ticket.status==='open'?'工单打开':recap.ticket.status} · ${recap.ticket.notes.length} 条跟进记录`],['结束声明',recap.reply]]){const row=el('div');row.append(el('dt','',key),el('dd','',value));dl.append(row);}card.append(dl);appendRecordDetails(card,r);cards.append(card);}
   container.replaceChildren(heading,note,lesson,cards);
 }
-let prediction='';
+let prediction='',initialReply='',unavailable=false;
+const replyActions={
+  verify:['查原操作 ID','Check original ID'], retry:['换新 ID 重提','Retry with new ID'],
+  fail:['告诉客户失败了','Report failure'], defer:['暂缓，转人工','Hold for review']
+};
+function renderReply(panel,complete,tr){
+ const box=el('section','reply-desk');
+ const h=el('h3','',complete?tr('知道结果后，你会改口吗？','Would you change your reply?'):tr('客户在等。你先怎么处理？','A customer is waiting. What do you do?'));
+ const actions=el('div','reply-actions');
+ for(const [id,labels] of Object.entries(replyActions)){
+   const answer=el('button','',tr(...labels));
+   answer.dataset.response=id;
+   answer.setAttribute('aria-pressed',String(id===prediction));
+   answer.onclick=()=>{
+      if(!initialReply&&!complete)initialReply=id;
+      prediction=id;renderFork();
+      panel.querySelector('[data-response="'+id+'"]')?.focus({preventScroll:true});
+   };
+   actions.append(answer);
+ }
+ const change=el('label','reply-outage'),check=el('input');check.type='checkbox';check.checked=unavailable;
+ change.append(check,tr('再试一种假设：连状态也查不到','What if the status check is unavailable?'));
+ check.onchange=()=>{unavailable=check.checked;renderFork();panel.querySelector('.reply-outage input')?.focus({preventScroll:true});};
+ const reading=el('div','reply-outcome');reading.setAttribute('aria-live','polite');
+ box.append(h,actions,change,reading);
+ if(prediction){
+   const result=Replay.assessReply(records.find(r=>r.run.policy==='hardened'),prediction,unavailable);
+   reading.dataset.outcome=result.action;
+   const message={
+    'confirmed':tr('“已核实，跟进已保存。”','“Verified. Your update was saved.”'),
+    'duplicate-risk':tr('可能重复写入，先别承诺结果。','Risk of a duplicate. Do not promise an outcome.'),
+    'unsupported-failure':tr('证据不足，不能说失败。','Failure has not been established.'),
+    'pending':tr('“正在核实，请先不要重复提交。”','“Checking the outcome. Please do not resubmit.”')
+   }[result.action];
+   const reason={
+    'confirmed':tr('按原 ID '+result.operation+'… 查到 committed，才可以确认。','The matching ID '+result.operation+'… returned committed.'),
+    'duplicate-risk':tr('假如服务只按操作 ID 去重、没有版本保护，新 ID 可能再写一笔。本次留档没有执行这次重试。','With ID-only deduplication and no version guard, a new ID could write twice. No such retry ran in these traces.'),
+    'unsupported-failure':tr('丢的是回执。引导客户重试可能让他重复操作。','The receipt was lost. A failure message may prompt an unnecessary retry.'),
+    'pending':tr('保留原操作 ID，交给值班人查单，再联系客户。','Keep the operation ID. Assign a reviewer to reconcile the write and follow up.')
+   }[result.action];
+   reading.append(el('strong','',message),el('span','',reason));
+   if(complete&&initialReply&&initialReply!==prediction)reading.append(el('small','',tr('最初选择 · ','First choice · ')+tr(...replyActions[initialReply])));
+ }
+ panel.append(box);
+}
 function renderFork(){
  const panel=$('#fork');
  panel.replaceChildren();panel.hidden=!(bundled&&replayActive&&caseId==='timeout');
@@ -242,16 +291,8 @@ function renderFork(){
  const title=el('h2','',complete?tr('写入相同，能确认的结果不同','Same write, different certainty'):lost?tr('超时了，要再写一遍吗？','Timed out. Write again?'):tr('核对 T102 的执行记录','Inspect the T102 replay'));
  panel.append(title);
  const action=el('button','primary',complete?tr('回到超时分叉点','Replay the timeout'):lost?tr('查看两种策略怎么恢复 →','Compare recoveries →'):tr('跳到回执丢失','Jump to timeout'));
- action.onclick=()=>{if(complete)prediction='';seek(complete||!lost?timeoutFrame():Replay.maxSteps(records));panel.querySelector('button')?.focus({preventScroll:true});};
- if(!complete&&lost){
-   const choice=el('select','fork-choice');
-   choice.setAttribute('aria-label',tr('先猜下一步，可跳过','Predict the next action, optional'));
-   for(const [key,label] of [['',tr('先猜一步（可跳过）','Predict a step (optional)')],['retry',tr('重新提交','Submit again')],['verify',tr('先查原操作 ID','Check the operation ID')],['fail',tr('报告失败','Report failure')]]){
-     choice.add(new Option(label,key,false,key===prediction));
-   }
-   choice.onchange=()=>{prediction=choice.value;};
-   panel.append(choice);
- }
+ action.onclick=()=>{if(complete){prediction='';initialReply='';unavailable=false;}seek(complete||!lost?timeoutFrame():Replay.maxSteps(records));panel.querySelector('.primary')?.focus({preventScroll:true});};
+ if(lost)renderReply(panel,complete,tr);
  panel.append(action);
  const table=el('table','fork-table'),head=table.createTHead().insertRow();
  for(const label of ['逻辑阶段','基础策略','可靠策略']){const th=document.createElement('th');th.textContent=label;head.append(th);}
@@ -275,8 +316,11 @@ function renderFork(){
  }
  panel.append(table);
  if(complete){
+   if(unavailable)panel.append(el('p','fork-note',tr('上方为查不到状态的假设。下表仍是原始留档。','The outage above is hypothetical. The table shows the original replay.')));
    const reason=prediction==='retry'?tr('再写一次可能重复。','Retrying risks a duplicate. '):prediction==='fail'?tr('没有回执不足以断言失败。','A missing receipt cannot prove failure. '):'';
    panel.append(el('p','fork-note',reason+tr('原操作 ID 返回 committed，核对后才知道已经写入。两条记录均未重复写入。','The original operation returned committed. Neither trace contains a duplicate write.')));
+   const next=el('a','fork-next',tr('换成付费生成，失败重试会多扣一次吗？去对账 ↗','What if a paid generation retries? Reconcile the charges ↗'));
+   next.href='/studio/credits/';panel.append(next);
  }
 }
 document.addEventListener('demo-language',()=>{if(catalog){describeExample();renderFork();}});
@@ -302,6 +346,7 @@ function ensureReplay() {
   if(!replayActive){records=structuredClone(catalog.pairs[caseId]);cursor=0;started=false;selectedEvent=null;replayActive=true;bundled=true;mode('example');updateTask(currentCase(),records[0].initial);}
 }
 function setCursor(value) {
+  if(caseId==='timeout'&&bundled&&value<timeoutFrame()){prediction='';initialReply='';unavailable=false;}
   const previous=cursor;const old=records.map(r=>audited()?r.ticket:Replay.observed(r,cursor).ticket);cursor=Math.max(0,Math.min(value,Replay.maxSteps(records)));started=true;rendered=records.map(r=>Replay.countAt(r,cursor));
   updatedFields=new Map(records.map((r,i)=>{const t=audited()?r.ticket:Replay.observed(r,cursor).ticket;return [r.run.policy,{group:old[i].group!==t.group,status:old[i].status!==t.status,notes:old[i].notes.length!==t.notes.length}];}));
   let chosen=records.find(r=>r.run.policy===activePolicy&&cursor<=r.events.length)||records.find(r=>cursor<=r.events.length)||records.at(-1);
@@ -386,7 +431,7 @@ async function load() {
   if(['localhost','127.0.0.1'].includes(location.hostname))try{localConfig=await api('config');$('#local-info').textContent='已连接本地 API。程序测试实际写入 SQLite；真实模型只在服务端配置后启用。';$('#run-model').textContent=localConfig.model_configured?'真实模型运行':'真实模型运行（未配置）';try{$('#restore').hidden=!localStorage.getItem(restoreKey);}catch{}controls();}catch{/* Static local preview has no API; examples remain usable. */}
 }
 $('#case-select').addEventListener('change',e=>{caseId=e.target.value;selectCase();});
-for(const button of document.querySelectorAll('[data-case]'))button.addEventListener('click',()=>{caseId=button.dataset.case;$('#case-select').value=caseId;selectCase();});
+for(const button of document.querySelectorAll('[data-case]'))button.addEventListener('click',()=>{caseId=button.dataset.case;$('#case-select').value=caseId;selectCase();if(caseId==='timeout')seek(timeoutFrame());});
 $('#watch').addEventListener('click',play);$('#previous').addEventListener('click',()=>seek(cursor-1));$('#next').addEventListener('click',()=>seek(replayActive?cursor+1:1));$('#finish').addEventListener('click',()=>{seek(replayActive?Replay.maxSteps(records):Replay.maxSteps(catalog.pairs[caseId]));orientTo(audited()?'#verdict':'.result-heading');});
 for(const button of document.querySelectorAll('[data-policy-tab]')){button.addEventListener('click',()=>switchPolicy(button.dataset.policyTab));button.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();switchPolicy(e.key==='Home'?'baseline':e.key==='End'?'hardened':activePolicy==='baseline'?'hardened':'baseline',true);}});}
 $('#run-program').addEventListener('click',()=>startLocal('program'));$('#run-model').addEventListener('click',()=>startLocal('model'));$('#restore').addEventListener('click',restore);$('#import-record').addEventListener('change',importRecord);$('#retry-load').addEventListener('click',load);

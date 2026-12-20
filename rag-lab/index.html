@@ -7,8 +7,8 @@
   <title>可信 RAG 实验台 · Andy Zhang</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=20261212">
-  <link rel="stylesheet" href="workbench.css?v=1219">
-  <script type="module" src="app.mjs?v=1219"></script>
+  <link rel="stylesheet" href="workbench.css?v=1220b">
+  <script type="module" src="app.mjs?v=1220b"></script>
 <link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/lab-labels.js?v=1219"></script><script defer src="/demos/continuity/labels.js?v=1219"></script></head>
 <body><div class="demo-context" data-demo-card="rag-lab" data-guide-zh="切换日期并重新检索，看看哪一版制度决定了借期。" data-guide-en="Change the date and search again to see which policy determines the loan period."><div class="context-row"><a href="/works/#project-rag-lab">← 返回作品卡</a><strong>Evidence Lab</strong><button type="button" aria-label="Switch to English">EN</button></div><output aria-live="polite">切换日期并重新检索，看看哪一版制度决定了借期。</output></div>
   <a class="skip" href="#question">跳到问题输入</a>
@@ -91,6 +91,7 @@
         <p id="answerText">随后可点击引用，直接查看支持结论的段落。</p>
         <div id="citationLinks" class="citation-links"></div>
         <p class="answer-note" id="answerNote"></p>
+        <section id="eligibilityCheck" hidden></section>
         <details class="answer-draft"><summary>编辑与带走答复草稿</summary><label>对外答复（用户补写需自行核对）<textarea id="exampleDraft" rows="5" maxlength="12000"></textarea></label><div class="artifact-actions"><button type="button" id="copyExampleAnswer">复制答复草稿</button><button type="button" id="downloadExampleAnswer">下载答复 Markdown</button></div></details><div class="answer-footer"><span id="runMode">原创示例 · 无模型调用</span><button id="exportButton" class="text-button" type="button" disabled>导出脱敏记录</button></div>
       </article>
       <aside id="exampleEvidencePane" class="evidence-panel" aria-labelledby="evidenceTitle"><div class="section-title"><h2 id="evidenceTitle">这次使用的依据</h2><span id="evidenceCount" class="quiet"></span></div><div id="sources"><p class="empty-evidence">正在查找适用段落。</p></div><details class="excluded-evidence" id="excludedPanel" open hidden><summary>为什么没用其他相近资料</summary><div id="excludedSources"></div></details></aside>

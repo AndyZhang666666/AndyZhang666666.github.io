@@ -1,0 +1,46 @@
+// Only public example choices cross applications. Never pass text or saved decisions.
+export const trialScopes=Object.freeze({
+ present:{date:'2026-10-28',snapshot:'baseline'},historic:{date:'2026-06-30',snapshot:'baseline'},
+ revised:{date:'2026-10-28',snapshot:'revised'},before:{date:'2020-01-01',snapshot:'baseline'}
+});
+export function previewURL(id,choice){
+ switch(id){
+  case 'taste':return '/tasteroom/?direction='+(['swiss','deconstructed','editorial','bauhaus','japanese','risograph'].includes(choice)?choice:'swiss');
+  case 'trust':return '/llm-output-eval/?v=1&sample=e06&dimension=structure'+(['supported','unsupported','needs_context'].includes(choice)?'&viewpoint='+choice:'');
+  case 'bundles':{
+   const rate=Number.isFinite(choice)&&choice>=0&&choice<=1?choice:.05;
+   return '/bundle-lab/simulate/?v=1&sample=cola-rice&adoption='+rate+'&discount=0.12';
+  }
+  case 'rag':{
+   const p=Object.hasOwn(trialScopes,choice)?trialScopes[choice]:trialScopes.present;
+   return '/rag-lab/?v=1&sample=monitor&role=employee&date='+p.date+'&snapshot='+p.snapshot;
+  }
+  case 'menu':return '/studio/menu/?v=1&sample=wrap&baseline=alias&candidate=wide&expand=1&popular='+(choice===false?'0':'1')+'&extra=0#rule-lab';
+  default:throw Error('Unknown exhibit');
+ }
+}
+export const perHundred=value=>(Math.abs(value)*100).toFixed(2);
+export function relay(panel,choice){
+ const root=panel.closest('#selected'),id=panel.dataset.preview;
+ const url=new URL(previewURL(id,choice),location.origin);
+ if(document.documentElement.lang==='en'&&id==='menu')url.searchParams.set('lang','en');
+ const destination=url.pathname+url.search+url.hash;
+ for(const link of [root.querySelector('[data-fast="'+id+'"]'),root.querySelector('[data-selected-id="'+id+'"]'),...panel.querySelectorAll('a[data-selected-demo],a[data-continue],.preview-test-plan a')]){
+  if(!link)continue;
+  // An evidence check can be carried on request. Neutral links open the sample alone.
+  const includeOpinion=id==='trust'&&!!choice;
+  if(includeOpinion&&!link.matches('[data-selected-demo],[data-continue]')){
+   link.setAttribute('href',previewURL(id));
+   continue;
+  }
+  link.setAttribute('href',destination);
+  if(link.matches('[data-selected-demo],[data-continue]')){
+   const label=link.querySelector('span');
+   const moved=choice!==null&&choice!==undefined;
+   const plain=link.hasAttribute('data-continue');
+   const pair=includeOpinion?['带入试判复核','Take verdict to review']:moved?['带着结果继续','Continue with this']:plain?['直接打开','Open tool']:['打开完整工具','Open full tool'];
+   [label.dataset.zh,label.dataset.en]=pair;
+   label.textContent=document.documentElement.lang==='en'?pair[1]:pair[0];
+  }
+ }
+}

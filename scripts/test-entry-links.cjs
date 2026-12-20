@@ -13,7 +13,7 @@ async function tryDirections(p,en){
   };
   const links=p.locator('#jdResult article a');
   const choices=p.locator('#jdResult .task-directions button');
-  const expected=['/agent-bench/','/llm-output-eval/','/studio/script/','/cases/growth/','/bundle-lab/simulate/'];
+  const expected=['/agent-bench/','/llm-output-eval/','/studio/script/','/growth-experiment-lab/','/bundle-lab/simulate/'];
   for(const [i,path] of expected.entries()){
     await run(en?'Product manager':'产品经理');
     assert.equal(await links.count(),0);
@@ -22,7 +22,7 @@ async function tryDirections(p,en){
     const first=links.first();
     const url=new URL(await first.getAttribute('href'),root);
     assert.equal(url.pathname,path);
-    if(en)assert.equal(url.searchParams.get('lang'),'en');
+    if(en && path!=='/growth-experiment-lab/')assert.equal(url.searchParams.get('lang'),'en');
     if(path==='/llm-output-eval/'){
       assert.equal(url.searchParams.get('sample'),'e06');
       assert.equal(url.searchParams.get('dimension'),'structure');

@@ -27,17 +27,23 @@ export const rules={literal:'match-all',alias:'match-all + spelling aliases',wid
 const clean=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/gu,'').replace(/[أإآ]/gu,'ا').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function search(menu,query,mode='literal'){
  if(!modes.includes(mode))throw Error('Unknown search rule');
+ return searchFactors(menu,query,{aliases:mode!=='literal',expand:mode==='wide',popular:mode==='wide'});
+}
+// Match eligibility and ordering are independent. The original three recipes
+// delegate here, so the full two-switch combination reproduces wide exactly.
+export function searchFactors(menu,query,{aliases=true,expand=false,popular=false}={}){
  const q=clean(query);
  if(!q)return [];
- const words=q.split(' ').map(w=>mode==='literal'?w:translations.get(w)||w);
+ const words=q.split(' ').map(w=>!aliases?w:translations.get(w)||w);
  return menu.map(d=>{
-  const names=[d.zh,d.en,d.ar,...(mode==='literal'?[]:d.aliases)].map(clean);
+  const names=[d.zh,d.en,d.ar,...(!aliases?[]:d.aliases)].map(clean);
   const tokens=new Set(names.flatMap(s=>s.split(' ')));
   const matched=words.every(w=>tokens.has(w));
-  const broad=mode==='wide' && words.includes('wrap') && d.form==='wrap';
+  const wrap=words.includes('wrap') && d.form==='wrap';
+  const broad=expand && wrap;
   if(!matched&&!broad)return null;
   const exact=names.includes(words.join(' '));
-  return {dish:d,reason:matched?(exact?'name':'terms'):'category',priority:mode==='wide'&&broad?1000+d.orders:(exact?400:200)+d.orders};
+  return {dish:d,reason:matched?(exact?'name':'terms'):'category',priority:popular&&wrap?1000+d.orders:(exact?400:matched?200:0)+d.orders};
  }).filter(Boolean).sort((a,b)=>b.priority-a.priority||a.dish.id.localeCompare(b.dish.id));
 }
 export function compare(menu,queries,baseline,candidate){

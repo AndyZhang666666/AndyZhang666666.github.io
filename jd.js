@@ -1,4 +1,4 @@
-import {lookup} from './assets/task-search.mjs?v=routes2';
+import {lookup} from './assets/task-search.mjs?v=1220b';
 import {quickTasks} from './content/resume-profile.mjs';
 const sampleTitle=(id)=>quickTasks.find(row=>row[0]===id)?.[lang()+1];
 
@@ -18,7 +18,7 @@ const paths=[
 ];
 function destination(task){
   const url=new URL(task.url,location.origin);
-  if(lang() && (url.pathname==='/' || /^\/(cases|agent-bench|rag-lab|studio|llm-output-eval|bundle-lab)\//.test(url.pathname)))url.searchParams.set('lang','en');
+  if(lang() && (url.pathname==='/' || /^\/(cases|demos|pricing-model-sim|agent-bench|rag-lab|studio|llm-output-eval|bundle-lab)\//.test(url.pathname)))url.searchParams.set('lang','en');
   return url.pathname+url.search+url.hash;
 }
 function showChoices(){
@@ -51,13 +51,25 @@ function render(){
   setControls();
   result.replaceChildren();result.hidden=!submitted;announcement.textContent='';
   if(!submitted)return;
-  const {items,missing,limitations}=lookup(input.value),index=lang(),copyLines=[];
+  const {items,missing,limitations,gaps}=lookup(input.value),index=lang(),copyLines=[];
+  if(items.length)result.append(node('strong',phrase('找到 '+items.length+' 份相关材料',items.length+' relevant '+(items.length===1?'result':'results')),'task-count'));
+  for(const {label,neighbor} of gaps){
+    const reason=phrase('暂无直接作品 · ','No direct example · ')+label[index];
+    const text=phrase('可参考相邻任务 · ','Related task · ')+neighbor.title[index];
+    const gap=node('div','','task-note task-gap'),a=node('a',text+' ↗');
+    a.href=destination(neighbor);
+    gap.append(node('strong',reason),a);result.append(gap);
+    copyLines.push(reason,text,new URL(a.href,location.origin).href,'');
+  }
   for(const {task,parts} of items){
     const row=node('article','','task-result-row');
     const body=node('div','');
     body.append(node('small',task.kind[index]),node('h3',task.owner?task.name[index]+' · '+task.title[index]:task.name[index]),node('p',task.desc[index]));
     body.append(node('p',phrase('对应任务 · ','Task · ')+parts.join(' / '),'task-context'));
-    const link=node('a',phrase('查看材料','View evidence')+' ↗');link.href=destination(task);
+    const action=task.owner?phrase('看经历','View experience'):task.url.startsWith('/cases/')||task.url.includes('/works/#')?phrase('读案例','Read case'):phrase('直接体验','Open demo');
+    const link=node('a',action+' ↗');link.href=destination(task);
+    if(index===1&&['growth','decision-lab'].includes(task.id))body.append(node('small','Tool interface in Chinese'));
+    if(task.id==='pmax')body.append(node('small',phrase('广告首投有经历记录，暂无可操作的投放工具。','First-campaign work is documented. No interactive ad tool is available.')));
     row.append(body,link);result.append(row);
     copyLines.push(task.name[index]+' · '+task.kind[index],parts.join(' / '),task.desc[index],link.href,'');
   }
@@ -86,10 +98,12 @@ function remember(){
 function run(){
   submitted=!!input.value.trim();render();remember();
   if(!submitted)return;
-  const first=result.firstElementChild?.getBoundingClientRect();
-  if(first && (first.top<80 || first.bottom>innerHeight)){
-    result.scrollIntoView({block:'start',behavior:'instant'});
-  }
+  result.tabIndex=-1;
+  result.focus({preventScroll:true});
+  const box=result.getBoundingClientRect();
+  const available=window.visualViewport?.height||innerHeight;
+  const end=result.querySelector('a')?.getBoundingClientRect().bottom??box.bottom;
+  if(box.top<78||box.top>available*.46||end>available-48)result.scrollIntoView({block:'start'});
 }
 document.querySelector('#taskForm').onsubmit=e=>{e.preventDefault();run();};
 examples.forEach(b=>b.onclick=()=>{active=b.dataset.task;input.value=sampleTitle(active);run();});

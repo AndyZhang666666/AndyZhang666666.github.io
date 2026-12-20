@@ -32,7 +32,36 @@ function getInput() {
 const cutoverButtons = [...document.querySelectorAll('[data-cutover]')];
 const english = () => document.documentElement.lang === 'en';
 const monitorQuestion = $('question').defaultValue;
+function renderEligibility(){
+  // Separate illustrative text. Never part of a retrieved document or export.
+  const panel=$('eligibilityCheck'),tr=(zh,en)=>english()?en:zh;
+  const title=node('h4',tr('找得到“15 天”，就能答 15 天吗？','Is finding “15 days” enough?'));
+  const context=node('p',tr('另一个例子 · 摄影器材外借，没有特批。你会引用哪一句？','Separate exercise · camera loan without an exception. Pick a clause.'));
+  const feedback=node('div');feedback.setAttribute('aria-live','polite');
+  const answers=[
+    tr('普通借用，最多 7 天。','Standard loans up to 7 days.'),
+    tr('仅限书面特批，最多 15 天。','Only with written approval, up to 15 days.')
+  ];
+  panel.hidden=false;panel.replaceChildren(title,context);
+  for(const [i,text] of answers.entries()){
+    const choice=node('button',text);choice.type='button';choice.setAttribute('aria-pressed','false');
+    choice.onclick=()=>{
+      if(panel.hidden||!$('stale').hidden||busy)return;
+      for(const b of panel.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===choice));
+      feedback.dataset.valid=String(i===0);
+      feedback.replaceChildren(node('strong',i===0?tr('可引用。这个申请只满足普通借用条件。','Supported. Only the standard rule applies.'):
+        tr('数字在原文里，但申请人没有书面特批。','The number exists, but the applicant lacks written approval.')),
+        node('p',tr('数字核对能检查“有没有写”，还要由人核对“对谁生效”。练习不写入上方答复。','A number check cannot establish eligibility. This exercise never edits the answer.')));
+      const next=node('a',tr('摘要漏掉一条限制，会让读者做错什么决定？核对公告 ↗','What if a summary omits a condition? Check a filing ↗'));
+      next.href='/demos/filing-eval/?sample=f05';feedback.append(next);
+    };
+    panel.append(choice);
+  }
+  panel.append(feedback);
+}
 function clearPolicy(){
+  $('eligibilityCheck').hidden=true;
+  $('eligibilityCheck').replaceChildren();
   $('policySpread').hidden = true;
   $('policyStamp').textContent = '';
   $('policyClause').textContent = '';
@@ -46,6 +75,7 @@ function displayPolicy(record){
   const fact = record.facts.find(row => row.facet === 'duration');
   if (!source || !fact) return;
   $('policySpread').hidden = false;
+  renderEligibility();
   $('policyStamp').textContent = record.date + '   /   v' + source.version + '   ·   ' + source.id;
   $('policyClause').textContent = source.quote || source.text;
   const from = source.effectiveFrom, until = source.effectiveTo;

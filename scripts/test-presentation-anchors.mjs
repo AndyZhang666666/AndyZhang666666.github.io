@@ -6,7 +6,7 @@ import {rasterSize} from '../content/raster-size.mjs';
 import {presentationCases} from '../content/presentation-mode.mjs';
 
 test('the four presentation targets reserve the published images at their true dimensions',()=>{
- const expected={trust:1,taste:2,bundles:2,rag:1};
+ const expected={trust:2,taste:2,bundles:2,rag:2};
  const covers=JSON.parse(fs.readFileSync('docs/verification/public-covers-20261113.json','utf8'));
  assert.equal(covers.passed,true);
  assert.deepEqual(Object.keys(presentationCases).sort(),Object.keys(expected).sort());
@@ -20,12 +20,13 @@ test('the four presentation targets reserve the published images at their true d
   assert.equal((html.match(/<img\b/g)||[]).length,images.length,href);
   for(const [,src,w,h] of images){
    const size={width:Number(w),height:Number(h)};
-   if(id!=='trust'){
+   if(src.startsWith('/')){
     assert.deepEqual(size,rasterSize(fs.readFileSync('.'+src)),src);
     continue;
    }
    // The Eval screenshot is pinned to a commit in the standalone repo.
    // Its recorded intrinsic size remains verifiable during an offline run.
+   assert.equal(id,'trust');
    const capture=covers.checks.find(row=>row.route===url.pathname && row.selector==='.case-figure img');
    assert.match(src,/^https:\/\/raw\.githubusercontent\.com\/AndyZhang666666\/llm-output-eval\/[0-9a-f]{40}\//);
    assert.equal(src,capture.src);
@@ -35,7 +36,7 @@ test('the four presentation targets reserve the published images at their true d
  }
 });
 test('all published case pages keep their reviewed content and navigation',()=>{
- const before='855d58c0b390a7af51515fc3fd55ecf9dac8c22c';
+ const before='ca02397ccadc57a307f25fdcd93567e537a142d2';
  const files=execFileSync('git',['ls-tree','-r','--name-only',before,'--','cases'],{encoding:'utf8'}).trim().split('\n').filter(file=>file.endsWith('/index.html'));
  assert.equal(files.length,12);
  for(const file of files){

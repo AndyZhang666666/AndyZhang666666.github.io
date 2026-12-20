@@ -29,3 +29,24 @@ button:active:not(:disabled){transform:scale(.98);transition-duration:70ms}
 #trialResult{font-weight:630;margin:0}
 #budgetTrial[data-feasible=true] #trialResult{color:#225f43}
 #budgetTrial[data-feasible=false] #trialResult{color:#903627}
+
+.pair {margin:12px 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pair summary {cursor:pointer;padding:13px 0;color:var(--good);font-weight:600}
+.pair [hidden],.seat-view main>:not(.pair),.seat-view .nav,.seat-view .demo-context output{display:none}
+.pair p {font-size:14px;line-height:1.6;margin:6px 0 12px}
+.pair p:empty{display:none}
+.pair .pair-help {color:var(--muted);font-size:13px}
+.pair h3 {margin:12px 0;font-size:18px}
+.pair-current {padding-top:12px;border-top:1px dashed var(--line)}
+.pair label {display:block;min-width:0;font-size:14px;line-height:1.5}
+.pair input,.pair select,.pair textarea{width:100%;min-height:44px;min-width:0;font-size:16px;display:block}
+.pair-setup,.pair-links {display:grid;gap:12px;align-items:end;grid-template-columns:1fr 1fr auto;margin-block:10px}
+.pair-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair-links>div,.pair-actions {display:flex;align-items:end;gap:8px}
+.pair-actions {flex-wrap:wrap;margin:8px 0}
+.pair-links button {flex:none}
+.pair-result {display:block;margin:12px 0}
+.pair-result[data-ready=true],.pair [role=status] {color:var(--good)}
+.pair button {font-size:14px;padding:9px 12px;margin-bottom:4px}
+.pair #pair-accept,.pair #pair-create {color:var(--paper);background:var(--good)}
+@media(max-width:780px){.pair-links,.pair-setup{grid-template-columns:minmax(0,1fr)}.pair-links label{flex:1}}

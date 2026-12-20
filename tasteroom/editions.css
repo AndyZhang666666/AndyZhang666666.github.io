@@ -91,3 +91,20 @@
 @media(prefers-reduced-motion:reduce){
  #diagnosis[open],#directionLibrary[open]{animation:none;transition:none}
 }
+
+.reading-goal,.brief-choices,.brief-votes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.reading-goal button,.brief-choices button,.brief-votes button,#experiment #secondPrint{min-height:44px;padding:6px 12px;font-size:14px;border:1px solid var(--work-line);background:transparent;color:var(--work-ink)}
+:is(.reading-goal,.brief-choices,.brief-votes) button[aria-pressed=true]{color:var(--work-panel);background:var(--work-accent)}
+#experiment .trial-result{flex-wrap:wrap;gap:6px}
+#experiment #secondPrint{border:none;color:var(--work-accent);text-decoration:underline;text-underline-offset:4px;margin-right:auto}
+#briefCheck .sideprints svg{width:100%;height:min(39dvh,440px)}
+#briefCheck figcaption,#briefPrompt,#briefDecision{font-size:14px;line-height:1.5}
+#briefDecision a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--work-accent)}
+#briefCheck .proof-actions{padding-inline:0}
+@media(max-width:650px){
+ .reading-goal{gap:4px}.reading-goal span{width:100%;font-size:14px}
+ .reading-goal button,.brief-choices button,.brief-votes button{font-size:13px;padding:5px 8px}
+ #briefCheck .sideprints svg{height:min(27dvh,59vw)}
+ #briefCheck .sideprints{gap:6px}
+ #briefCheck .proof-actions{flex-wrap:wrap}
+}

@@ -1,6 +1,6 @@
 import {showSet} from './materials.js?v=4';
 import {intents} from './themes.js?v=4';
-import {pickTheme,checkLayout,moodGuide} from './curator.js?v=4.1';
+import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=4.2';
 import {openTransfer} from './transfer.js?v=4';
 import {openArchive} from './archive.js?v=4';
 import {openLens} from './lens.js?v=4';
@@ -280,7 +280,6 @@ function render() {
     : running
       ? "逐步整理中…"
       : "可随时纠偏";
-  $("#undo").disabled = !room.history.some((s) => s.active) || !!room.pending;
   $("#redo").disabled = !room.history.some((s) => !s.active) || !!room.pending;
   $("#newContent").disabled = !!room.pending;
   $("#pause").disabled = !!room.pending;
@@ -297,6 +296,12 @@ function render() {
   $('#editionTools').hidden=$('#openLens').hidden;
   if(lensBackup && lensBackup.stamp!==stamp)lensBackup=null;
   $('#restoreLens').hidden=!lensBackup||!!comparison||!!room.pending;
+  const step=[...room.history].reverse().find(s=>s.active);
+  const undoTrial=!$('#restoreLens').hidden;
+  const label=undoTrial?t('撤销试排','Undo layout'):step?t('撤回'+DIMENSIONS[step.dimension],'Undo '+({artDirection:'style',typography:'type',alignment:'alignment',decorElements:'decor',layoutDensity:'spacing',colorMood:'ink'}[step.dimension])):t('撤回','Undo');
+  $('#undo').disabled=(!step&&!undoTrial)||!!room.pending||!!comparison;
+  $('#undo').title=label;$('#undo').setAttribute('aria-label',label);$('#undo span').textContent=label;
+  $('#secondPrint').hidden=!ready||running||!!room.pending||!!comparison||!layout.ok||(!step&&!publicStyles.has(direction));
   $('#openArchive').hidden=!ready||!!room.pending||running;
   renderComparison();
   $('#feedbackHints').hidden=!feedbackHints;
@@ -623,6 +628,7 @@ $("#pause").onclick = () => {
   } else organize();
 };
 $("#undo").onclick = () => {
+  if(lensBackup&&!$('#restoreLens').hidden){$('#restoreLens').click();return;}
   stop();
   const s = [...room.history].reverse().find((s) => s.active);
   if (s) room.rollback(s.id);
@@ -763,6 +769,7 @@ function renderDirections(c){
   $('#directionLibrary').classList.toggle('byMood',guided);
   if(guided){
     $$('#moodChoices button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.intent===selected)));
+    $$('#moodPicker [data-intent-goal]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.intentGoal===selected)));
     $('#moodStory').textContent=moodGuide(selected);
   }
   const gallery=$('#directionGallery');
@@ -770,6 +777,10 @@ function renderDirections(c){
   if(guided)gallery.querySelector('.free-direction').remove();
 }
 $('#intentFilter').onchange=()=>renderDirections(currentCopy());
+$('.reading-goal').onclick=e=>{
+ const choice=e.target.closest('[data-intent-goal]');
+ if(choice)$('#moodChoices [data-intent="'+choice.dataset.intentGoal+'"]').click();
+};
 $('#moodChoices').onclick=e=>{
  const b=e.target.closest('button[data-intent]');
  if(!b)return;
@@ -829,6 +840,7 @@ $('#contentPreset').onchange=e=>{
 };
 $('#pickTheme').onclick=()=>pickTheme(room,adoptBrief);
 const currentCopy=()=>room.draftContent||content[room.content%content.length];
+$('#secondPrint').onclick=()=>secondBrief(room,currentCopy(),adoptBrief,copyDirty());
 $('#makeSet').onclick=()=>showSet(room,currentCopy(),copyDirty());
 $('#checkLayout').onclick=()=>{
  const stamp=artworkFingerprint;
@@ -836,7 +848,7 @@ $('#checkLayout').onclick=()=>{
   if(stamp!==artworkFingerprint||room.pending)return;
   const previous=room.posterSettings,fit=room.artwork.imageFit;
   room.posterSettings=next.posterSettings;room.artwork.imageFit=next.artwork.imageFit;
-  render();lensBackup={previous,fit,origin:"#checkLayout",stamp:artworkFingerprint};$('#restoreLens').hidden=false;
+  render();lensBackup={previous,fit,origin:"#checkLayout",stamp:artworkFingerprint};render();
   $('#appliedNote').hidden=false;
   $('#appliedNote').textContent=t('试排已用于当前画布，偏好未改变。','Layout applied to this canvas only. Preferences unchanged.');
  },copyDirty());
@@ -893,8 +905,7 @@ $('#openLens').onclick=()=>{
     const previous=room.posterSettings;
     room.posterSettings=settings;
     render();
-    lensBackup={previous,stamp:artworkFingerprint};
-    $('#restoreLens').hidden=false;
+    lensBackup={previous,stamp:artworkFingerprint};render();
     $('#appliedNote').hidden=false;
     $('#appliedNote').textContent=t('已调整这张作品，没有改动你的偏好。','Poster adjusted. Your saved taste is unchanged.');
   });

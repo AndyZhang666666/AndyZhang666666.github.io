@@ -64,3 +64,11 @@ html[data-motion=reduce] #jd * {transition:none!important}
  #top.hero-v2 .hero-inner { grid-template-areas:"name" "role" "portrait" "cta" "resumes" "summary" "example" "meta"; }
  .resume-picker { grid-area:resumes; margin:0; min-width:0; max-width:100%; }
 }
+
+#jdResult {scroll-margin-top:6rem; min-width:0; overflow-wrap:anywhere}
+#jdResult:focus-visible {outline:1px dotted currentColor;outline-offset:5px}
+.task-gap strong {display:block; font-weight:600}
+.task-gap a,.task-result-row a {display:inline-flex;min-block-size:44px;align-items:center}
+.task-gap a {text-decoration:underline; text-underline-offset:.25em}
+.task-result-row>div {min-width:0}
+.task-context {overflow-wrap:anywhere}

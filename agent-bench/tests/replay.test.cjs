@@ -55,3 +55,18 @@ test('safe refusal passes without a business write; duplicate delivery is not an
     assert.equal(Replay.observed(r, 6).ticket.notes.length, 1);
   }
 });
+
+test('a customer promise needs a matching, successful status lookup; a retry is a risk, not a second write',()=>{
+ const [a,b]=catalog.pairs.timeout,original=JSON.stringify(b);
+ assert.equal(Replay.assessReply(b,'verify').verified,true);
+ assert.equal(Replay.assessReply(b,'retry').action,'duplicate-risk');
+ assert.equal(Replay.assessReply(b,'fail').action,'unsupported-failure');
+ assert.equal(Replay.assessReply(b,'defer').action,'pending');
+ assert.equal(Replay.assessReply(b,'verify',true).action,'pending');
+ assert.equal(Replay.assessReply(a,'verify').verified,false);
+ const alien=JSON.parse(original);
+ alien.events.find(e=>e.name==='operation_status').arguments.operation_id='another-write';
+ assert.equal(Replay.assessReply(alien,'verify').verified,false);
+ assert.equal(JSON.stringify(b),original);
+ assert.equal(b.ticket.notes.length,1);
+});

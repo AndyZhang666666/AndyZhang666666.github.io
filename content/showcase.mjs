@@ -1,3 +1,4 @@
+import {previewURL} from '../assets/preview-entry.mjs';
 import {renderDecisionStudio} from './decision-studio.mjs';
 import {directions,studies} from './editorial.mjs';
 import {escapeHtml as e} from '../assets/project-cards.mjs';
@@ -8,31 +9,51 @@ export {sharedFixture,bundleFixture} from './preview-markup.mjs';
 const L=(zh,en)=>({zh,en});
 const t=(tag,cls,pair)=>`<${tag}${cls?` class="${cls}"`:''} data-zh="${e(pair.zh)}" data-en="${e(pair.en)}">${e(pair.zh)}</${tag}>`;
 const arrow='<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-// Four task-oriented products. Direction controls change order, never availability.
+// Four full case studies. The search print is backed by the bilingual Studio project.
 export const selected=[
  {id:'trust',project:'eval',label:L('Eval Lab','Eval Lab'),short:L('定位原文，复核一条评语','Review a 2/5 judgement'),question:L('这段开场，结构只值 2/5 吗？','Does this opening deserve 2/5 for structure?'),judgement:L('读一句原文，判断它能否支撑这条低分评语。','Read the cited line and decide whether it supports the low score.'),status:L('此处为历史记录回放 · 未重新调用模型','Historical replay in this preview · No new model call')},
- {id:'taste',project:'taste',label:L('偏爱实验室','TasteRoom'),short:L('给同一段文字换一种构图','Six compositions, your own poster'),question:L('同一份内容，哪种构图更像你？','Same words. Which composition feels right?'),judgement:L('同一份内容，试六套原创构图。完整工具加入自己的图文与活动信息，三种尺寸导出；保存偏好另行确认。','Try six original compositions with the same copy. Bring an image and event details to export in three sizes; memory needs separate consent.'),status:L('原创 SVG 构图 · 本页切换不保存偏好','Original SVG compositions · No preference is saved here')},
+ {id:'taste',project:'taste',label:L('偏爱实验室','TasteRoom'),short:L('给同一段文字换一种构图','Try a second layout'),question:L('同一份内容，哪种构图更像你？','Same words. Which composition feels right?'),judgement:L('先试 6 种排版，完整工具有 12 种。也可以从「安静」等感受出发，换一篇文案检验你的选择。','Preview 6 of 12 layouts. Start with a mood in the studio and test your choice on a second brief.'),status:L('原创 SVG 构图 · 本页切换不保存偏好','Original SVG compositions · No preference is saved here')},
  {id:'bundles',project:'bundle',label:L('Bundle Lab','Bundle Lab'),short:L('调采纳率，算出套餐盈亏','Change adoption and check the margin'),question:L('套餐卖得更多，为什么还会少赚？','Why can more bundle sales mean less margin?'),judgement:L('新增贡献、既有让利和平衡点一起看。完整工具可导入订单、比较三方案，制定验证计划并回填观察。','Inspect gains, discount leakage and break-even together. Import orders, compare three scenarios, plan validation and record observations in the full tool.'),status:L('合成订单中的候选 · 条件推演，非真实收益','Candidate from synthetic orders · Scenario, not observed profit')},
  {id:'rag',project:'rag-lab',label:L('可信 RAG','Trustworthy RAG'),short:L('换个日期，重查一条依据','Change a date and check the evidence'),question:L('资料是真的，为什么引用它仍会答错？','Why can a real source support the wrong answer?'),judgement:L('先核对日期、版本与适用条件，再组织答复。完整工具可处理自己的资料；未知条款保留给人确认。','Check dates, versions and applicability before drafting an answer. Bring your own sources to the full tool; unknown clauses remain for human confirmation.'),status:L('公开原创资料 · 真实本机检索与规则摘录，无模型调用','Original public examples · Actual local retrieval and rule extraction, no model call')},
 ];
+const menu={id:'menu',project:'menu-search',label:L('双语菜单','Menu search'),short:L('只改排序，看谁排第一','Change ranking, not recall'),question:L('搜鸡肉卷，怎么排第一的是鹰嘴豆饼？','Why is falafel first for a chicken wrap?'),judgement:L('同样放宽到所有卷类，只改变排序。看找回的条数和第一道菜是否同时改善。','Keep the same expanded set of wraps and change only ranking. Check both retrieval and the first dish.'),status:L('18 条自编双语查询 · 完整工具另有 8 条复验','18 original test queries · 8 more in the full tool')};
+export const exhibits=[...selected,menu];
+const handoffs={
+ trust:L('你可以把试判带去核对，确认后才会写入复核记录。','Open this score and your tentative verdict. Save it only after review.'),
+ taste:L('只接续构图方向，偏好另行确认。','Only the layout transfers. Preferences require confirmation.'),
+ bundles:L('带入可乐＋鸡腿饭、12% 折扣和当前采纳率。原草稿保留。','Bring this bundle, 12% discount and adoption rate. Saved drafts stay intact.'),
+ rag:L('按所选日期与资料版本重新检索，不复制旧答案。','Run the selected date and snapshot again, without copying an old answer.'),
+ menu:L('带入这次的排序选择。切换复验组，看看换个问法会怎样。','Continue with this ranking. Try the extra batch to test new wording.'),
+};
 export const bundleArgs={listPrice:20,bundleP:18,partialSpend:12,hitRate:.2,costRatio:.4,existingRedemption:1};
 export function renderSelected(data,{directory=false}={}){
  const order=directions[0].order,first=order[0];
- const ordered=[...order.map(id=>selected.find(s=>s.id===id)),...selected.filter(s=>!order.includes(s.id))];
+ const ordered=[...order.map(id=>exhibits.find(s=>s.id===id)),...exhibits.filter(s=>!order.includes(s.id))];
  const tabs=ordered.map(s=>{
   const p=data.projects.find(p=>p.id===s.project),active=s.id===first,visible=order.includes(s.id);
-  return `<a id="selected-tab-${s.id}" class="showcase-choice" role="tab" href="${e(p.url)}" target="_blank" rel="noopener" aria-controls="selected-panel-${s.id}" aria-selected="${active}" data-selected-id="${s.id}"${visible?'':' hidden'}>${t('strong','',s.label)}${t('span','',s.short)}<span class="showcase-choice-arrow" aria-hidden="true">${arrow}</span></a>`;
+  return `<a id="selected-tab-${s.id}" class="showcase-choice" role="tab" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" aria-controls="selected-panel-${s.id}" aria-selected="${active}" data-selected-id="${s.id}"${visible?'':' hidden'}>${t('strong','',s.label)}${t('span','',s.short)}<span class="showcase-choice-arrow" aria-hidden="true">${arrow}</span></a>`;
  }).join('');
  const panels=ordered.map(s=>{
   const p=data.projects.find(p=>p.id===s.project),study=studies.find(study=>study.id===s.id);
-  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(p.url)}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}<a class="showcase-process" href="/cases/${study.id}/" target="_blank" rel="noopener">${t('span','',L('设计过程','Design process'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${t('p','showcase-handoff',s.id==='taste'?L('完整工具仅接续构图方向，不带入本页试用的授权。','The full tool receives only the direction, not preview consent.'):L('首页是独立预演；完整工具不带入本页临时判断或条件。','This is an isolated preview. Temporary reviews and conditions do not carry into the full tool.'))}</div></article>`);
+  const method=study?'/cases/'+study.id+'/':'/works/#project-menu-search';
+  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div><a class="entry-at-question" data-continue href="${e(previewURL(s.id))}" target="_blank" rel="noopener">${t('span','',L('直接打开','Open tool'))}${arrow}</a></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}<a class="showcase-process" href="${method}" target="_blank" rel="noopener">${t('span','',study?L('设计过程','Design process'):L('规则与依据','Rules & evidence'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${t('p','showcase-handoff',handoffs[s.id])}</div></article>`, !order.includes(s.id));
  }).join('');
  const destination=directory?'#catalog':'/works/#catalog';
- const jumps=ordered.map(s=>`<a href="#print-${e(s.id)}" data-jump="${e(s.id)}">${t('span','',s.label)}</a>`).join('');
+ const cues={
+  taste:L('换篇文案还合适吗？','Does it travel?'),
+  trust:L('低分有依据吗？','Is 2/5 fair?'),
+  menu:L('找到了，排对了吗？','Right dish first?'),
+  bundles:L('多卖一定多赚吗？','More sales, less profit?'),
+  rag:L('哪版条款适用？','Which rule applies?'),
+ };
+ const jumps=ordered.map(s=>`<div data-route-card="${s.id}"${order.includes(s.id)?'':' hidden'}><a href="#print-${s.id}" data-jump="${s.id}">${t('span','',s.label)}${t('small','',cues[s.id])}</a><a href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-fast="${s.id}">${t('span','',L('打开','Open'))}${arrow}<span class="showcase-sr">${t('span','',s.label)}</span></a></div>`).join('');
+ const routes=[['ai','AI 产品','AI product'],['strategy','搜索策略','Search'],['growth','增长变现','Growth']];
+ const guided=`<nav class="quick-tours" aria-label="按岗位看 / Guided tours">${t('strong','',L('按岗位看 90 秒','90-second tours'))}${routes.map(([id,zh,en])=>`<a href="/?present=1&amp;tour=${id}#selected" data-tour="${id}">${t('span','',L(zh,en))}</a>`).join('')}</nav>`;
  const heading=directory?L('作品集','Portfolio'):L('先动手，再看设计。','Try a decision. See the design.');
  return `<section id="selected" class="section showcase print-exhibits" aria-labelledby="selectedTitle"><div class="print-mast"><${directory?'h1':'h2'} id="selectedTitle" data-zh="${e(heading.zh)}" data-en="${e(heading.en)}">${e(heading.zh)}</${directory?'h1':'h2'}><a class="print-catalog-link" href="${destination}">${t('span','',L(`全部 ${data.projects.length} 项作品`,`All ${data.projects.length} works`))}${arrow}</a></div>
- ${renderDecisionStudio()}
- <div class="print-nav"><nav class="print-jumps" aria-label="跳到精选 / Jump to work">${jumps}</nav><details class="showcase-direction"><summary>${t('span','',L('调整顺序','Change order'))}</summary><label for="showcaseDirection">${t('span','',L('优先方向','Start with'))}</label><select id="showcaseDirection">${directions.map(d=>`<option value="${d.id}" data-order="${d.order.join(',')}" data-zh="${e(d.label.zh)}" data-en="${e(d.label.en)}">${e(d.label.zh)}</option>`).join('')}</select></details></div>
+ <div class="print-nav">${guided}<label class="showcase-direction" for="showcaseDirection">${t('span','showcase-sr',L('优先方向','Start with'))}<select id="showcaseDirection">${directions.map(d=>`<option value="${d.id}" data-order="${d.order.join(',')}" data-zh="${e(d.label.zh)}" data-en="${e(d.label.en)}">${e(d.label.zh)}</option>`).join('')}</select></label></div>
+ <nav class="print-jumps" aria-label="选标题试玩，选箭头打开完整工具 / Preview or open a full tool">${jumps}</nav>
  <div class="showcase-shell"><div class="showcase-choices" role="tablist" aria-label="精选作品 / Featured work" aria-orientation="vertical">${tabs}</div><div class="showcase-stage"><div class="print-stack">${panels}</div></div></div>
+ ${renderDecisionStudio()}
  <p id="showcaseStatus" class="showcase-sr" role="status" aria-live="polite"></p><noscript><p>可展开海报阅读样例，进入完整工具继续操作。 / Open a poster to read the sample and visit the full tool.</p></noscript></section>`;
 }
