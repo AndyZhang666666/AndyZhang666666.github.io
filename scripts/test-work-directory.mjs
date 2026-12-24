@@ -79,8 +79,9 @@ const feedRow=page.match(/<article id="project-next-screen"[^]*?<\/article>/)[0]
 assert.ok(feedRow.includes('data-topic="strategy" data-topics="strategy life"'));
 assert.ok(feedRow.includes('data-en="Adjust this feed"'));
 assert.deepEqual([...feedRow.matchAll(/<img data-src="([^"]+)"/g)].map(m=>m[1]),[
-  '/next-screen/screens/weekend.webp','/next-screen/screens/regular.webp'
+  '/next-screen/screens/weekend.webp','/next-screen/screens/regular.webp','/next-screen/screens/policy.webp'
 ]);
+assert.ok(feedRow.includes('href="/next-screen/#policy"'));
 for(const url of ['/next-screen/','/next-screen/#method','https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/next-screen']){
   assert.ok(feedRow.includes('href="'+url+'"'),url);
   assert.ok(home.includes('href="'+url+'"'),url);

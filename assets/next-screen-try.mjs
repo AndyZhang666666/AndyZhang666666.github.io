@@ -69,6 +69,11 @@ export function initNextScreen(panel,{words,reduced,relay,syncNextLinks}) {
   panel.querySelector('[data-next-original]').hidden=!active;
   undo.disabled=!session.canUndo;
   relay(panel,active?session.state:null);
+  const policy=panel.querySelector('[data-next-policy]');
+  if (policy) {
+   const link=new URL(panel.querySelector('[data-selected-demo]').href);
+   policy.href=link.pathname+link.search+'#policy';
+  }
   syncNextLinks();
   if(reduced())return;
   for(const tile of ordered){

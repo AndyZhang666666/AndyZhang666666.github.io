@@ -33,7 +33,7 @@ const nextScreen={
 };
 export const exhibits=[...selected,menu,flight,nextScreen];
 const handoffs={
- 'next-screen':L('在完整工具里切到明天，或自己设一个同类上限，比较两种观看历史。','Check tomorrow’s feed or set a topic cap and compare both histories.'),
+ 'next-screen':L('切到明天，看什么会恢复。也可以直接','See what returns tomorrow, or '),
  'first-flight':L('只带入这次改稿。投给谁、是否模拟，仍由你决定。','Only the draft carries over. You choose the audience and decide whether to simulate.'),
  trust:L('你可以把试判带去核对，确认后才会写入复核记录。','Open this score and your tentative verdict. Save it only after review.'),
  taste:L('只接续构图方向，偏好另行确认。','Only the layout transfers. Preferences require confirmation.'),
@@ -54,7 +54,10 @@ export function renderSelected(data,{directory=false}={}){
   const method=study?'/cases/'+study.id+'/':s.method;
   if(!method)throw Error('Missing method for '+s.id);
   const fresh=s.id==='next-screen'?`<a class="showcase-process" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-next-original hidden>${t('span','',L('从原屏开始','Start with the original feed'))}</a>`:'';
-  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div><a class="entry-at-question" data-continue href="${e(previewURL(s.id))}" target="_blank" rel="noopener">${t('span','',L('直接打开','Open tool'))}${arrow}</a></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}${fresh}<a class="showcase-process" href="${e(method)}" target="_blank" rel="noopener">${t('span','',s.id==='menu'?L('规则与依据','Rules & evidence'):L('设计过程','Design process'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${t('p','showcase-handoff',handoffs[s.id])}</div></article>`, !order.includes(s.id));
+  const note = s.id==='next-screen'
+   ? `<p class="showcase-handoff">${t('span','',handoffs[s.id])}<a href="/next-screen/#policy" data-next-policy target="_blank" rel="noopener">${t('span','',L('试调推荐规则','tune the rules'))} ↗</a></p>`
+   : t('p','showcase-handoff',handoffs[s.id]);
+  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div><a class="entry-at-question" data-continue href="${e(previewURL(s.id))}" target="_blank" rel="noopener">${t('span','',L('直接打开','Open tool'))}${arrow}</a></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}${fresh}<a class="showcase-process" href="${e(method)}" target="_blank" rel="noopener">${t('span','',s.id==='menu'?L('规则与依据','Rules & evidence'):L('设计过程','Design process'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${note}</div></article>`, !order.includes(s.id));
  }).join('');
  const destination=directory?'#catalog':'/works/#catalog';
  const cues={

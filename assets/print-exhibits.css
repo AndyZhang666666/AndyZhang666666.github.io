@@ -403,3 +403,4 @@ html[lang=en] #decision-studio .links::after {content:"Tool in Chinese";font-siz
  .next-histories b {font-size:12px}
  .next-choices .preview-outcome {min-height:3.3em}
 }
+.showcase-handoff [data-next-policy] {font-weight:620;text-decoration:underline;text-underline-offset:3px;color:var(--fg);padding:7px 0;white-space:nowrap}

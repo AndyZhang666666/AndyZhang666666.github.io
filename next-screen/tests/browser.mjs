@@ -92,6 +92,8 @@ try {
   await click('#receipt summary');
   const receipt = await el('#summary').innerText();
   assert.match(receipt, /Already a camper · Today · I looked this up for a friend/);
+  assert.match(receipt, /Curious this weekend · 3 → 1/);
+  assert.match(receipt, /Already a camper · 3 → 3/);
   assert.match(receipt, /Before · 01 02 05 03 04 06/);
   assert.match(receipt, /After · 01 02 03 05 04 06/);
   const [download] = await Promise.all([page.waitForEvent('download'), click('#save')]);

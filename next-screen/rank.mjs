@@ -121,7 +121,7 @@ export function rank(items = sample.items, event = sample.event, input = default
   const top = order(rows.filter(row => !row.filter), 'score', 'rank');
   const original = { top: before, byId, topic };
   const current = { top, byId, topic };
-  return { ...current, isExample: items === sample.items && event === sample.event, state, before, original: counts(original), diff: compare(original, current) };
+  return { ...current, state, before, original: counts(original), diff: compare(original, current) };
 }
 
 // Compare the same feedback against both histories. Never reuse the first

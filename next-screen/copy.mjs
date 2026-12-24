@@ -1,11 +1,10 @@
-import {compareHistories} from './rank.mjs?v=2';
 import { sample } from './scenes.mjs';
 
 const number = id => String(id).padStart(2, '0');
 const ids = list => list.map(number).join(' ');
 const posts = n => n === 1 ? 'post' : 'posts';
 
-export function describe(result, lang = 'zh') {
+export function describe(result, lang = 'zh', histories = []) {
   const { state, topic, top, before, byId, diff, original } = result;
   const { choice, day, scenario } = state;
   const tomorrow = day === 'tomorrow';
@@ -135,8 +134,8 @@ export function describe(result, lang = 'zh') {
       '',
       change,
       '',
-      ...(result.isExample ? [say('换一份观看历史 · 露营条数','Same feedback, different histories · camping posts'),
-      ...compareHistories(state).map(row => '- ' + label(row.name) + ' · ' + row.before + ' → ' + row.after)] : []),
+      ...(histories.length ? [say('换一份观看历史 · 露营条数','Same feedback, different histories · camping posts'),
+      ...histories.map(row => '- ' + label(row.name) + ' · ' + row.before + ' → ' + row.after)] : []),
       '',
       `- ${say('原屏', 'Before')} · ${list(before)}`,
       `- ${say('当前', 'After')} · ${list(top)}`,

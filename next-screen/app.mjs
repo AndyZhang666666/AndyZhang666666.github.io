@@ -16,7 +16,7 @@ const savedPalette = stored('palette');
 root.dataset.palette = entry.palette || (palettes.includes(savedPalette) ? savedPalette : 'frost');
 let reduce = stored('portfolio-motion-preference') === 'reduce';
 let lang = entry.lang || (stored('portfolio-language') === 'en' ? 'en' : 'zh');
-let result, copy, before = false, opener;
+let result, copy, histories, before = false, opener;
 const label = pair => pair[lang === 'en' ? 1 : 0];
 const t = (zh, en) => label([zh, en]);
 const ui = key => label(labels[key]);
@@ -34,7 +34,7 @@ function updatePolicy() {
 }
 
 function historyOptions() {
-  for (const row of compareHistories(session.state)) {
+  for (const row of histories) {
     const button = $('.history-options [data-scene="' + row.key + '"]');
     const text = document.createElement('span');
     text.textContent = ui(row.key);
@@ -226,7 +226,8 @@ function renderChanges() {
 function render(animate = false) {
   const focus = document.activeElement;
   result = rank(sample.items,sample.event,session.state);
-  copy = describe(result,lang);
+  histories = compareHistories(session.state);
+  copy = describe(result,lang,histories);
   for (const [key,value] of Object.entries(session.state)) {
     const attr = key === 'scenario' ? 'scene' : key;
     for (const el of all('[data-' + attr + ']')) el.setAttribute('aria-pressed',String(el.dataset[attr] === value));

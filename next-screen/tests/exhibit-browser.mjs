@@ -51,6 +51,9 @@ async function test(width,index){
   await same();
   const enter='[data-selected-demo="next-screen"]';
   const href=new URL(await q(enter).getAttribute('href'),base);
+  const policy=new URL(await q('[data-next-policy]').getAttribute('href'),base);
+  assert.equal(policy.hash,'#policy');
+  assert.deepEqual(readEntry(policy.search).state,state);
   assert.equal(href.pathname,'/next-screen/');
   assert.deepEqual(readEntry(href.search).state,state);
   assert.equal(href.searchParams.get('palette'),palette);
