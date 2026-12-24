@@ -5,6 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {studies,directions} from '../content/editorial.mjs';
+import {previewURL} from '../assets/preview-entry.mjs';
 import {selected,renderSelected} from '../content/showcase.mjs';
 import {presentationFor} from '../content/project-presentation.mjs';
 import {presentationCases} from '../content/presentation-mode.mjs';
@@ -53,7 +54,8 @@ for(const item of selected){
  if(project.id==='bundle'){project.url='/bundle-lab/simulate/';project.analysisUrl='/bundle-lab/';}
  const caseFile=`cases/${study.id}/index.html`,priorCase=read(caseFile);
  const evidenceLinks=(study.evidenceLinks||[]).map(link=>`<a class="project-link" href="${e(link.href)}" target="_blank" rel="noopener">${body('span','',link.label)} ↗</a>`).join('');
- const content=`<section class="section case-intro"><div class="section-head">${body('h1','',study.title)}</div>${body('p','case-summary',study.summary)}${body('p','case-text',study.watch)}<div class="project-links"><a class="project-link" href="${e(project.url)}" target="_blank" rel="noopener" data-zh="打开完整工具 ↗" data-en="Open full tool ↗">打开完整工具 ↗</a><a class="project-link" href="/#selected" data-zh="返回四项精选" data-en="Back to selected work">返回四项精选</a></div>${body('p','case-text',study.status)}${image(study.image,study.caption.zh)}</section>`+
+ const demoUrl=study.id==='bundles'?previewURL('bundles'):project.url;
+ const content=`<section class="section case-intro"><div class="section-head">${body('h1','',study.title)}</div>${body('p','case-summary',study.summary)}${body('p','case-text',study.watch)}<div class="project-links"><a class="project-link" href="${e(demoUrl)}" target="_blank" rel="noopener" data-zh="打开完整工具 ↗" data-en="Open full tool ↗">打开完整工具 ↗</a><a class="project-link" href="/#selected" data-zh="返回四项精选" data-en="Back to selected work">返回四项精选</a></div>${body('p','case-text',study.status)}${image(study.image,study.caption.zh)}</section>`+
  heading('problem','要解决的问题','The problem',body('p','about-lead',study.question)+body('p','about-body',study.problem)+body('p','about-body',study.role))+
  heading('approach','方案与取舍','Options and tradeoffs',body('p','about-lead',study.insight)+`<div class="principle-grid">${study.choices.map(([a,b])=>`<article class="principle-card">${body('h3','principle-title',a)}${body('p','principle-desc',b)}</article>`).join('')}</div>`)+
  heading('mechanism','把判断变成机制','Making the decision work',`<ol class="case-mechanism">${study.decisions.map(d=>`<li>${body('h3','principle-title',d.title)}${body('p','principle-desc',d.text)}</li>`).join('')}</ol><div class="case-evidence-links">${evidenceLinks}</div>${study.secondaryImage!==study.image?image(study.secondaryImage,study.artifact.zh):''}`)+

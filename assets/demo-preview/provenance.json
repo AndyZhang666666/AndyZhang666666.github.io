@@ -3,13 +3,23 @@
   "sources": [
     {
       "repo": "bundle-lab",
-      "revision": "4cab0dc75fa70df970c016b642d294fbb8a33dde",
+      "revision": "46d1bd8d09313364e90295c4cbe3b79db0292baa",
       "source": "lib/simulate.js",
       "target": "assets/demo-preview/bundle-model.mjs",
-      "url": "https://github.com/AndyZhang666666/bundle-lab/blob/4cab0dc75fa70df970c016b642d294fbb8a33dde/lib/simulate.js",
+      "url": "https://github.com/AndyZhang666666/bundle-lab/blob/46d1bd8d09313364e90295c4cbe3b79db0292baa/lib/simulate.js",
       "sourceSha256": "0021819b10aff396334e57fd230a7a117dbe7e434656d83eafddc788db581e65",
       "outputSha256": "0021819b10aff396334e57fd230a7a117dbe7e434656d83eafddc788db581e65",
       "use": "Byte-identical pure calculation module"
+    },
+    {
+      "repo": "bundle-lab",
+      "revision": "46d1bd8d09313364e90295c4cbe3b79db0292baa",
+      "source": "lib/public-receipt.js",
+      "target": "assets/demo-preview/cent-check.mjs",
+      "url": "https://github.com/AndyZhang666666/bundle-lab/blob/46d1bd8d09313364e90295c4cbe3b79db0292baa/lib/public-receipt.js",
+      "sourceSha256": "172b4f1d65028f7ad749c62b4603530c48e83c675ffafeded7f6dd01ec9aa9a4",
+      "outputSha256": "8a5eee0fb1ab52a4232990e717602dc53975ed7291ca40f0173d3ad2d25ac4d0",
+      "use": "Unmodified centCheck function from the public receipt"
     },
     {
       "repo": "llm-output-eval",
@@ -23,7 +33,7 @@
     },
     {
       "repo": "bundle-lab",
-      "revision": "4cab0dc75fa70df970c016b642d294fbb8a33dde",
+      "revision": "46d1bd8d09313364e90295c4cbe3b79db0292baa",
       "target": "assets/demo-preview/bundle-candidate.json",
       "inputs": [
         {

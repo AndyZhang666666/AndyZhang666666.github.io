@@ -47,7 +47,8 @@
 /* Guided choice, shared with the full same-copy gallery */
 #editionTools #checkLayout{margin-right:auto}
 #experiment #editionTools :is(#pickMood,#checkLayout){color:var(--work-accent);font-weight:620}
-#experiment #editionTools #pickMood{background:var(--work-accent);color:var(--work-panel)}
+#experiment #editionTools #secondPrint{background:var(--work-accent);color:var(--work-panel);font-weight:600}
+#experiment #editionTools #secondPrint:hover{background:color-mix(in srgb,var(--work-accent),black 15%)}
 #directionLibrary :is(.chooser,#moodPicker)[hidden]{display:none}
 #moodChoices{display:flex;gap:6px;flex-wrap:wrap}
 #moodChoices button{flex:1 1 auto;border:1px solid var(--work-line);border-radius:4px;background:transparent;color:var(--work-ink);min-height:44px;padding:6px;font-size:14px}
@@ -65,7 +66,9 @@
 #diagnosis figcaption{margin-top:6px;font-size:13px}
 #diagnosis .proof-actions{margin:0;padding:10px 24px;background:var(--work-panel);position:sticky;bottom:0}
 @media(max-width:767px){
- #experiment #editionTools:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+ #experiment #editionTools:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ #experiment #editionTools:has(#secondPrint[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #experiment #editionTools #secondPrint{padding-inline:0}
  #experiment #editionTools[hidden]{display:none}
  #experiment #editionTools button{padding:4px 2px;margin:0;font-size:13px;line-height:1.25}
  #moodChoices{display:grid;grid-template-columns:1fr 1fr;gap:4px}
@@ -93,18 +96,54 @@
 }
 
 .reading-goal,.brief-choices,.brief-votes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.reading-goal button,.brief-choices button,.brief-votes button,#experiment #secondPrint{min-height:44px;padding:6px 12px;font-size:14px;border:1px solid var(--work-line);background:transparent;color:var(--work-ink)}
+.reading-goal button,.brief-choices button,.brief-votes button{min-height:44px;padding:6px 12px;font-size:14px;border:1px solid var(--work-line);background:transparent;color:var(--work-ink)}
 :is(.reading-goal,.brief-choices,.brief-votes) button[aria-pressed=true]{color:var(--work-panel);background:var(--work-accent)}
 #experiment .trial-result{flex-wrap:wrap;gap:6px}
-#experiment #secondPrint{border:none;color:var(--work-accent);text-decoration:underline;text-underline-offset:4px;margin-right:auto}
-#briefCheck .sideprints svg{width:100%;height:min(39dvh,440px)}
+#experiment #rememberBrief{background:none;border:0;min-height:44px;color:var(--work-accent);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.brief-filters{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.brief-filters label{display:flex;align-items:center;gap:10px;font-size:14px}
+.brief-filters select{font:inherit;color:var(--work-ink);background:var(--work-panel);padding:6px 10px}
+#briefCheck .brief-choices{margin:0}
+#briefCheck .sideprints{background:var(--work-paper);padding:12px;gap:18px}
+#briefCheck .sideprints svg{display:block;filter:drop-shadow(0 3px 4px #27332014)}
+#briefCheck .sideprints figcaption{padding:6px 0 0;font-weight:560}
+#briefCheck #briefPrompt{margin:12px 0 8px}
+#briefDecision:not(:empty){padding:0 0 12px}
+#briefCheck .brief-votes:not(:has(button:not([hidden]))){display:none}
+#briefCheck .brief-votes button{flex:1;min-width:0}
+#briefCheck .proof-actions{background:var(--work-panel);position:sticky;bottom:0;padding-block:8px max(8px,env(safe-area-inset-bottom))}
+#briefCheck .edition-pad{padding-bottom:0}
+@media(prefers-reduced-motion:no-preference){
+ #briefCheck .sideprints svg{animation:brief-arrival .19s var(--studio-ease)}
+ @keyframes brief-arrival{from{opacity:.68;transform:translateY(3px)}}
+}
+@media(prefers-reduced-motion:reduce){#briefCheck[open],#briefCheck button{animation:none;transform:none;transition:none}}
+@media(max-width:650px){
+ .brief-filters{gap:6px;margin-bottom:6px}
+ .brief-filters label,.brief-filters .brief-choices{width:100%}
+ #briefCheck .brief-filters button{flex:1;min-width:0;padding-inline:3px}
+ .brief-filters select{flex:1;font-size:16px}
+ #briefCheck .sideprints{padding:6px}
+ #briefCheck .sideprints figcaption{font-size:13px}
+}
+@media(max-width:340px){
+ #experiment #editionTools button{font-size:12px}
+ .brief-filters .brief-choices{gap:3px}
+ #experiment #editionTools button{padding-inline:0}
+}
+#briefCheck .sideprints svg{width:100%;height:min(37dvh,430px)}
 #briefCheck figcaption,#briefPrompt,#briefDecision{font-size:14px;line-height:1.5}
 #briefDecision a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--work-accent)}
 #briefCheck .proof-actions{padding-inline:0}
 @media(max-width:650px){
  .reading-goal{gap:4px}.reading-goal span{width:100%;font-size:14px}
  .reading-goal button,.brief-choices button,.brief-votes button{font-size:13px;padding:5px 8px}
- #briefCheck .sideprints svg{height:min(27dvh,59vw)}
+ #briefCheck .sideprints svg{height:min(25dvh,56vw)}
  #briefCheck .sideprints{gap:6px}
  #briefCheck .proof-actions{flex-wrap:wrap}
 }
+
+#posterContentForm #sampleNote:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:4px;grid-column:1/-1;font-size:12px;color:var(--work-muted)}
+#experiment #posterContentForm :is(#clearExample,#mobileBackCanvas){color:var(--work-accent);background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;font-size:13px;min-height:44px;padding:4px}
+#experiment #posterContentForm #mobileBackCanvas{color:var(--work-ink);font-size:14px}
+#experiment #posterContentForm :is(#clearExample,#mobileBackCanvas):hover{background:color-mix(in srgb,var(--work-accent) 7%,transparent)}

@@ -1,7 +1,10 @@
+import {withBrief} from './studio-state.js?v=5';
 import {sheet} from './proof.js?v=4';
 import {themes} from './themes.js?v=4';
-import {t} from './studies.js?v=4';
-import {posterSvg} from './experiments.js?v=4';
+import {t,valueName} from './studies.js?v=4';
+import {OPTIONS} from './engine.js?v=4';
+import {checkPaint} from './paint.js?v=4';
+import {posterSvg,createComparison} from './experiments.js?v=4';
 import {DIRECTIONS} from './studio-directions.js?v=4';
 import {artworkLayout,posterPalette} from './artwork.js?v=4';
 import {escapeXml} from './editions.js?v=4';
@@ -15,7 +18,7 @@ export function pickTheme(room,apply){
   const gallery=$('#themeProofs');
   gallery.innerHTML=items.map(({group,copy,details},i)=>{
    if(group!==$('#subjects').value)return '';
-   const variant={...room,draftContent:copy,artwork:{...room.artwork,details}};
+   const variant=withBrief(room,{copy,details});
    const ok=artworkLayout(variant,copy).ok;
    return '<button data-brief="'+i+'">'+posterSvg(variant,copy)+'<span>'+copy[0]+'</span><b>'+copy[1]+'</b>'+(!ok?'<small>'+t('需调整排版','Needs fitting')+'</small>':'')+'</button>';
   }).join('');
@@ -129,47 +132,122 @@ export function checkLayout(room,copy,apply,dirty=false){
  draw(0);
 }
 
-// A second brief is a dry run. It cannot edit a canvas or a preference unless
-// the caller explicitly accepts new copy through the normal replacement guard.
+// Each sheet is local to the open dialog. The author can compare across briefs
+// without granting a rule, changing the editor or touching the applied canvas.
 export function secondBrief(room,copy,adopt,dirty=false){
- const $=sheet('briefCheck',t('换一份文案，还会喜欢吗？','Does it work for a different brief?'),
+ const $=sheet('briefCheck',t('换份文案，还会这样选吗？','Would you choose it again?'),
   `<div class="edition-pad">
-    <div class="brief-choices"></div>
-    <div class="sideprints"><figure>${posterSvg(room,copy)}<figcaption>${t('当前作品','Current')}</figcaption></figure>
+    <div class="brief-filters">
+      <div class="brief-choices" role="group" aria-label="${t('换一份文案','Choose a brief')}"></div>
+      <label>${t('比较','Compare')}<select id="briefAxis">
+        <option value="copy">${t('原稿与新稿','Original vs. new brief')}</option>
+        <option value="typography">${t('只换字体','Typeface only')}</option>
+        <option value="colorMood">${t('只换配色','Palette only')}</option>
+        <option value="layoutDensity">${t('只换留白','Spacing only')}</option>
+      </select></label>
+    </div>
+    <div class="sideprints"><figure><div id="firstPrint"></div><figcaption id="firstOutcome"></figcaption></figure>
       <figure><div id="briefPrint"></div><figcaption id="briefOutcome"></figcaption></figure></div>
-    <p id="briefPrompt"></p>
-    <div class="brief-votes"><button data-again="yes">${t('这次也合适','Works again')}</button><button data-again="no">${t('只适合原图','Only the first')}</button></div>
+    <p id="briefPrompt" role="status"></p>
+    <div class="brief-votes">
+      <button data-again="yes">${t('这次也合适','Works again')}</button>
+      <button data-again="no">${t('只适合原图','Only the first')}</button>
+      <button data-favorite="0" hidden></button><button data-favorite="1" hidden></button>
+    </div>
     <div id="briefDecision" role="status"></div>
-    <div class="proof-actions"><button id="keepBrief">${t('保留原稿','Keep original')}</button><button id="takeBrief" class="ink-button" hidden>${t('将第二份文案放入画布','Use second brief')}</button></div></div>`);
+    <div class="proof-actions"><button id="keepBrief">${t('保留原稿','Keep original')}</button>
+      <button id="takeBrief" class="ink-button" hidden></button></div>
+  </div>`);
  const collection=themes(),dialog=$('#keepBrief').closest('dialog');
  const indices=[0,17,8,4].filter(i=>collection[i].copy[1]!==copy[1]).slice(0,3);
  $('.brief-choices').innerHTML=indices.map(i=>`<button data-brief="${i}">${escapeXml(collection[i].copy[0])}</button>`).join('');
- let chosen=0;
- function draw(i){
+ const votes=new Map();
+ const label=(axis,value)=>valueName(value,OPTIONS[axis][value]);
+ let chosen=indices[0],epoch=0,choice=null;
+ const stamp=(axis,index)=>axis+'/'+index;
+ const prompt=msg=>$('#briefPrompt').textContent=(dirty?t('未应用的编辑仍在原处。','Your draft is safe. '):'')+msg;
+ function recap(axis){
+  const results=indices.filter(i=>votes.has(stamp(axis,i))).map(i=>[collection[i].copy[0],votes.get(stamp(axis,i))]);
+  const reason=$('#briefDecision');
+  if(!results.length){reason.textContent='';return;}
+  const names=results.map(([kind,value])=>kind+' · '+label(axis,value)).join('　/　');
+  const note=results.length<2?t('再换一份文案试试。','Now try another brief.'):
+   new Set(results.map(([,v])=>v)).size>1?t('不同文案选得不同，建议分开用。','Different choices. Keep them separate.'):
+   t('这几份文案的选择一致。','Same choice in these briefs.');
+  reason.textContent=names+'　'+note+t('本轮试选不写入偏好。',' Nothing saved to preferences.');
+ }
+ function pick(button){
+  const axis=$('#briefAxis').value;
+  for(const b of $('.brief-votes').children)b.setAttribute('aria-pressed',String(b===button));
+  const accept=$('#takeBrief');
+  if(axis==='copy'){
+   const ok=button.dataset.again==='yes';
+   choice=ok?{starter:collection[chosen]}:null;
+   const reason=ok?t('可以把右边这份文案放入画布。','You can use the new copy.'):
+    t('保留原稿，或只换一项看看差异。','Keep your original or compare one attribute.');
+   $('#briefDecision').innerHTML=`<p>${reason} ${t('没有新增偏好。','No rule saved.')}</p><a href="/studio/script/">${t('换成剧本台词，作者怎样拒绝一次修改？','How can a writer reject an edit?')} ↗</a>`;
+   accept.textContent=t('使用右侧文案','Use new copy');
+  }else{
+   const value=button.dataset.favorite;
+   votes.set(stamp(axis,chosen),value);
+   choice={starter:collection[chosen],axis,value};
+   accept.textContent=t('将 '+button.dataset.side+' 稿放入画布','Use version '+button.dataset.side);
+   recap(axis);
+  }
+  accept.hidden=!choice;
+ }
+ async function draw(i){
   chosen=i;
-  const starter=collection[i],view={...room,artwork:{...room.artwork,details:starter.details}};
-  const layout=artworkLayout(view,starter.copy);
+  const frame=++epoch,axis=$('#briefAxis').value;
+  const starter=collection[i],view=withBrief(room,starter);
+  const compared=axis!=='copy';
+  const pair=compared?createComparison(view,axis):null;
+  const views=compared?pair.variants.map(canvas=>({...view,canvas})):[room,view];
+  const copies=compared?[starter.copy,starter.copy]:[copy,starter.copy];
+  const svgs=views.map((v,n)=>posterSvg(v,copies[n]));
   for(const b of $('.brief-choices').children)b.setAttribute('aria-pressed',String(Number(b.dataset.brief)===i));
-  $('#briefPrint').innerHTML=posterSvg(view,starter.copy);
-  $('#briefOutcome').textContent=layout.ok?t('沿用构图和排版','Same composition and type'):t('文字放不下，请换一份试','Text overflows. Try another brief.');
-  $('#briefPrompt').textContent=(dirty?t('未应用的编辑仍在原处。','Your unapplied edits are safe. '):'')+
-    (i===17?t('找一下活动时间。沿用这套版式，读者能快速找到日期吗？','Can you still find the talk date at a glance?'):
-    t('构图、字号设置和主图沿用。换个标题，你第一眼先看到什么？','Same style, type settings and image. Where does your eye land now?'));
-  $('#briefDecision').replaceChildren();$('#takeBrief').hidden=true;
-  for(const b of $('.brief-votes').children){b.setAttribute('aria-pressed','false');b.hidden=!layout.ok;}
+  choice=null;
+  $('#takeBrief').hidden=true;
+  $('#briefDecision').replaceChildren();
+  for(const b of $('.brief-votes').children){b.hidden=true;b.setAttribute('aria-pressed','false');}
+  $('#firstPrint').innerHTML=svgs[0];
+  $('#briefPrint').innerHTML=svgs[1];
+  $('#firstOutcome').textContent=compared?'A　'+label(axis,views[0].canvas[axis]):t('当前作品','Current');
+  $('#briefOutcome').textContent=compared?'B　'+label(axis,views[1].canvas[axis]):t('沿用构图和排版','Same composition and type');
+  if(!views.every((v,n)=>artworkLayout(v,copies[n]).ok)){
+   prompt(t('有一张文字放不下，请换份文案或调整排版。','Text overflows. Try another brief or adjust the layout.'));
+   return;
+  }
+  if(!compared){
+   prompt(i===17?t('产品分享会在几点？扫一眼右侧海报，能找到时间吗？','Can you find the time of the talk at a glance?'):
+    t('构图和主图沿用。换个标题，你第一眼先看到什么？','Same layout and image. Where does your eye land now?'));
+   for(const b of dialog.querySelectorAll('[data-again]'))b.hidden=false;
+   return;
+  }
+  prompt(t('正在核对两张画面…','Checking both prints…'));
+  const state=await checkPaint(svgs);
+  if(frame!==epoch||!dialog.open)return;
+  if(state!=='different'){
+   prompt(t('无法看出明确差异，请换一项再试。','No clear difference. Try another attribute.'));
+   return;
+  }
+  prompt(t('两张使用同一份新文案。A 沿用原稿设置，你更想留下哪张？','Same new copy. A keeps your original settings. Which works better?'));
+  recap(axis);
+  for(const [n,b] of dialog.querySelectorAll('[data-favorite]').entries()){
+   const value=views[n].canvas[axis];
+   b.dataset.favorite=value;
+   b.dataset.side=n?'B':'A';
+   b.textContent=t('选 ','Choose ')+b.dataset.side+' · '+label(axis,value);
+   b.hidden=false;
+   if(votes.get(stamp(axis,i))===value)pick(b);
+  }
  }
  $('.brief-choices').onclick=e=>{if(e.target.dataset.brief)draw(Number(e.target.dataset.brief));};
- $('.brief-votes').onclick=e=>{
-  const v=e.target.dataset.again;if(!v)return;
-  for(const b of $('.brief-votes').children)b.setAttribute('aria-pressed',String(b.dataset.again===v));
-  $('#takeBrief').hidden=v!=='yes';
-  const reason=v==='yes'?t('这两个主题里都成立。换成别的用途，仍由你决定。','Both briefs worked. Other uses are still up to you.'):
-    t('这份偏爱可能和题材有关，先留在原图里。','This preference may depend on the brief. Keep it with the original.');
-  $('#briefDecision').innerHTML=`<p>${reason} ${t('没有新增偏好。','No rule saved.')}</p><a href="/studio/script/">${t('换成剧本台词，作者怎样拒绝一次修改？','How can a writer reject an edit?')} ↗</a>`;
- };
+ $('#briefAxis').onchange=()=>draw(chosen);
+ $('.brief-votes').onclick=e=>{if(e.target.matches('button:not([hidden])'))pick(e.target);};
  $('#keepBrief').onclick=()=>dialog.close();
- $('#takeBrief').onclick=()=>{if(adopt(collection[chosen]))dialog.close();};
- draw(indices[0]);
+ $('#takeBrief').onclick=()=>{if(choice&&adopt(choice.starter,choice.axis,choice.value))dialog.close();};
+ draw(chosen);
 }
 
 // Guides stay in the dialog DOM. The artwork renderer and exported bytes are untouched.

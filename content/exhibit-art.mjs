@@ -1,4 +1,4 @@
-import {perHundred} from '../assets/preview-entry.mjs';
+import {bundleStart,perHundred} from '../assets/preview-entry.mjs';
 import {menuTrial} from '../assets/menu-try.mjs';
 import fs from 'node:fs';
 import {escapeHtml as escape} from '../assets/project-cards.mjs';
@@ -27,9 +27,9 @@ function posterPair() {
   return `<span class="print-pair"><span>${make('deconstructed')}</span><span>${make('swiss')}</span></span>`;
 }
 function receipt() {
-  const c = bundleFixture.candidate, threshold = breakEvenAdoption(c).rate, rate = .05;
+  const c = bundleFixture.candidate, threshold = breakEvenAdoption(c).rate, rate = bundleStart;
   const result = simulateOne({...c, adoption:rate});
-  return `<span class="print-receipt"><small>${label('可乐 ＋ 鸡腿饭', 'Cola + chicken rice')}<b>¥${c.bundleP.toFixed(2)}</b></small><strong>${(threshold*100).toFixed(1)}<i>%</i></strong><span class="paper-caption">${label('模型平衡采纳率', 'Break-even adoption')}</span><span class="paper-total"><span>${label('采纳率 5% · 净增毛利 / 百单', 'At 5% adoption · net per 100')}</span><b>−¥${perHundred(result.marginLift)}</b></span></span>`;
+  return `<span class="print-receipt"><small>${label('可乐 ＋ 鸡腿饭', 'Cola + chicken rice')}<b>¥${c.bundleP.toFixed(2)}</b></small><strong>${(threshold*100).toFixed(1)}<i>%</i></strong><span class="paper-caption">${label('模型平衡采纳率', 'Break-even adoption')}</span><span class="paper-total"><span>${label(`采纳率 ${rate*100}% · 净增毛利 / 百单`, `At ${rate*100}% adoption · net per 100`)}</span><b>${result.marginLift>=0?'+':'−'}¥${perHundred(result.marginLift)}</b></span></span>`;
 }
 function policyFile() {
   const citation = ragDefault.citations[0], value = ragDefault.facts[0].value;

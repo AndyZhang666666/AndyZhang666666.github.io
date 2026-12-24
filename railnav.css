@@ -4,7 +4,7 @@
 
 .railnav {
   position: fixed;
-  right: clamp(0.75rem, 2.2vw, 1.75rem);
+  right: clamp(6px, calc((100vw - 1440px) / 2), 28px);
   top: 50%;
   transform: translateY(-50%);
   z-index: 40;
@@ -20,6 +20,10 @@
 
 .railnav.ready {
   opacity: 1;
+  pointer-events: none;
+}
+
+.railnav.ready:not(.at-top) .rail-item {
   pointer-events: auto;
 }
 
@@ -35,7 +39,9 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0.625rem;
-  height: 22px;
+  /* Keep the hit box inside the outer margin even when English labels grow. */
+  width: 42px;
+  height: 24px;
   padding: 0 0.125rem;
   background: none;
   border: 0;
@@ -48,6 +54,7 @@
 /* 刻度线：默认短，激活变长 */
 .rail-tick {
   display: block;
+  flex: none;
   width: 14px;
   height: 1px;
   background: rgba(var(--fg-rgb), 0.28);
@@ -70,6 +77,9 @@
 
 /* 标签：默认收起，hover 或激活时滑出 */
 .rail-label {
+  position: absolute;
+  right: calc(100% + 2px);
+  pointer-events: none;
   font-family: var(--font-mono);
   font-size: 0.625rem;
   letter-spacing: 0.14em;
@@ -111,6 +121,19 @@
   outline: 1px solid var(--accent);
   outline-offset: 3px;
   border-radius: 3px;
+}
+
+/* In a narrow gutter only the tick stays visible. Reveal one preview on intent. */
+@media (max-width: 1610px) {
+  .railnav.ready .rail-label { opacity: 0; }
+  .railnav.ready .rail-item:is(:hover,:focus-visible) .rail-label {
+    opacity: 1;
+    transform: none;
+    color: var(--fg);
+    background: var(--bg-0);
+    padding: 4px 7px;
+    box-shadow: 0 1px 5px rgba(var(--fg-rgb), .08);
+  }
 }
 
 /* 浅色主题：刻度对比度补偿 */

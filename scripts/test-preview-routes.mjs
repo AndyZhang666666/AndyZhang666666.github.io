@@ -41,3 +41,18 @@ for(const tour of ['strategy','ai','growth']){
  assert.equal(withoutPresentationQuery(shared),'https://example.test/?track=search#selected');
 }
 console.log('PASS: five public preview handoffs, signed per-100 results, search counterexample and tour exit');
+
+const {centCheck}=await import('../assets/demo-preview/cent-check.mjs');
+const defaultRate=Number(fields('bundles').adoption);
+assert.equal(defaultRate,.25);
+const result=centCheck({net:simulateOne({...candidate,adoption:defaultRate})});
+assert.equal(result.flips,true);
+assert.equal((result.before*100).toFixed(2),'0.44');
+assert.equal((result.after*100).toFixed(2),'-0.56');
+assert.equal(fields('bundles',24.9/100).adoption,'0.249');
+assert.equal(centCheck(null),null);
+for (const file of ['index.html','works/index.html','cases/bundles/index.html']) {
+ const page=fs.readFileSync(file,'utf8');
+ assert.ok(page.includes(previewURL('bundles').replaceAll('&','&amp;')),file);
+}
+console.log('PASS: case, previews and handoff share a 25% receipt and independent handling stress');

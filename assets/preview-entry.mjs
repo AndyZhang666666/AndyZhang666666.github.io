@@ -1,4 +1,5 @@
 // Only public example choices cross applications. Never pass text or saved decisions.
+export const bundleStart = 0.25;
 export const trialScopes=Object.freeze({
  present:{date:'2026-10-28',snapshot:'baseline'},historic:{date:'2026-06-30',snapshot:'baseline'},
  revised:{date:'2026-10-28',snapshot:'revised'},before:{date:'2020-01-01',snapshot:'baseline'}
@@ -8,8 +9,8 @@ export function previewURL(id,choice){
   case 'taste':return '/tasteroom/?direction='+(['swiss','deconstructed','editorial','bauhaus','japanese','risograph'].includes(choice)?choice:'swiss');
   case 'trust':return '/llm-output-eval/?v=1&sample=e06&dimension=structure'+(['supported','unsupported','needs_context'].includes(choice)?'&viewpoint='+choice:'');
   case 'bundles':{
-   const rate=Number.isFinite(choice)&&choice>=0&&choice<=1?choice:.05;
-   return '/bundle-lab/simulate/?v=1&sample=cola-rice&adoption='+rate+'&discount=0.12';
+   const rate=Number.isFinite(choice)&&choice>=0&&choice<=1?choice:bundleStart;
+   return '/bundle-lab/simulate/?v=1&sample=cola-rice&adoption='+Number(rate.toFixed(6))+'&discount=0.12';
   }
   case 'rag':{
    const p=Object.hasOwn(trialScopes,choice)?trialScopes[choice]:trialScopes.present;
