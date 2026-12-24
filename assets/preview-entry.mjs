@@ -17,6 +17,14 @@ export function previewURL(id,choice){
    return '/rag-lab/?v=1&sample=monitor&role=employee&date='+p.date+'&snapshot='+p.snapshot;
   }
   case 'first-flight':return choice==='scoped'?'/first-flight/?v=1&sample=paper&claim=scoped&crop=clipped&audience=all':'/first-flight/';
+  case 'next-screen':{
+   const input=typeof choice==='string'&&choice!=='original'
+    ? {scenario:'weekend',choice,day:'today'} : choice;
+   if(!input||!['weekend','regular'].includes(input.scenario)||
+      !['excludeWatch','pauseTopic','muteAuthor','original'].includes(input.choice)||
+      !['today','tomorrow'].includes(input.day))return '/next-screen/';
+   return '/next-screen/?'+new URLSearchParams({v:'1',scene:input.scenario,choice:input.choice,day:input.day});
+  }
   case 'menu':return '/studio/menu/?v=1&sample=wrap&baseline=alias&candidate=wide&expand=1&popular='+(choice===false?'0':'1')+'&extra=0#rule-lab';
   default:throw Error('Unknown exhibit');
  }

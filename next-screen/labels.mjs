@@ -1,4 +1,7 @@
 export const labels = {
+  edition: ['推荐实验　/　模拟数据','Feed lab  /  Sample data'],
+  tryPolicy: ['自己定规则 ↓','Set your own rules ↓'],
+  share: ['复制对照链接 ↗','Copy feed link ↗'],
   back: ['返回作品卡','Project card'],
   help: ['玩法与规则','Guide'],
   question: ['看完了，\n就得接着看？','Watched it.\nWant more?'],
@@ -6,12 +9,12 @@ export const labels = {
   pauseTopic: ['今天看够了','Enough camping for today'],
   muteAuthor: ['不想看这个作者','Hide this creator'],
   today: ['今天','Today'], tomorrow: ['明天','Tomorrow'], undo: ['撤销','Undo'],
-  history: ['换一份兴趣历史','Try a different history'],
-  weekend: ['偶尔露营','Occasional camper'], regular: ['平时就常看','Already a camper'],
-  receipt: ['我的推荐说明','My feed preferences'],
+  history: ['同样的反馈，两种观看历史','Same feedback, different histories'],
+  weekend: ['偶尔看','Sometimes'], regular: ['经常看','Often'],
+  receipt: ['导出我的推荐对照','Export my comparison'],
   start: ['先选一个理由，再生成说明','Choose a reason to get your summary'],
   copy: ['复制说明','Copy summary'], save: ['下载 Markdown','Download Markdown'],
-  reset: ['重新开始','Start over'], method: ['设计过程','Design process'],
+  reset: ['恢复原屏','Reset feed'], method: ['设计过程','Design process'],
   sample: ['示例内容 · 本地排序','Sample posts · Ranked locally'],
   premise: ['一条完播，三种意思','One watch can mean three things'],
   problem: ['替朋友做功课的人，周末也可能喜欢露营。若只给一个“不感兴趣”，人们很难知道会少看一条、一个题材，还是一位作者的所有作品。','You can research tents for a friend and still enjoy camping. A single “Not interested” leaves you guessing whether it will affect one post, an entire topic or everything by a creator.'],
@@ -24,5 +27,5 @@ export const labels = {
   play: ['选一个理由，点图片或移出的编号查原因。再切到明天，或换一份历史。每次只试一个理由，和同一份历史的原屏比较。','Pick one reason. Open a picture or a removed number to see why it moved. Try tomorrow or switch histories. Each reason starts from the original feed for that history.'],
   limit: ['两个模拟日共用同一批内容和一次完播。仅在本页比较，不保存选择，也不代表任何平台的真实算法。','Both simulated days share the same posts and watch. Choices stay in this tab. This example does not reproduce any platform’s ranking system.'],
   settings: ['外观','Appearance'], motion: ['减少动态效果','Reduce motion'],
-  frost: ['霜白','Frost'], copper: ['暖铜','Copper'], mist: ['薄雾','Mist'], indigo: ['靛蓝','Indigo']
+  frost: ['象牙纸','Ivory'], copper: ['深海','Deep sea'], mist: ['赤砂','Red sand'], indigo: ['苔原','Tundra']
 };

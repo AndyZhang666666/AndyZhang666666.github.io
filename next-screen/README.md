@@ -19,6 +19,20 @@ You finished a camping guide for a friend. Should half your feed now be camping?
 
 Post 01 falls from 101 to 91 points and still ranks third in the first example. Post 02 slips to eighth while 07 rises from seventh to fifth. All three camping posts survive in the second example. Hiding Three in the Woods also removes post 04, a photograph. Only the topic pause expires tomorrow.
 
+## 让一条音乐进来，要让哪条露营退出？
+
+[试调推荐规则](https://andyzhang666666.github.io/next-screen/#policy) · [策略实现](policy-model.mjs) · [对照与边界测试](tests/policy.test.mjs)
+
+先在上半页感受一次反馈，再到下半页设计分发规则。下半页只沿用观看历史，从原始完播重新开始。切换历史只改变展示视角。两组接收相同的后续动作，最多六步。试着先收藏再过一天，然后调低隔天保留比例。
+
+默认试验组把同类限制为两条。两份历史里，第 05 条露营都让位给第 07 条音乐，题材都从四种增至五种。偶尔看的人损失 3 个模拟分，常看的损失 15 分。这里比较的是 **同一个 B 组加上限前后的入选总分**。不能用两套不同的打分公式直接相减，也不能从这个分差推出真实满意度。
+
+选出想先测试的人群，下载包含两组参数、动作、入选明细、反事实结果与验证建议的 Markdown。新操作或规则变化会清除旧提案。上半页的对照链接只分享那次反馈和观看历史，不会将试验选择或个人信息带入链接。
+
+![两种兴趣历史下的题材覆盖与限额代价](screens/policy.webp)
+
+[Try the policy desk](https://andyzhang666666.github.io/next-screen/?lang=en#policy). Run the same actions with two rules. Both viewers gain one topic with a two-post cap, but the score cost is 3 for one viewer and 15 for the other. The comparison uses B's own scores with and without its cap. Pick a pilot audience and download the evidence and a proposed test. No real experiment is run.
+
 ## 排序与边界 / Ranking and limits
 
 - `scenes.mjs` 提供两份虚构历史、九条作品、八位作者和一次完播。`rank.mjs` 按资格、历史分加同题材 10 分、同分按编号升序取前六。代查只取消加分。比较时始终用当前历史的原屏。
@@ -45,6 +59,7 @@ python3 -m http.server 0 --bind 127.0.0.1
 ```sh
 node --test next-screen/tests/*.test.mjs
 node next-screen/tests/browser.mjs http://127.0.0.1:PORT
+node next-screen/tests/exhibit-browser.mjs http://127.0.0.1:PORT
 ```
 
 ## 首版变更 / Initial release

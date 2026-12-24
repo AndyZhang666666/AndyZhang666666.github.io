@@ -498,5 +498,29 @@ export const inventory = [
       "Campaign setup",
       "Ad incrementality"
     ]
+  },
+  {
+    "id": "next-screen",
+    "name": [
+      "下一屏",
+      "The Next Six"
+    ],
+    "title": [
+      "替朋友看完一条短片，试着只撤回这次观看的影响。",
+      "Set aside a video you watched for a friend without losing your earlier interests."
+    ],
+    "url": "/next-screen/",
+    "method": "/next-screen/#method",
+    "group": "main",
+    "tags": [
+      "推荐纠偏",
+      "信息流",
+      "内容分发"
+    ],
+    "tagsEn": [
+      "Recommender feedback",
+      "Feed ranking",
+      "Content recommendations"
+    ]
   }
 ];

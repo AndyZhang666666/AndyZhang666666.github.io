@@ -10,6 +10,7 @@ const actions = {
   bundle: ['每单多花 1 分钱，套餐还能赚钱吗？','Add ¥0.01 per order. Does the bundle still earn more?'],
   'rag-lab': ['换一个生效日期，查出能引用的条款。','Change the effective date and check which clause applies.'],
   'scene-revision': ['推迟揭晓，找出台词里提前泄露的信息。','Delay a reveal and catch lines that give it away.'],
+  'next-screen': ['替朋友看完一条短片，试着只撤回这次观看的影响。','Set aside a video you watched for a friend without losing your earlier interests.'],
   'menu-search': ['搜鸡肉卷，试着让菜名比销量更重要。','Search for chicken. Let intent outrank popularity.'],
   'generation-quote': ['让一个镜头生成失败，查清实际扣了多少积分。','Fail a shot and reconcile the credits actually charged.'],
   'agent-bench': ['回执丢失，怎样向客户交代这笔操作？','What can you tell a customer when a receipt goes missing?'],
@@ -42,10 +43,10 @@ export function topicFor(p) {
   return p.category === 'personal' ? 'life' : (Object.hasOwn(topics,p.category) ? p.category : 'other');
 }
 // A project is counted once in the archive, even when several teams can use it.
-const secondary={taste:['creation','ai'],'scene-revision':['creation'],'generation-quote':['creation'],'menu-search':['ai'],fde:['ai'],content:['growth']};
+const secondary={taste:['creation','ai'],'scene-revision':['creation'],'generation-quote':['creation'],'menu-search':['ai'],'next-screen':['life'],fde:['ai'],content:['growth']};
 export function topicsFor(p){return [topicFor(p),...(secondary[p.id]||[])];}
 export function orderedProjects(projects) {
-  const first=['taste','eval','menu-search','bundle','rag-lab'], poker=['squid-lab','poker-ev','bankroll','poker-quiz'];
+  const first=['taste','eval','next-screen','bundle','rag-lab','first-flight','menu-search'], poker=['squid-lab','poker-ev','bankroll','poker-quiz'];
   const rank=p=>p.id==='decision-lab'?-1:first.includes(p.id)?first.indexOf(p.id):p.group==='poker'?100+(poker.includes(p.id)?poker.indexOf(p.id):poker.length):p.group==='cases'?80:20;
   return [...projects].sort((a,b)=>rank(a)-rank(b));
 }
@@ -67,10 +68,10 @@ export function directoryPage(projects) {
   const stats=['main','cases','poker'].map(key=>projects.filter(p=>p.group===key).length);
   const filterLinks=Object.entries(choices).map(([key,name])=>`<a href="/works/${key==='all'?'':'?topic='+key}#catalog" data-filter="${key}">${text(...name)}</a>`).join('');
   const filterOptions=Object.entries(choices).map(([key,[zh,en]])=>`<option value="${key}" data-zh="${e(zh)}" data-en="${e(en)}">${e(zh)}</option>`).join('');
-  return `<!doctype html><html lang="zh-CN" data-palette="frost"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>作品集 · 张千羽 / Andy Zhang</title><meta name="description" content="体验精选产品，按任务查阅张千羽的产品实验、实践案例与德州工具。"><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/assets/personal-art-direction.css"><link rel="stylesheet" href="/assets/demo-showcase.css"><link rel="stylesheet" href="/assets/exhibition.css"><link rel="stylesheet" href="/assets/works.css"><link rel="stylesheet" href="/assets/print-exhibits.css?v=20261224-flight"><link rel="stylesheet" href="/assets/decision-studio.css"><script src="/assets/work-preferences.js"></script></head>
+  return `<!doctype html><html lang="zh-CN" data-palette="frost"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>作品集 · 张千羽 / Andy Zhang</title><meta name="description" content="体验精选产品，按任务查阅张千羽的产品实验、实践案例与德州工具。"><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/assets/personal-art-direction.css"><link rel="stylesheet" href="/assets/demo-showcase.css"><link rel="stylesheet" href="/assets/exhibition.css"><link rel="stylesheet" href="/assets/works.css"><link rel="stylesheet" href="/assets/print-exhibits.css?v=20261224-next2"><link rel="stylesheet" href="/assets/decision-studio.css"><script src="/assets/work-preferences.js"></script></head>
   <body class="work-page"><a class="work-skip" href="#catalog">${text('跳至全部作品','Skip to all works')}</a><header class="work-bar"><a class="work-signature" href="/">${text('张千羽','Andy Zhang')}</a><a href="/#jd">${text('按任务找作品','Find by task')}</a><label class="palette-field">${text('配色','Palette')}<select id="workPalette" aria-label="配色 / Palette"><option value="frost">象牙纸</option><option value="copper">深海</option><option value="mist">赤砂</option><option value="indigo">苔原</option></select></label><button id="workLanguage" type="button" aria-label="切换语言 / Switch language">EN</button></header>
   <main class="work-index">${renderSelected({projects},{directory:true})}<section id="catalog" aria-labelledby="catalogTitle"><header class="catalog-heading"><div><h2 id="catalogTitle">${text('全部作品','All work')}</h2><p>${text(`${stats[0]} 件产品实验 · ${stats[1]} 篇实践案例 · ${stats[2]} 件德州工具`,`${stats[0]} product experiments · ${stats[1]} case studies · ${stats[2]} poker tools`)}</p></div><a href="#selected">${text('回到精选','Back to featured work')} ↑</a></header>
   <nav class="work-filters" aria-label="作品分类 / Filter work"><label for="topicChoice">${text('分类','Topic')}</label><select id="topicChoice">${filterOptions}</select><div class="topic-links">${filterLinks}</div><output id="workCount" aria-live="polite">${projects.length}</output></nav>
   <div id="work-list">${ordered.map((p,i)=>workRow(p,i,{text,taskFor,topicFor,details,topicsFor,topicName:choices[topicFor(p)]})).join('\n')}</div></section><noscript><style>.work-filters{display:none}</style></noscript></main>
-  <dialog id="full-proof" aria-label="界面原图 / Full image"><form method="dialog"><button autofocus>${text('关闭原图','Close image')} ×</button></form><img alt=""><p class="zoom-error" hidden>${text('原图暂未载入','Image unavailable')}</p></dialog><script type="module" src="/assets/demo-showcase.mjs?v=20261224-flight"></script><script type="module" src="/assets/work-directory.mjs?v=20261224-entries"></script></body></html>`;
+  <dialog id="full-proof" aria-label="界面原图 / Full image"><form method="dialog"><button autofocus>${text('关闭原图','Close image')} ×</button></form><img alt=""><p class="zoom-error" hidden>${text('原图暂未载入','Image unavailable')}</p></dialog><script type="module" src="/assets/demo-showcase.mjs?v=20261224-next2"></script><script type="module" src="/assets/work-directory.mjs?v=20261224-next2"></script></body></html>`;
 }

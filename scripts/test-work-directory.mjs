@@ -47,7 +47,7 @@ const tallies={};for(const p of data.projects){
   assert.ok(row.includes(taskFor(p)[0]));assert.ok(row.includes('<details'));
   if(p.group==='cases')assert.ok(!row.includes('data-zh="打开工具"'));
 }
-for(const [topic,count] of Object.entries({ai:5,life:5,practice:3,poker:4,growth:4,strategy:1}))assert.ok(tallies[topic]>=count);
+for(const [topic,count] of Object.entries({ai:5,life:5,practice:3,poker:4,growth:4,strategy:2}))assert.ok(tallies[topic]>=count);
 for(const s of selected)assert.ok(!home.match(new RegExp('id="project-'+s.project+'"')));
 assert.deepEqual(lookup('扑克筹码管理模拟器').items[0].task.url,'/poker-bankroll-sim/');
 assert.ok(lookup('套餐毛利').items.some(({task})=>task.url==='/bundle-lab/simulate/'));
@@ -58,8 +58,8 @@ console.log('Directory verified against the published homepage, the '+data.proje
 
 // Both pages carry the same sheets. Four open directly in each role order.
 for(const html of [home,page]){
-  assert.deepEqual([...html.matchAll(/<details class="print-sheet"[^>]+data-sheet="([^"]+)"/g)].map(m=>m[1]),['taste','trust','menu','bundles','rag','first-flight']);
-  assert.deepEqual([...html.matchAll(/data-route-card="([^"]+)"( hidden)?>/g)].filter(m=>!m[2]).map(m=>m[1]),['taste','trust','menu','bundles']);
+  assert.deepEqual([...html.matchAll(/<details class="print-sheet"[^>]+data-sheet="([^"]+)"/g)].map(m=>m[1]),['taste','trust','next-screen','bundles','rag','menu','first-flight']);
+  assert.deepEqual([...html.matchAll(/data-route-card="([^"]+)"( hidden)?>/g)].filter(m=>!m[2]).map(m=>m[1]),['taste','trust','next-screen','bundles']);
   const ad=html.match(/<article id="selected-panel-first-flight"[^]*?<\/article>/)[0];
   assert.ok(ad.includes('href="/first-flight/#method"'));
   assert.ok(ad.includes('href="https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/first-flight"'));
@@ -75,6 +75,19 @@ assert.ok(proof.includes('data-topic="growth"'));
 assert.deepEqual([...proof.matchAll(/data-src="([^"]+)"/g)].map(m=>m[1]),['/first-flight/art/proof.jpg','/first-flight/art/ledger.jpg']);
 assert.ok(!page.includes('id="desktop-proof"'));
 assert.equal((page.match(/<details class="work-drawer"/g)||[]).length,data.projects.length);
+const feedRow=page.match(/<article id="project-next-screen"[^]*?<\/article>/)[0];
+assert.ok(feedRow.includes('data-topic="strategy" data-topics="strategy life"'));
+assert.ok(feedRow.includes('data-en="Adjust this feed"'));
+assert.deepEqual([...feedRow.matchAll(/<img data-src="([^"]+)"/g)].map(m=>m[1]),[
+  '/next-screen/screens/weekend.webp','/next-screen/screens/regular.webp','/next-screen/screens/policy.webp'
+]);
+assert.ok(feedRow.includes('href="/next-screen/#policy"'));
+for(const url of ['/next-screen/','/next-screen/#method','https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/next-screen']){
+  assert.ok(feedRow.includes('href="'+url+'"'),url);
+  assert.ok(home.includes('href="'+url+'"'),url);
+}
+assert.deepEqual([...page.matchAll(/<article id="project-([^"]+)"/g)].slice(0,8).map(row=>row[1]),
+  ['decision-lab','taste','eval','next-screen','bundle','rag-lab','first-flight','menu-search']);
 const bundleRow=page.match(/<article id="project-bundle"[^]*?<\/article>/)[0];
 assert.equal((bundleRow.match(/class="reel-frame"/g)||[]).length,4);
 assert.ok(bundleRow.includes('/assets/work/paths/bundle.jpg'));

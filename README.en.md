@@ -2,6 +2,14 @@
 
 [Live portfolio](https://andyzhang666666.github.io/?lang=en) · [中文](README.md) · [GitHub profile](https://github.com/AndyZhang666666) · [Project index](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.en.md)
 
+[Featured work](https://andyzhang666666.github.io/?lang=en#selected) · TasteRoom · Eval Lab · The Next Six · Bundle Lab
+
+**Should one camping video change half your feed?**
+
+[Adjust the next six](https://andyzhang666666.github.io/next-screen/?lang=en) · [Try a ranking rule](https://andyzhang666666.github.io/next-screen/?lang=en#policy) · [Methods and examples](next-screen/)
+
+Remove one watch from two fictional histories. One viewer keeps a single camping post, the other keeps three. Set a cap and see which posts make room for discovery.
+
 **The ticket update timed out. Should the agent submit it again?**\
 [Replay the missing receipt](https://andyzhang666666.github.io/agent-bench/?lang=en) · [Python & SQLite](agent-bench/backend/) · [Grader](agent-bench/backend/grading.py) · [Recovery tests](agent-bench/tests/test_recovery_grading.py)
 
@@ -24,12 +32,13 @@ Pick an offer, then ask your future manager who gets to set product direction in
 
 ## More tools in this repository
 
+- [Before You Boost](https://andyzhang666666.github.io/first-flight/?lang=en) · Compare the ad with checkout and inspect a control group before deciding on more spend. [Source](first-flight/)
 - [Revise a scene](https://andyzhang666666.github.io/studio/script/?lang=en) · Move a reveal and fix the lines that give it away. [Design choice](studio/README.en.md#writer-control) · [Source](studio/script/)
 - [Production credits](https://andyzhang666666.github.io/studio/credits/?lang=en) · Reconcile a failed shot with the balance after a retry. [Source](studio/credits/)
 - [TasteRoom](https://andyzhang666666.github.io/tasteroom/?lang=en) · Compare layouts before deciding which preferences to keep. [Source](tasteroom/)
 - [Suibianju](https://andyzhang666666.github.io/suibianju/?lang=en) · Try changing a budget without committing the group. [Source](suibianju/)
 
-[Studio downloads](studio/README.en.md) · [23 works in the catalog](https://andyzhang666666.github.io/works/?lang=en#catalog)
+[Studio downloads](studio/README.en.md) · [25 works in the catalog](https://andyzhang666666.github.io/works/?lang=en#catalog)
 
 [Three role-specific résumés (Chinese PDFs)](https://andyzhang666666.github.io/?lang=en#resumes) · [Find work by task](https://andyzhang666666.github.io/?lang=en#jd)
 

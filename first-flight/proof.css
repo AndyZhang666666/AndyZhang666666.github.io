@@ -59,7 +59,7 @@ nav { justify-self:end; gap:8px }
 .progress li+li:before { content:""; width:clamp(18px,3vw,40px); height:1px; background:var(--line); margin:0 10px 0 19px }
 .progress li span { font-size:13px; width:24px; height:24px; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center }
 .progress [aria-current],.done { color:var(--green); font-weight:680 }
-[aria-current] span { color:var(--on); background:var(--green) }
+.progress [aria-current] span { color:var(--on); background:var(--green) }
 .progress small { gap:6px }
 .board {
   display:grid; grid-template-columns:44% 56%; background:var(--paper);
@@ -117,6 +117,7 @@ mark { color:inherit; background:none }
 .issue.current,.issue:not(.fixed):hover { background:color-mix(in srgb,var(--danger) 5%,var(--paper)); border-color:color-mix(in srgb,var(--danger) 54%,transparent) }
 .issue .flag { color:var(--danger); font-size:13px; font-weight:650; gap:5px }
 .fixed .flag,.undo { color:var(--green) }
+.inspect { color:var(--green); font-size:13px; font-weight:650 }
 .undo { font-size:13px; text-decoration:underline; text-underline-offset:4px }
 .diff { padding:10px 13px; background:var(--touch); margin-bottom:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; border-radius:8px }
 .diff del { color:var(--danger) }
@@ -173,6 +174,22 @@ textarea { width:100%; border:1px solid var(--line); padding:12px; border-radius
   .inspection { padding-block:18px }
   .plan { gap:10px }
   .budget input { width:64px }
+}
+/* Keep the proof, actual price and first edit in one frame on laptops. */
+@media (min-width:741px) and (max-height:850px) {
+  .shell { min-height:56px }
+  .progress { min-height:53px }
+  .proof .mat { padding-block:12px 20px }
+  .proof .mount { grid-template-columns:min(90%,clamp(210px,34vh,290px)) }
+  .landing { padding-block:13px }
+  .item { margin-top:8px }
+  .item img { width:80px; height:80px }
+  .inspection { padding-block:14px }
+  .inspection h1 { margin-block:5px 10px }
+  .issue { padding-block:7px; min-height:44px }
+  .plan { margin-block:12px 9px }
+  .advice { padding-block:7px }
+  .inspection .actions { padding-top:13px }
 }
 @media (max-width:740px) {
   :root { --edge:15px }
@@ -250,10 +267,27 @@ textarea { width:100%; border:1px solid var(--line); padding:12px; border-radius
   .inspection { padding-inline:11px }
   .item b { font-size:14px }
   .issue { gap:6px; font-size:13px }
+  .inspect { font-size:12px }
   .plan { gap:4px }
   .budget input { width:51px }
   .inspection .actions { flex-direction:column; align-items:stretch }
   .inspection .primary { width:100% }
+}
+@media (max-width:740px) and (max-height:750px) {
+  .shell { min-height:48px }
+  .progress { padding-block:5px }
+  .proof .mat { padding-block:4px 11px }
+  .proof .mat .bar { padding-bottom:8px }
+  .proof .mount { grid-template-columns:min(90%,clamp(103px,18vh,135px)) }
+  .landing { padding-block:7px }
+  .landing .bar { gap:3px }
+  .item { margin-top:9px }
+  .item img { display:none }
+  .item p { margin-block:3px 6px }
+  .inspection { padding-top:9px }
+  .inspection h1 { font-size:18px; margin-block:4px 8px }
+  .inspection .actions { padding-top:9px }
+  .inspection .primary { min-height:46px }
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation:none!important; transition:none!important }

@@ -1,4 +1,4 @@
-import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261224-flight';
+import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261224-next2';
 import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs?v=1224';
 import {renderProjectCards} from './project-cards.mjs';
 import {createShowcaseMotion} from './showcase-motion.mjs?v=20261109-v2';
@@ -18,6 +18,16 @@ const translate=node=>node.querySelectorAll('[data-zh]').forEach(el=>{el.textCon
 const feedback=node=>{if(node?.animate&&!reduced())node.animate([{opacity:.6,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.16,1,.3,1)'});};
 const press=(buttons,picked)=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));
 const fixture=id=>JSON.parse(document.getElementById(id).textContent);
+
+function syncNextLinks(){
+ const {palette}=document.documentElement.dataset;
+ for(const link of root.querySelectorAll('a[href^="/next-screen/"]')){
+  const url=new URL(link.href);
+  url.searchParams.set('lang',en()?'en':'zh');
+  if(['frost','copper','mist','indigo'].includes(palette))url.searchParams.set('palette',palette);
+  link.setAttribute('href',url.pathname+url.search+url.hash);
+ }
+}
 
 // Async profile rendering changes the height above deep-linked work. Correct it once,
 // after data/fonts settle, but never take the scroll back after a visitor starts interacting.
@@ -170,7 +180,10 @@ if(root){
  function fold(id){
   for(const sheet of sheets) sheet.open=sheet.dataset.sheet===id;
  }
+ syncNextLinks();
+ new MutationObserver(syncNextLinks).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-palette']});
  const pending=new Map(),loaders={
+  'next-screen':async panel=>(await import('./next-screen-try.mjs?v=20261224-next2')).initNextScreen(panel,{words,reduced,relay,syncNextLinks}),
   'first-flight':async panel=>(await import('./flight-try.mjs')).initFlight(panel,{words,feedback,relay}),
   menu:async panel=>(await import('./menu-try.mjs?v=1220')).initMenu(panel,{words,feedback}),'trust':initEval,'taste':initTaste,'shared-choice':initShared,'bundles':initBundle,'commute':initCommute,'execution':initExecution,'rag':initRag};
  function activate(id,announce=true,openSheet=true){

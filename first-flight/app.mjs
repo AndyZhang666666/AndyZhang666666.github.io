@@ -172,6 +172,10 @@ document.addEventListener('click',async event=>{
       if(fixed){
         change(action==='PROMISE'?{claim:'everyone'}:{crop:'clipped'})
         view.moving=action==='CROP'
+      } else if(action==='PROMISE'){
+        view.diff=true
+      } else {
+        view.original=!view.original
       }
       view.focus=action
       break
@@ -220,7 +224,7 @@ document.addEventListener('click',async event=>{
     default:return
   }
   render()
-  if (['apply','diff','move','target','restore','alternate','expire'].includes(action)) {
+  if (['PROMISE','apply','diff','move','target','restore','alternate','expire'].includes(action)) {
     $('.primary')?.scrollIntoView({block:'nearest'})
   }
   if(action==='returning'||action==='fresh')announce($('.price')?.textContent)

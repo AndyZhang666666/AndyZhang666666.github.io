@@ -91,11 +91,46 @@ const roleExpectations={
  '实验设计':'growth','AI设计工具':'taste','AI 设计工具':'taste','广告投放':'catalog-first-flight'
 };
 for(const [q,id] of Object.entries(roleExpectations))assert.equal(ids(q)[0],id,q);
-for(const q of ['推荐策略','信息流内容分发，提升用户留存率','智能眼镜','跨境电商','内容安全']){
+for(const q of ['智能眼镜','跨境电商','内容安全','违规审核','内容社区治理','创作者冷启动','训练推荐系统','训练推荐模型','信息流模型训练','feed ranking training','recommender training','creator cold start']){
   const r=lookup(q);assert.equal(r.gaps.length,1);assert.ok(r.gaps[0].neighbor.url);assert.ok(!r.items.length,q);
 }
 for(const q of ['付费转化','增长产品经理','投研分析'])assert.doesNotMatch(lookup(q).items[0].task.url,/^\/cases\//);
-assert.equal(lookup('推荐系统；企业知识库').items[0].task.id,'rag');
+for(const q of [
+  '下一屏','The Next Six','推荐策略','信息流','内容分发','内容社区','推荐纠偏','内容推荐','推荐系统',
+  '信息流内容分发，提升用户留存率','feed recommendations','Feed ranking','Recommender feedback','Recommender systems','Content recommendations',
+  '推荐排序','推荐产品经理','推荐多样性','推荐负反馈','个性化推荐','短视频推荐','为什么总是给我推同样的视频',
+  '替朋友查的','今天看够了','不想看这个作者','不感兴趣反馈','Hide this creator','I looked this up for a friend','Enough camping for today',
+  'Recommender strategy','Recommendation ranking','Feed diversity','Personalised recommendations','Personalized feed','Content distribution'
+]){
+  const result=lookup(q);
+  assert.equal(result.items[0]?.task.id,'catalog-next-screen',q);
+  assert.equal(result.items[0].task.url,'/next-screen/',q);
+  assert.deepEqual(result.gaps,[],q);
+}
+const feedAndKnowledge=lookup('推荐系统；企业知识库');
+assert.deepEqual(feedAndKnowledge.items.slice(0,2).map(({task})=>task.id),['catalog-next-screen','rag']);
+assert.deepEqual(feedAndKnowledge.gaps,[]);
+assert.deepEqual(lookup('内容分发；社区治理').gaps.map(g=>g.part),['社区治理']);
+for(const q of ['跨语言搜索','搜菜','搜索排序']){
+  assert.deepEqual(ids(q),['search','studio-menu'],q);
+  assert.equal(lookup(q).items[1].task.url,'/studio/menu/',q);
+}
+assert.equal(ids('RAG')[0],'rag');
+assert.deepEqual(ids('商品推荐；触达'),['family','discovery']);
+for(const q of ['信息流广告','广告推荐策略','商品推荐策略','商品推荐排序','电商个性化推荐','Ad recommendation strategy','Product recommendation systems'])assert.ok(!ids(q).includes('catalog-next-screen'),q);
+for(const q of ['推荐','推荐产品','给我推荐产品经理','你推荐哪个作品','推荐扑克训练','feedback','recommendations','recommend a product']){
+  const r=lookup(q);
+  assert.deepEqual(r.items,[],q);
+  assert.deepEqual(r.gaps,[],q);
+}
+assert.equal(ids('Family meal recommendations')[0],'family');
+for(const q of ['推荐排序模型训练','recommender algorithm','train a personalized feed']){
+  const r=lookup(q);
+  assert.deepEqual(r.items,[],q);
+  assert.equal(r.gaps[0]?.neighbor.id,'catalog-next-screen',q);
+}
+assert.deepEqual(ids('信息流广告投放，负责投放增量评估'),['catalog-first-flight','pmax']);
+assert.deepEqual(ids('负责推荐系统的冷启动、内容多样性和负反馈，优化长期留存'),['catalog-next-screen','growth','content-growth']);
 console.log('Role aliases, direct demo routes, general job terms and adjacent-only evidence verified.');
 
 for(const q of ['复核 AI 对一篇小说的评分','核对这段台词的评语','AI 给小说开场扣分合理吗','模型评语引用的原句有依据吗','Review the AI score for a short story','质疑剧本的评分']){

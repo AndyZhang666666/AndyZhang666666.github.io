@@ -62,11 +62,11 @@
       ]
     }
   },
-  "scope": "Four case studies, 6 available exhibits and Studio menu copy",
+  "scope": "Four case studies, 7 available exhibits and Studio menu copy",
   "order": [
     "taste",
     "trust",
-    "menu",
+    "next-screen",
     "bundles"
   ],
   "protectedSections": [
@@ -80,7 +80,7 @@
     "jd",
     "contact"
   ],
-  "projectCount": 24,
+  "projectCount": 25,
   "commutePreserved": true,
   "sourceManifestSha256": "549f9ca9d4d22eaf210b67f19cf3fa7c911cb94c6ef1c3c500133d347e9e7fa0",
   "previewSourceFiles": [

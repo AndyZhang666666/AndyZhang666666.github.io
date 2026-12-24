@@ -1,4 +1,4 @@
-import {inventory} from '../assets/work-inventory.mjs?v=20261224-flight';
+import {inventory} from '../assets/work-inventory.mjs?v=20261224-next';
 
 const aliases={rag:'rag-lab',agent:'agent-bench',group:'suibianju'};
 const curatedStudios={'studio-script':'scene-revision','studio-menu':'menu-search','studio-credits':'generation-quote'};

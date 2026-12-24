@@ -1,5 +1,12 @@
 // Match the work an interviewer describes. Roles are fallback routes only.
 // Each suggestion leads to a real action or clearly identified reading material.
+// Match a feed task or a control visitors saw in the demo. A request to
+// recommend a product, project or job is not in itself a ranking brief.
+const feedZh=/信息流|内容(?:分发|推荐|社区)|(?:个性化|短视频|兴趣)推荐|推荐(?:策略|系统|排序|纠偏|负?反馈|多样性|去重|机制|体验|内容去重)|^(?:负责|优化)?推荐产品(?:经理|设计|岗)|为什么(?:总是|一直)?给我推|(?:给用户|调整|改善|优化)推荐内容|不感兴趣.{0,8}(?:反馈|推荐)/;
+const feedEn=/\b(?:feed (?:ranking|recommendations?|feedback|diversity|personali[sz]ation|preferences)|content (?:recommendations?|distribution)|personali[sz]ed (?:feed|recommendations?)|recommend(?:er|ation) (?:systems?|feedback|strategy|ranking|diversity|product manager))\b/i;
+const feedControls=/^(?:替朋友查的|今天看够了|不想看这个作者|不感兴趣|一条完播|i looked this up for a friend|enough camping for today|hide this creator|not interested)$/i;
+const feedWork=text=>feedZh.test(text)||feedEn.test(text)||feedControls.test(text);
+const modelTraining=/训练|微调|调优|\b(?:train\w*|fine[- ]?tun\w*)\b/i;
 const paths=[
   // Specific requests take precedence over a broader product area.
   [/投研\s*agent|investment research agent/i,'catalog-research-agent'],
@@ -18,7 +25,7 @@ const paths=[
   [/评测标准|评测报告|测试用例|裁判校准|评价量表|模型评估|大模型评测|模型效果|llm eval|eval rubric/i,'eval filing'],
   [/财报核验|投研分析|公告核验|filing eval/i,'filing eval'],
   [/双语搜索|搜索策略|搜索产品|搜推策略|搜索排序.{0,10}提升|跨语言查询|跨语种搜索|查询.{0,6}召回|误排|搜索质量|search (?:quality|product|pm)|bilingual search/i,'studio-menu search'],
-  [/用户增长|增长产品|增长策略|增长实验|激活|流失环节|新手引导|拉新|次日留存|实验设计|增长分群|用户留存|活动留存|growth|activation|onboarding|retention|a\/b test/i,'growth content-growth'],
+  [/用户增长|增长产品|增长策略|增长实验|激活|流失环节|新手引导|拉新|次日留存|长期留存|实验设计|增长分群|用户留存|活动留存|growth|activation|onboarding|retention|a\/b test/i,'growth content-growth'],
   [/付费墙|试用期|付费转化|开通会员|首购转化|续费|订阅定价|paywall|trial conversion|subscription pricing/i,'pricing studio-credits'],
   [/^补贴$/,'bundle subsidy'],
   [/商业化|优惠券|让利|套餐毛利|盈利|促销|moneti[sz]ation|profit margin|unit economics/i,'bundle growth'],
@@ -29,8 +36,10 @@ const paths=[
 ];
 const gaps=[
   [/^(?:信用卡|银行|酒店|航班).{0,6}退款/i,'studio-credits','行业退款流程','Industry refunds'],
-  [/信息流|推荐(?:策略|系统|产品|算法|模型)|内容分发|内容社区|创作者冷启动|feed ranking|recommender|recommendation system/i,'studio-menu','内容推荐与分发','Feed recommendations'],
-  [/内容安全|内容审核|content moderation|trust and safety/i,'rag','内容审核','Content moderation'],
+  [/推荐(?:算法|模型)|\b(?:recommendation|recommender) (?:models?|algorithms?)\b|^recommender$/i,'catalog-next-screen','推荐模型与算法','Recommendation models and algorithms'],
+  [/创作者冷启动|creator cold[- ]start/i,'catalog-next-screen','创作者冷启动','Creator cold start'],
+  [/社区治理|community governance/i,'catalog-next-screen','社区治理','Community governance'],
+  [/内容安全|内容审核|违规审核|content moderation|trust and safety/i,'rag','内容审核','Content moderation'],
   [/跨境电商|cross[- ]border (?:commerce|e-?commerce)/i,'matching','跨境电商','Cross-border commerce'],
   [/AI\s*眼镜|智能眼镜|smart glasses/i,'voice','智能眼镜','Smart glasses'],
 ];
@@ -53,11 +62,19 @@ export function intentFor(input){
   // A branded work-history request refers to the original walkthrough. The
   // independent simulator is the destination for general ad setup and lift.
   if(/谷歌广告|\b(?:google\s*ads?|pmax|performance max)\b/i.test(text))return {ids:['pmax'],named:true};
-  if(/首投|首次投放|广告投放|投放广告|商家广告|广告素材|投放归因|增量归因|广告增量|\b(?:paid ads?|advertis(?:ing|ements?)|campaign set[ -]?up|first (?:ad )?campaign|ad (?:incrementality|creative review)|before you boost)\b/i.test(text)){
+  if(/首投|首次投放|广告投放|投放广告|商家广告|广告素材|投放归因|增量归因|投放增量|广告增量|\b(?:paid ads?|advertis(?:ing|ements?)|campaign set[ -]?up|first (?:ad )?campaign|ad (?:incrementality|creative review)|before you boost)\b/i.test(text)){
     return {ids:['catalog-first-flight','pmax']};
+  }
+  const feed=feedWork(text);
+  if(feed && /(?:商品|广告|电商|账号).{0,6}(?:推荐|信息流)|信息流广告|\b(?:products?|ads?|e-?commerce) (?:recommend\w*|feed)|\bfeed ads?\b/i.test(text)){
+    return {gap:['其他推荐场景','Other recommendation tasks'],ids:['studio-menu']};
+  }
+  if(modelTraining.test(text)&&(feed||/推荐(?:算法|模型)|\brecommend(?:er|ation)s?\b/i.test(text))){
+    return {gap:['推荐模型训练','Recommender training'],ids:['catalog-next-screen']};
   }
   const gap=gaps.find(([test])=>test.test(text));
   if(gap)return {gap:gap.slice(2),ids:[gap[1]]};
+  if(feed)return {ids:['catalog-next-screen']};
   if(reviewsWriting(text))return {ids:['eval']};
   if(/(?:字体|配色|构图|排版).{0,15}(?:偏好|记忆|沿用|保留)|(?:偏好|记住|沿用|保留).{0,15}(?:字体|配色|构图|排版)|\b(?:font|typography|layout) preferences?\b/i.test(text))return {ids:['taste']};
   if(/(?:套餐|打折|折扣|促销).{0,15}(?:亏|赚|划算|回本|保本|盈亏|毛利)|(?:赚|盈亏|保本|回本).{0,14}(?:套餐|促销|打折)|\bbundle.{0,18}(?:margin|profit|break[- ]?even)/i.test(text))return {ids:['bundle']};

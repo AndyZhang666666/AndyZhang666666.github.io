@@ -28,7 +28,7 @@
   .frame:hover .photo b { color:white; background:#153e32 }
 }
 .vacant { color:var(--muted); padding:15%; border:1px dashed var(--line) }
-.report { margin-top:23px; padding:14px 0 4px; border-top:1px solid var(--line); gap:12px; min-height:66px; justify-content:space-between }
+.report { margin-bottom:16px; padding:12px 14px; border-left:3px solid var(--accent); background:var(--wash); gap:12px; min-height:54px; justify-content:space-between }
 #live { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 17px; font-size:15px }
 #change { font-variant-numeric:tabular-nums; color:var(--accent) }
 #removed { gap:6px; flex:none; font-size:13px; color:var(--muted) }
@@ -45,7 +45,7 @@
   .board { padding:0; border-left:0 }
   .toolbar { margin-bottom:10px }
   .feed { row-gap:16px }
-  .report { margin-top:14px; min-height:0; padding:10px 0 0 }
+  .report { margin-bottom:12px; min-height:0; padding:8px 10px }
 }
 @media(max-width:640px) {
   .toolbar { font-size:13px; margin-bottom:7px; gap:8px }
@@ -74,4 +74,52 @@
 @media(max-width:360px) {
   .toolbar { gap:3px }
   .toolbar h2 { font-size:15px }
+}
+
+.footstrip { display:flex; align-items:center; flex-wrap:wrap; gap:2px 14px; margin-top:16px; border-top:1px solid var(--line); padding-top:8px }
+#share { margin-left:auto; color:var(--accent); font-size:14px; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--line) }
+#shared { text-align:right; font-size:14px; color:var(--muted); overflow-wrap:anywhere }
+#shared input { width:100%; height:42px; font:13px var(--mono); background:var(--wash); border:1px solid var(--line); color:var(--ink) }
+.photo { isolation:isolate; box-shadow:0 1px 1px #180d0514,0 5px 12px #180d0508; transition:box-shadow .26s }
+.photo img { transition:transform .55s cubic-bezier(.21,.71,.26,1) }
+.photo::after { content:''; position:absolute; inset:0; box-shadow:inset 0 0 0 1px #20201616; pointer-events:none }
+.photo em.down { color:var(--paper); background:var(--pin) }
+.photo em.up,.photo em.down { font-family:var(--mono) }
+.photo b { letter-spacing:.05em; box-shadow:0 1px 3px #0002 }
+.rank-ruler { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; margin:-6px 0 16px; color:var(--muted); font:14px/32px var(--mono); text-align:center }
+.rank-ruler span { border:1px solid var(--line) }
+.rank-ruler .beyond { background:var(--wash) }
+.rank-ruler .edge { margin-right:4px }
+.rank-ruler .was { border-color:var(--pin); color:var(--pin) }
+.rank-ruler .now { color:var(--paper); border-color:var(--accent); background:var(--accent) }
+@media (hover:hover) {
+  .frame:hover .photo img,.frame:focus-visible .photo img { transform:scale(1.04) }
+  .frame:hover .photo { box-shadow:0 2px 5px #0b17121c,0 9px 22px #0b17121e }
+}
+@media(max-width:640px) {
+  .footstrip { margin-top:10px; padding-top:5px }
+  #share { font-size:12px }
+  #removed { gap:5px }
+  .report { margin-bottom:10px }
+}
+
+@media (min-width:360px) and (max-width:640px) {
+  .feed { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 7px }
+  .photo { aspect-ratio:1.14 }
+  .photo b,.photo em { top:4px; font-size:10px; padding:1px 4px }
+  .photo b { left:4px }
+  .photo em { right:4px }
+  .caption strong { font-size:clamp(12px,3.22vw,15px); text-wrap:balance }
+  .meta { font-size:11px; flex-wrap:wrap }
+  :lang(en) .caption strong { font-size:13px }
+  .clue { font-size:10px; right:3px; bottom:3px; padding:3px 4px }
+}
+@media (min-width:901px) and (max-height:810px) {
+  header { height:64px }
+  .desk { padding-top:12px }
+  h1,:lang(en) h1 { margin:2px 0 10px; font-size:clamp(34px,3.5vw,48px) }
+  .watched { margin:12px 0; padding:10px 0 }
+  .feed { row-gap:16px }
+  .photo { aspect-ratio:1.65 }
+  .footstrip { margin-top:10px }
 }

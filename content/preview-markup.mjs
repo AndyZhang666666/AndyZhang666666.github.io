@@ -1,3 +1,4 @@
+import {nextTrial,number,photograph} from '../assets/next-screen-try.mjs';
 import {centCheck} from '../assets/demo-preview/cent-check.mjs';
 import {previewURL,perHundred,bundleStart} from '../assets/preview-entry.mjs';
 import {flightTrial} from '../assets/flight-try.mjs';
@@ -113,4 +114,19 @@ function flight(){
   </div>
  </div>`;
 }
-export const previewRenderers={'first-flight':flight,menu,trust:evaluation,taste:posterWorkshop,'shared-choice':shared,bundles:bundle,commute,execution,rag};
+function nextScreen(){
+ const {frames,count,topic,message,histories}=nextTrial();
+ const strip=frames.map(item=>`<li data-camping="${item.topic==='camping'}" data-next-id="${item.id}"><img loading="lazy" src="${photograph(item.id)}" alt=""><b>${number(item.id)}</b>${text('small','',...item.subject)}${text('span','showcase-sr',...item.title)}</li>`).join('');
+ return `<div class="next-try" data-ui>
+  <ol data-next-grid>${strip}</ol>
+  <div class="next-choices">
+   <div>${text('span','',...topic)} <strong data-next-count>${count}</strong>${button('data-next-undo','撤销','Undo')}</div>
+   ${button('data-next-choice="excludeWatch" aria-pressed="false"','替朋友查的','For a friend')}
+   ${button('data-next-choice="pauseTopic" aria-pressed="false"','今天看够了','Not today')}
+   ${button('data-next-choice="muteAuthor" aria-pressed="false"','隐藏作者','Hide creator')}
+   <div class="next-histories">${histories.map(row=>`<button type="button" disabled data-next-scene="${row.key}" aria-pressed="${row.key==='weekend'}">${row.key==='regular'?text('span','','常看露营','Often'):text('span','','偶尔看露营','Sometimes')}<b>${row.before} / ${row.positions.length}</b></button>`).join('')}</div>
+   <p class="preview-outcome" data-next-status role="status">${text('span','',...message)}</p>
+  </div>
+ </div>`;
+}
+export const previewRenderers={'first-flight':flight,'next-screen':nextScreen,menu,trust:evaluation,taste:posterWorkshop,'shared-choice':shared,bundles:bundle,commute,execution,rag};

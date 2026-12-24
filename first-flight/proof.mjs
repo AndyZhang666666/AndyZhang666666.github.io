@@ -70,14 +70,16 @@ export function mat(plan,t,view) {
   </section>`
 }
 
+const payable = (landing,fresh) => money(Math.round(landing.priceFen*(fresh?landing.paidShare:1)))
+
 function store(state,t,view) {
   const {landing} = state
   const fresh = view.person === 'fresh'
-  const price = money(Math.round(landing.priceFen*(fresh?landing.paidShare:1)))
+  const price = payable(landing,fresh)
   return `<section class="landing" aria-label="${t('落地页','Landing page')}">
     <div class="bar">
       <h2>${icon('shop',20)}${t('落地页','Landing page')}</h2>
-      <div class="who"><span>${t('谁看到了','Preview as')}</span>${tabs(t('谁看到了','Preview as'),{returning:t('老客','Returning'),fresh:t('新客','New')},view.person)}</div>
+      <div class="who"><span>${t('预览身份','Preview as')}</span>${tabs(t('预览身份','Preview as'),{returning:t('老客','Returning'),fresh:t('新客','New')},view.person)}</div>
     </div>
     ${landing.available?`<div class="item">
       <img src="art/hillside.jpg" alt="${t(...sample.product)}" width="96" height="96">
@@ -90,7 +92,7 @@ function store(state,t,view) {
   </section>`
 }
 
-function issue(code,plan,focus,t) {
+function issue(code,plan,focus,t,original) {
   const promise = code==='PROMISE'
   const open = focus === code
   const fixed = promise?plan.claim==='scoped':plan.crop==='safe'
@@ -98,9 +100,10 @@ function issue(code,plan,focus,t) {
   const description = fixed
     ? (promise?t('已去掉「人人都享」','Removed “for everyone”'):t('新客条件已移入安全区','Terms now inside the safe area'))
     : risks(t)[code]
+  const action = promise?t('改写','Edit'):original?t('看成片','Final'):t('看原稿','Original')
   return button(code,`<span class="flag">${fixed?icon('check',15):'!'} ${label}</span>
-    <span>${description}</span>${fixed?`<span class="undo">${promise?t('撤销','Undo'):t('恢复原位置','Restore position')}</span>`:icon('right',16)}`,
-    'issue'+(open?' current':'')+(fixed?' fixed':''),fixed?'':`aria-pressed="${open}"`)
+    <span>${description}</span>${fixed?`<span class="undo">${promise?t('撤销','Undo'):t('恢复原位置','Restore position')}</span>`:`<span class="inspect">${action}</span>`}`,
+    'issue'+(open?' current':'')+(fixed?' fixed':''),open&&!fixed?'aria-current="true"':'')
 }
 
 export function editor(state,t,view,checks) {
@@ -114,8 +117,12 @@ export function editor(state,t,view,checks) {
   const active = needs('SOURCE')?'SOURCE':needs(focus)?focus:blocked[0]?.code
   const topic = active || (pending?'MIXED':'ready')
   const preview = topic==='PROMISE'&&view.diff
+  const full = payable(state.landing,false)
+  const reduced = payable(state.landing,true)
   const headline = {
-    PROMISE:t('广告写人人八折，老客到店却要付 ¥59','The ad says everyone saves 20%. Returning customers still pay ¥59.'),
+    PROMISE:view.person==='fresh'
+      ? t(`新客付 ${reduced}，老客仍付 ${full}`,`New customers pay ${reduced}. Others pay ${full}.`)
+      : t(`人人八折？老客实付 ${full}`,`20% off for everyone? Returning customers pay ${full}.`),
     CROP:t('画面上的新客条件去哪了？','Where did the first-order terms go?'),
     SOURCE:t('先核对店里的活动规则','Check the store offer first'),
     BUDGET:t('预算上限需要更正','Check the spending cap'),
@@ -131,8 +138,10 @@ export function editor(state,t,view,checks) {
     ready:['review',t('审阅模拟申请单','Review simulation')]
   }[topic]
   const explanation = {
-    CROP: t('「仅限新客首单」落在操作栏下方。切换原稿与成片，核对虚线框。','Compare the dashed box with the original. The bottom bar hides the first-order terms.'),
-    PROMISE: view.person==='fresh'||plan.audience==='new'?t('只有新客首单享受折扣，不能承诺人人八折。','Targeting new customers cannot fix an offer that promises everyone a discount.'):null,
+    CROP: view.original
+      ? t('原稿有「仅限新客首单」，成片里会被底栏遮住。','The terms in the original fall behind the controls in the finished ad.')
+      : t('点「看原稿」，对照底栏遮住的首单条件。','Compare with the original to see the hidden terms.'),
+    PROMISE: plan.audience==='new'?t('只投新客，广告里「人人」的承诺依然不成立。','Targeting new customers still leaves a false promise in the headline.'):null,
     BUDGET:risks(t).BUDGET,
     ready:mixed?t('已了解老客曝光可能浪费预算。','You accepted possible wasted impressions.'):t('新客能看到首单条件。确认前还可以修改预算。','New customers can see the terms. You can still edit the cap.')
   }[topic]
@@ -151,7 +160,7 @@ export function editor(state,t,view,checks) {
       ${explanation?`<p class="hint">${explanation}</p>`:''}
       ${preview?`<div class="diff"><del>${t(...sample.promises.everyone)}</del> ${icon('next')} <b>${t(...sample.promises.scoped)}</b>
         ${button('cancel',t('取消','Cancel'))}<p>${t('保留「仅限新客首单」，位置不变。','Keep the first-order terms in their current position.')}</p></div>`:''}
-      ${preview?'':`<div class="issues">${issue('PROMISE',plan,focus,t)}${issue('CROP',plan,focus,t)}</div>`}
+      ${preview||needs('SOURCE')?'':`<div class="issues">${issue('PROMISE',plan,focus,t,view.original)}${issue('CROP',plan,focus,t,view.original)}</div>`}
       ${early?actions:''}
       <div class="plan">
         <div><span>${t('准备投给谁','Target audience')}</span>

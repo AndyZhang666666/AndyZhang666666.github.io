@@ -1,3 +1,4 @@
+import {nextTrial,number,photograph} from '../assets/next-screen-try.mjs';
 import {bundleStart,perHundred} from '../assets/preview-entry.mjs';
 import {menuTrial} from '../assets/menu-try.mjs';
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ const sample = JSON.parse(fs.readFileSync(new URL('../assets/demo-preview/eval-s
 const label = (zh, en) => `<span data-zh="${escape(zh)}" data-en="${escape(en)}">${escape(zh)}</span>`;
 const actions = {
   'first-flight': ['检查这张广告','Check this ad'],
+  'next-screen': ['改一次推荐', 'Adjust this feed'],
   trust: ['核对这句评语', 'Review the citation'],
   menu: ['换一条排序规则','Change the ranking'],
   taste: ['试排这张海报', 'Try a composition'],
@@ -43,7 +45,12 @@ function menuSlip(){
 function flightProof(){
  return '<span class="flight-proof"><img src="/first-flight/art/proof.jpg" loading="lazy" decoding="async" width="1440" height="900" alt=""></span>';
 }
-const artwork = {'first-flight':flightProof,menu:menuSlip,trust:proofSheet,taste:posterPair,bundles:receipt,rag:policyFile};
+function contactSheet(){
+ const {frames,count,topic}=nextTrial();
+ const prints=frames.map(item=>`<span><img loading="lazy" src="${photograph(item.id)}" alt=""><b>${number(item.id)}</b></span>`).join('');
+ return `<span class="print-six"><small>${label(...topic)}<strong>${count}</strong></small>${prints}</span>`;
+}
+const artwork = {'first-flight':flightProof,'next-screen':contactSheet,menu:menuSlip,trust:proofSheet,taste:posterPair,bundles:receipt,rag:policyFile};
 
 export function exhibitSheet(item, panel, hidden=false) {
   const id=escape(item.id);
