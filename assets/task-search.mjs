@@ -46,6 +46,9 @@ export function lookup(input) {
     const hits=tasks.map(task=>{
       const words=task.words.split(' ').filter(w=>{
         if(generic.has(w.toLowerCase()))return false;
+        // The food-ordering case owns "recommendations" in the older index.
+        // Require its domain so a generic English query cannot return a meal.
+        if(task.id==='family' && w==='recommendations' && !/\b(?:meals?|food|dishes|menus?|products?|basket|family)\b/i.test(part))return false;
         if(w==='designs' && part.toLowerCase()!=='designs')return false;
         return containsKeyword(part,w.replaceAll('_',' '));
       });
