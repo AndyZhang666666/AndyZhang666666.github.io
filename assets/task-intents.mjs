@@ -9,7 +9,6 @@ const paths=[
   [/视频创作|video creation/i,'studio-script studio-credits'],
   [/moneti[sz]ation growth/i,'bundle growth'],
   [/科普|技术(?:原理|概念|可视化)|复杂.{0,12}(?:讲给|讲清|普通人|非专业)|explain.{0,30}(?:technical|non-technical)/i,'education taste'],
-  [/首投|广告投放|投放广告|商家广告|投放归因|paid ads?|advertis(?:ing|ement)|campaign setup/i,'pmax'],
   [/智能座舱|车载语音|语音助手|cockpit/i,'voice'],
   [/客服工单|数字员工|工具调用|执行失败|智能体|执行可靠|失败恢复|\bagents?\b|agent(?:评测|执行)|tool call|retries/i,'agent studio-credits'],
   [/企业知识库|资料权限|版本冲突|引用质量|智能检索|AI\s*搜索|知识检索|\bRAG\b|knowledge base|retrieval augmented/i,'rag fde'],
@@ -21,6 +20,7 @@ const paths=[
   [/双语搜索|搜索策略|搜索产品|搜推策略|搜索排序.{0,10}提升|跨语言查询|跨语种搜索|查询.{0,6}召回|误排|搜索质量|search (?:quality|product|pm)|bilingual search/i,'studio-menu search'],
   [/用户增长|增长产品|增长策略|增长实验|激活|流失环节|新手引导|拉新|次日留存|实验设计|增长分群|用户留存|活动留存|growth|activation|onboarding|retention|a\/b test/i,'growth content-growth'],
   [/付费墙|试用期|付费转化|开通会员|首购转化|续费|订阅定价|paywall|trial conversion|subscription pricing/i,'pricing studio-credits'],
+  [/^补贴$/,'bundle subsidy'],
   [/商业化|优惠券|让利|套餐毛利|盈利|促销|moneti[sz]ation|profit margin|unit economics/i,'bundle growth'],
   [/退款|实扣|积分退回|赠分|refund|credit expiry/i,'studio-credits credit'],
   [/通勤|出行|commut(?:ing|e)/i,'catalog-commute'],
@@ -50,6 +50,12 @@ function reviewsWriting(text){
 
 export function intentFor(input){
   const text=input.normalize('NFKC').trim().replace(/\s+/g,' ');
+  // A branded work-history request refers to the original walkthrough. The
+  // independent simulator is the destination for general ad setup and lift.
+  if(/谷歌广告|\b(?:google\s*ads?|pmax|performance max)\b/i.test(text))return {ids:['pmax'],named:true};
+  if(/首投|首次投放|广告投放|投放广告|商家广告|广告素材|投放归因|增量归因|广告增量|\b(?:paid ads?|advertis(?:ing|ements?)|campaign set[ -]?up|first (?:ad )?campaign|ad (?:incrementality|creative review)|before you boost)\b/i.test(text)){
+    return {ids:['catalog-first-flight','pmax']};
+  }
   const gap=gaps.find(([test])=>test.test(text));
   if(gap)return {gap:gap.slice(2),ids:[gap[1]]};
   if(reviewsWriting(text))return {ids:['eval']};

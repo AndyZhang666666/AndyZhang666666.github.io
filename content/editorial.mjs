@@ -16,7 +16,7 @@ export const directions = [
   { id:'ai', label:L('AI / Agent','AI / Agents'), order:['rag','trust','taste','bundles'] },
   { id:'search', label:L('搜索与策略','Search & strategy'), order:['menu','rag','trust','bundles'] },
   { id:'life', label:L('生活与创新','Life & innovation'), order:['taste','trust','rag','bundles'] },
-  { id:'growth', label:L('增长与商业化','Growth & monetisation'), order:['bundles','menu','trust','taste'] },
+  { id:'growth', label:L('增长与商业化','Growth & monetisation'), order:['bundles','first-flight','trust','taste'] },
 ];
 
 export const projects = [

@@ -1540,6 +1540,65 @@
           "en": "A fictional choice between two offers."
         }
       }
+    },
+    {
+      "id": "first-flight",
+      "name": "首投之前",
+      "nameEn": "Before You Boost",
+      "subtitle": "这张广告，老客点进来能打八折吗？",
+      "subtitleEn": "Who actually gets 20% off?",
+      "description": "改掉错误承诺，找回被裁掉的条件。看过对照组，再决定要不要加预算。",
+      "descriptionEn": "Fix the promise and uncover the hidden offer terms. Check the control group before increasing the budget.",
+      "url": "/first-flight/",
+      "iterationUrl": "/first-flight/#method",
+      "github": "https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/first-flight",
+      "group": "main",
+      "category": "growth",
+      "tags": [
+        "独立项目",
+        "广告素材诊断",
+        "商家首投",
+        "增量归因"
+      ],
+      "tagsEn": [
+        "Independent demo",
+        "Ad creative review",
+        "Campaign setup",
+        "Ad incrementality"
+      ],
+      "context": "页间纸品给新客首单打八折。海报却写着人人八折，老客结账仍要付原价。小店主该在哪一步停下来？",
+      "contextEn": "Page & Paper offers a first-order discount to new customers. The ad promises everyone 20% off, but returning shoppers pay full price. When should the shop pause?",
+      "approach": [
+        "逐项检查主句与成片里的资格条。即使只投新客也得改对承诺。老客曝光可能浪费预算，是否保留由商家决定。",
+        "先根据投放组下单人数作判断，再揭开同期对照组。用实际花费和每位额外买家的贡献核对回本门槛。"
+      ],
+      "approachEn": [
+        "Check the headline and visible eligibility separately. Targeting new customers cannot fix a false promise. The merchant decides whether to risk wasted impressions.",
+        "Make a call from the treatment group alone, then reveal the control. Compare actual spend with contribution per extra buyer to find the break-even point."
+      ],
+      "result": "可导出修改单或模拟决定单。虚构商品与合成实验只供练习，不连接广告账户、不投放、不扣费。真人理解度待验证。",
+      "resultEn": "Export a checklist or a simulated decision. The fictional product and synthetic trial run locally without an ad account, delivery or charges. Merchant comprehension remains untested.",
+      "presentation": {
+        "kind": "demo",
+        "question": {
+          "zh": "这张广告，老客点进来能打八折吗？",
+          "en": "Who actually gets 20% off?"
+        },
+        "decision": {
+          "zh": "改掉错误承诺，找回被裁掉的条件。看过对照组，再决定要不要加预算。",
+          "en": "Fix the promise and uncover the hidden offer terms. Check the control group before increasing the budget."
+        },
+        "image": "/first-flight/art/proof.jpg",
+        "thumbnail": "/first-flight/art/proof.jpg",
+        "coverSize": {
+          "width": 1440,
+          "height": 900
+        },
+        "caption": {
+          "zh": "成片与落地页 · 人人八折，老客却要付 ¥59",
+          "en": "Ad and checkout · 20% off for everyone, yet returning customers pay ¥59"
+        }
+      }
     }
   ],
   "skills": {

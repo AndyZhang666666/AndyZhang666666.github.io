@@ -1,5 +1,7 @@
 import {centCheck} from '../assets/demo-preview/cent-check.mjs';
 import {previewURL,perHundred,bundleStart} from '../assets/preview-entry.mjs';
+import {flightTrial} from '../assets/flight-try.mjs';
+import {sample as paper} from '../first-flight/sample.mjs';
 import {menuTrial} from '../assets/menu-try.mjs';
 import fs from 'node:fs';
 import {escapeHtml as e} from '../assets/project-cards.mjs';
@@ -89,4 +91,26 @@ function menu(){
  <div><dt>${text('span','','目标菜排第一','Intended dish first')}</dt><dd data-menu-top>${m.top} / ${m.total}</dd></div></dl></div>
  <p class="preview-outcome" data-menu-summary role="status">${text('span','','鸡肉卷已经被找到，却排在鹰嘴豆饼之后。试试优先匹配菜名。','The chicken wrap was found, but falafel ranks first. Try ranking by name.')}</p>`;
 }
-export const previewRenderers={menu,trust:evaluation,taste:posterWorkshop,'shared-choice':shared,bundles:bundle,commute,execution,rag};
+function flight(){
+ const trial=flightTrial();
+ const y=value=>value/paper.sourceSize[1]*100+'%';
+ return `<div class="flight-try" data-ui>
+  <div class="flight-ad" style="--terms:${y(paper.crops.clipped[1])};--overlay:${y(paper.safeRect[3])}">
+   <strong data-flight-claim data-zh="${e(trial.headline[0])}" data-en="${e(trial.headline[1])}">${e(trial.headline[0])}</strong>
+   <img src="/first-flight/art/hillside.jpg" alt="" loading="lazy" width="180" height="180">
+   <span aria-hidden="true" class="flight-terms">${text('span','',...paper.qualifier)}</span>
+   ${text('span','flight-overlay','平台操作层','Platform controls')}
+  </div>
+  <div class="flight-check">
+   ${text('span','',...paper.product)}
+   ${text('strong','',...paper.landing.headline)}
+   <div>${text('span','','老客结账','Returning customer pays')} <b>${trial.price}</b></div>
+  </div>
+  <div class="flight-review"><div role="status" aria-atomic="true">
+   <strong data-flight-count>${text('span','',...trial.count)}</strong>
+   <p class="preview-outcome" data-flight-status>${text('span','',...trial.remaining)}</p></div>
+   ${button('data-flight-edit aria-pressed="false"','改掉人人','Remove “everyone”')}
+  </div>
+ </div>`;
+}
+export const previewRenderers={'first-flight':flight,menu,trust:evaluation,taste:posterWorkshop,'shared-choice':shared,bundles:bundle,commute,execution,rag};

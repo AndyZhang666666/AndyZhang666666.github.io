@@ -16,9 +16,17 @@ export const selected=[
  {id:'bundles',project:'bundle',label:L('Bundle Lab','Bundle Lab'),short:L('调采纳率，算出套餐盈亏','Change adoption and check the margin'),question:L('每单多花一分钱，套餐还赚吗？','Will one extra cent per order wipe out the gain?'),judgement:L('可乐和鸡腿饭打 88 折。调一调有多少人会多买一件，再算上处理费。','Offer 12% off chicken rice with cola. Vary how many shoppers add an item, then check the handling cost.'),status:L('合成订单中的候选 · 条件推演，非真实收益','Candidate from synthetic orders · Scenario, not observed profit')},
  {id:'rag',project:'rag-lab',label:L('可信 RAG','Trustworthy RAG'),short:L('换个日期，重查一条依据','Change a date and check the evidence'),question:L('资料是真的，为什么引用它仍会答错？','Why can a real source support the wrong answer?'),judgement:L('先核对日期、版本与适用条件，再组织答复。完整工具可处理自己的资料；未知条款保留给人确认。','Check dates, versions and applicability before drafting an answer. Bring your own sources to the full tool; unknown clauses remain for human confirmation.'),status:L('公开原创资料 · 真实本机检索与规则摘录，无模型调用','Original public examples · Actual local retrieval and rule extraction, no model call')},
 ];
-const menu={id:'menu',project:'menu-search',label:L('双语菜单','Menu search'),short:L('只改排序，看谁排第一','Change ranking, not recall'),question:L('搜鸡肉卷，怎么排第一的是鹰嘴豆饼？','Why is falafel first for a chicken wrap?'),judgement:L('同样放宽到所有卷类，只改变排序。看找回的条数和第一道菜是否同时改善。','Keep the same expanded set of wraps and change only ranking. Check both retrieval and the first dish.'),status:L('18 条自编双语查询 · 完整工具另有 8 条复验','18 original test queries · 8 more in the full tool')};
-export const exhibits=[...selected,menu];
+const menu={id:'menu',method:'/works/#project-menu-search',project:'menu-search',label:L('双语菜单','Menu search'),short:L('只改排序，看谁排第一','Change ranking, not recall'),question:L('搜鸡肉卷，怎么排第一的是鹰嘴豆饼？','Why is falafel first for a chicken wrap?'),judgement:L('同样放宽到所有卷类，只改变排序。看找回的条数和第一道菜是否同时改善。','Keep the same expanded set of wraps and change only ranking. Check both retrieval and the first dish.'),status:L('18 条自编双语查询 · 完整工具另有 8 条复验','18 original test queries · 8 more in the full tool')};
+const flight={
+ id:'first-flight',project:'first-flight',method:'/first-flight/#method',
+ label:L('首投之前','Before You Boost'),short:L('检查这张广告','Check this ad'),
+ question:L('这张广告，老客点进来能打八折吗？','Who actually gets 20% off?'),
+ judgement:L('改掉错误承诺，找回被裁掉的条件。看过对照组，再决定要不要加预算。','Fix the promise and uncover the hidden offer terms. Check the control group before increasing the budget.'),
+ status:L('虚构商店 · 模拟不投放、不扣费','Simulated shop · No ad delivery or charges.')
+};
+export const exhibits=[...selected,menu,flight];
 const handoffs={
+ 'first-flight':L('只带入这次改稿。投给谁、是否模拟，仍由你决定。','Only the draft carries over. You choose the audience and decide whether to simulate.'),
  trust:L('你可以把试判带去核对，确认后才会写入复核记录。','Open this score and your tentative verdict. Save it only after review.'),
  taste:L('只接续构图方向，偏好另行确认。','Only the layout transfers. Preferences require confirmation.'),
  bundles:L('带入相同套餐、折扣与采纳率。处理费单列试算，原草稿保留。','Carry the bundle, discount and adoption. Handling costs are a separate stress test. Saved drafts stay intact.'),
@@ -35,13 +43,14 @@ export function renderSelected(data,{directory=false}={}){
  }).join('');
  const panels=ordered.map(s=>{
   const p=data.projects.find(p=>p.id===s.project),study=studies.find(study=>study.id===s.id);
-  const method=study?'/cases/'+study.id+'/':'/works/#project-menu-search';
-  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div><a class="entry-at-question" data-continue href="${e(previewURL(s.id))}" target="_blank" rel="noopener">${t('span','',L('直接打开','Open tool'))}${arrow}</a></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}<a class="showcase-process" href="${method}" target="_blank" rel="noopener">${t('span','',study?L('设计过程','Design process'):L('规则与依据','Rules & evidence'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${t('p','showcase-handoff',handoffs[s.id])}</div></article>`, !order.includes(s.id));
+  const method=study?'/cases/'+study.id+'/':s.method;
+  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div><a class="entry-at-question" data-continue href="${e(previewURL(s.id))}" target="_blank" rel="noopener">${t('span','',L('直接打开','Open tool'))}${arrow}</a></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}<a class="showcase-process" href="${method}" target="_blank" rel="noopener">${t('span','',s.id==='menu'?L('规则与依据','Rules & evidence'):L('设计过程','Design process'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${t('p','showcase-handoff',handoffs[s.id])}</div></article>`, !order.includes(s.id));
  }).join('');
  const destination=directory?'#catalog':'/works/#catalog';
  const cues={
   taste:L('构图还是字体？','Layout or type?'),
   trust:L('开场该扣分吗？','Is 2/5 fair?'),
+  'first-flight':L('老客也能打八折吗？','20% off for whom?'),
   menu:L('找到了，排对了吗？','Right dish first?'),
   bundles:L('多一分钱还赚吗？','One cent too much?'),
   rag:L('哪版条款适用？','Which rule applies?'),

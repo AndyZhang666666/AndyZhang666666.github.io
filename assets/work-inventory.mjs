@@ -472,5 +472,31 @@ export const inventory = [
       "offer",
       "relocation"
     ]
+  },
+  {
+    "id": "first-flight",
+    "name": [
+      "首投之前",
+      "Before You Boost"
+    ],
+    "title": [
+      "这张广告，老客点进来能打八折吗？",
+      "Who actually gets 20% off?"
+    ],
+    "url": "/first-flight/",
+    "method": "/first-flight/#method",
+    "group": "main",
+    "tags": [
+      "独立项目",
+      "广告素材诊断",
+      "商家首投",
+      "增量归因"
+    ],
+    "tagsEn": [
+      "Independent demo",
+      "Ad creative review",
+      "Campaign setup",
+      "Ad incrementality"
+    ]
   }
 ];

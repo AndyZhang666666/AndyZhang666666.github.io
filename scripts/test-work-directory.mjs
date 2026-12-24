@@ -56,15 +56,23 @@ assert.ok(directoryPage([...data.projects,extra]).includes('class="work-entry" h
 assert.ok(directoryPage([...data.projects,extra]).includes((data.projects.filter(p=>p.group==='main').length+1)+' 件产品实验'));
 console.log('Directory verified against the published homepage, the '+data.projects.length+' canonical records, real routes, two task queries and a future addition.');
 
-// Both pages carry the same five sheets. Four open directly in each role order.
+// Both pages carry the same sheets. Four open directly in each role order.
 for(const html of [home,page]){
-  assert.deepEqual([...html.matchAll(/<details class="print-sheet"[^>]+data-sheet="([^"]+)"/g)].map(m=>m[1]),['taste','trust','menu','bundles','rag']);
+  assert.deepEqual([...html.matchAll(/<details class="print-sheet"[^>]+data-sheet="([^"]+)"/g)].map(m=>m[1]),['taste','trust','menu','bundles','rag','first-flight']);
   assert.deepEqual([...html.matchAll(/data-route-card="([^"]+)"( hidden)?>/g)].filter(m=>!m[2]).map(m=>m[1]),['taste','trust','menu','bundles']);
+  const ad=html.match(/<article id="selected-panel-first-flight"[^]*?<\/article>/)[0];
+  assert.ok(ad.includes('href="/first-flight/#method"'));
+  assert.ok(ad.includes('href="https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/first-flight"'));
+  assert.ok(ad.includes('data-flight-edit')&&ad.includes('2 处须修复')&&ad.includes('¥59'));
+  assert.ok(!ad.includes('project-menu-search'));
   for(const item of exhibits){
     assert.ok(html.includes('href="#print-'+item.id+'"'));
     assert.ok(html.includes('id="selected-panel-'+item.id+'"'));
   }
 }
+const proof=page.match(/<article id="project-first-flight"[^]*?<\/article>/)[0];
+assert.ok(proof.includes('data-topic="growth"'));
+assert.deepEqual([...proof.matchAll(/data-src="([^"]+)"/g)].map(m=>m[1]),['/first-flight/art/proof.jpg','/first-flight/art/ledger.jpg']);
 assert.ok(!page.includes('id="desktop-proof"'));
 assert.equal((page.match(/<details class="work-drawer"/g)||[]).length,data.projects.length);
 const bundleRow=page.match(/<article id="project-bundle"[^]*?<\/article>/)[0];

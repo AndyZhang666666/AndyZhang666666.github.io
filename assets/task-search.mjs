@@ -1,8 +1,8 @@
 import {objects} from '../content/studio-objects.mjs';
 import { containsKeyword, requirements } from './evidence-core.mjs';
-import {catalogTasks} from '../content/task-inventory.mjs?v=1220b';
-import {intentFor,generic} from './task-intents.mjs?v=1224';
-import {inventory} from './work-inventory.mjs?v=1220';
+import {catalogTasks} from '../content/task-inventory.mjs?v=20261224-flight';
+import {intentFor,generic} from './task-intents.mjs?v=20261224-flight';
+import {inventory} from './work-inventory.mjs?v=20261224-flight';
 import { tasks as curatedTasks } from '../content/task-portfolio.mjs?v=1220';
 import { quickTasks } from '../content/resume-profile.mjs';
 
@@ -35,9 +35,10 @@ export function lookup(input) {
       if(!intent.gap&&parts.some(p=>p.intent?.gap)&&/^(?:优化|提升|提高|兼顾|改进|改善|关注|保障).{0,8}(?:留存|活跃|点击|增长)/.test(part))continue;
       if(intent.gap){if(!gaps.some(g=>g.label[0]===intent.gap[0]))gaps.push({part,label:intent.gap,neighbor:byId.get(intent.ids[0])});continue;}
       // A named task outranks a job label, a follow-up never displaces another primary.
+      const score=intent.named?80:intent.role?6:60;
       intent.ids.forEach((id,i)=>{
         const task=byId.get(id);
-        if(task)record(task,part,(intent.role?6:60)-i*10-pos/100,intent.role?'related':i===0?'first':'related');
+        if(task)record(task,part,score-i*10-pos/100,intent.role?'related':i===0?'first':'related');
       });
       continue;
     }
