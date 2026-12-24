@@ -1,6 +1,6 @@
 import {showSet} from './materials.js?v=4';
 import {intents} from './themes.js?v=4';
-import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=5';
+import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=5.1';
 import {openTransfer} from './transfer.js?v=4';
 import {openArchive} from './archive.js?v=4';
 import {openLens} from './lens.js?v=4';
@@ -306,7 +306,7 @@ function render() {
   const label=undoTrial?t('撤销试排','Undo layout'):step?t('撤回'+DIMENSIONS[step.dimension],'Undo '+({artDirection:'style',typography:'type',alignment:'alignment',decorElements:'decor',layoutDensity:'spacing',colorMood:'ink'}[step.dimension])):t('撤回','Undo');
   $('#undo').disabled=(!step&&!undoTrial)||!!room.pending||!!comparison;
   $('#undo').title=label;$('#undo').setAttribute('aria-label',label);$('#undo span').textContent=label;
-  $('#secondPrint').hidden=!ready||running||!!room.pending||!!comparison||!layout.ok||(!step&&!publicStyles.has(direction));
+  $('#secondPrint').hidden=!ready||running||!!room.pending||!!comparison||!layout.ok;
   $('#openArchive').hidden=!ready||!!room.pending||running;
   renderComparison();
   $('#feedbackHints').hidden=!feedbackHints;
@@ -748,7 +748,17 @@ function openRule(dimension,value){stop();comparison=null;comparisonSide=null;ru
 $('#saveRuleScope').onchange=showRuleReplacement;
 $('#confirmRule').onclick=()=>{if(!ruleDraft)return;memoryUndo=JSON.stringify(room);savePreference(room,ruleDraft.dimension,ruleDraft.value,$('#saveRuleScope').value);ruleDraft=null;render();speak('已按确认范围保存这一项规则，可以撤回上次记忆操作。');};
 $('#rememberDirection').onclick=()=>openRule('artDirection',room.canvas.artDirection);
-function confirmReplaceEditor(includeCurrent=false,kind='content'){if(!editorDraft&&!editorDetails&&!(includeCurrent&&(room.draftContent||room.artwork.image||detailKeys.some(k=>room.artwork.details[k]))))return true;if(!window.confirm(kind==='candidate'?'采用候选将替换当前文案、活动信息、尺寸、构图、参数与主图。候选和已授权偏好保留，是否继续？':'替换当前文案及活动信息？未保存的编辑会被替换；主图、尺寸、候选与已授权偏好保留。'))return false;editorDraft=null;editorDetails=null;editingExamples=null;return true;}
+function confirmReplaceEditor(includeCurrent=false,kind='content'){
+ if(!editorDraft&&!editorDetails&&!(includeCurrent&&(room.draftContent||room.artwork.image||detailKeys.some(k=>room.artwork.details[k]))))return true;
+ const question={
+   candidate:t('采用候选将替换当前文案、活动信息、尺寸、构图、参数与主图。候选和已授权偏好保留，是否继续？','Use the saved snapshot in place of your current work? Your snapshots and preferences will stay intact.'),
+   content:t('替换当前文案及活动信息？未保存的编辑会被替换，主图、尺寸、候选与已授权偏好保留。','Replace copy, event details and unapplied edits? Your image, format, snapshots and preferences will stay intact.'),
+   variation:t('将选中的排版、文案和活动信息放入画布？未应用的编辑会被替换，主图、尺寸和已授权偏好保留。','Use the selected style, copy and event details? This replaces unapplied edits. Your image, format and preferences stay intact.')
+ };
+ if(!window.confirm(question[kind]))return false;
+ editorDraft=null;editorDetails=null;editingExamples=null;
+ return true;
+}
 function syncContentEditor(){
  const c=editorDraft||room.draftContent||content[room.content%content.length];
  copyIds.forEach((id,i)=>$('#'+id).value=c[i].replace(/<br\s*\/?\s*>/gi,'\n'));
@@ -873,13 +883,24 @@ $('#reduceTitle').onclick=()=>{if(room.pending)return;stop();comparison=null;com
 $('#titleScale').oninput=()=>{if(room.pending)return;stop();comparison=null;comparisonSide=null;room.posterSettings.titleScale=Number($('#titleScale').value)/100;render();};
 $('#lineBreaks').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;room.posterSettings.lineBreaks=$('#lineBreaks').value;render();};
 $('#densityControl').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;trialParameter(room,'layoutDensity',$('#densityControl').value);render();};
-function adoptBrief(starter){
- if(room.pending||!confirmReplaceEditor(true))return false;
+function adoptBrief(starter,axis,value){
+ if(room.pending||!confirmReplaceEditor(true,axis&&room.canvas[axis]!==value?'variation':'content'))return false;
  stop();comparison=null;comparisonSide=null;
+ if(axis&&room.canvas[axis]!==value)trialParameter(room,axis,value);
  const next=withBrief(room,starter);
  room.draftContent=next.draftContent;room.artwork=next.artwork;appliedExamples=exampleIds(null,true);
  render();syncContentEditor();$('#contentPreset').value='custom';
- speak(t('已更新文字，构图和偏好保持不变。','Text updated. Layout and rules unchanged.'));
+ const note=$('#appliedNote');
+ note.hidden=false;
+ note.textContent=t('新稿已放入画布，偏好未变。','New copy applied. Preferences unchanged.');
+ if(axis){
+   const remember=document.createElement('button');
+   remember.type='button';remember.id='rememberBrief';
+   remember.textContent=t('另存'+DIMENSIONS[axis]+'偏好…','Save this '+({typography:'typeface',colorMood:'palette',layoutDensity:'spacing'}[axis])+'…');
+   remember.onclick=()=>openRule(axis,value);
+   note.append(remember);
+ }
+ speak(note.textContent);
  return true;
 }
 $('#contentPreset').onchange=e=>{
@@ -966,7 +987,7 @@ $('#restoreLens').onclick=()=>{
 setupPractice();
 setupInk();
 translateStudy();
-document.addEventListener('demo-language',()=>{translateStudy();render();});
+document.addEventListener('demo-language',()=>{translateStudy();updateSampleNote();render();});
 render();
 syncContentEditor();
 

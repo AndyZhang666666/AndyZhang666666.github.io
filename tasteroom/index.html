@@ -13,7 +13,7 @@
 
 
 
-  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261218-5"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script><link rel="stylesheet" href="proof.css?v=3"><link rel="stylesheet" href="editions.css?v=5">
+  <link rel="stylesheet" href="tokens.css?v=20261125-focus"><link rel="stylesheet" href="workspace.css?v=20261218-5"><link rel="stylesheet" href="/demos/continuity/shell.css"><script defer src="/demos/continuity/shell.js"></script><script defer src="/demos/continuity/labels.js"></script><link rel="stylesheet" href="proof.css?v=3"><link rel="stylesheet" href="editions.css?v=5.1">
 </head>
   <body><header><div class="demo-context" data-demo-card="taste" data-guide-zh="换一套构图，再只换字体，比较哪一个变化影响你的选择。" data-guide-en="Switch composition, then compare fonts with the rest of the poster held constant."><div class="context-row"><a href="/works/#project-taste">← 返回作品卡</a><h1>
         <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -63,12 +63,13 @@
             </div>
             
             <div id="editionTools">
+              <button id="secondPrint" type="button" aria-haspopup="dialog" hidden data-en="New brief">换稿对照</button>
               <button type="button" id="pickMood" data-en="By mood" aria-haspopup="dialog" aria-controls="directionLibrary" aria-expanded="false">按感受选</button>
               <button type="button" id="checkLayout" data-en="Layout check" aria-haspopup="dialog">设计诊断</button>
-              <button type="button" id="pickTheme" data-en="24 briefs">主题库 · 24</button>
-              <button type="button" id="makeSet" data-en="Print set">成套物料 ↗</button>
+              <button type="button" id="pickTheme" data-en="Briefs">主题库</button>
+              <button type="button" id="makeSet" data-en="Print set">成套物料</button>
             </div>
-            <div class="trial-result"><button id="secondPrint" type="button" aria-haspopup="dialog" hidden data-en="Try a second brief →">换份文案再看 →</button><button id="restoreLens" hidden data-en="↶ Undo this layout change">↶ 撤销本次试排</button><div id="appliedNote" role="status" hidden></div></div>
+            <div class="trial-result"><button id="restoreLens" hidden data-en="↶ Undo this layout change">↶ 撤销本次试排</button><div id="appliedNote" role="status" hidden></div></div>
             <p id="latestExport"  class="latest-export" role="status" hidden><span id="exportStamp"></span><a id="latestDownloadLink">重新保存文件</a></p>
             <div class="mobile-work-mode" aria-label="当前工作面"><button type="button" id="mobileCanvas" aria-pressed="true">画布与对照</button><button type="button" id="mobileEdit" aria-pressed="false">编辑内容 <span id="mobileDirty" hidden>●</span></button></div><div class="canvas-provenance" id="canvasProvenance" role="status"><span id="provenanceDirection"></span><span id="provenanceTrial"></span><button type="button" id="restoreSceneDirection" hidden>恢复本场景已记方向</button></div>
             <div class="creation-board">
@@ -243,7 +244,7 @@
       <p id="practiceNote" role="status"></p>
       <button id="practiceReset" data-en="Reset exercise">重置练习</button>
     </dialog>
-    <script type="module" src="app.js?v=5"></script>
+    <script type="module" src="app.js?v=5.1"></script>
     <script type="module" src="demo-help.js?v=4"></script>
   </body>
 </html>

@@ -1,5 +1,11 @@
 # TasteRoom · Preference Lab
 
+## Cross-check a new brief
+
+Choose **New brief → Product talk → Typeface only**. A and B now use the same copy and image. Pick a typeface, switch to **Film festival** and choose again. Compare the two decisions before applying either one. Try palette or spacing separately. Closing the dialog drops these trial votes and preserves your draft. Applying a print is separate from confirming a saved preference and its scope.
+
+You can omit all event details. Editing a title or subtitle clears untouched sample details, keeping any fields you have already edited. Existing drafts with unknown provenance are preserved.
+
 ## V4 · One brief, twelve layouts
 
 Choose one of 24 original briefs. Explore three compositions by mood or compare any of the twelve. Vertical folios, cinema, typographic rhythm, paper cut, Art Deco and Op art join the original six. Layout check shows a reversible trial using measured spacing, ink contrast and type scale.
