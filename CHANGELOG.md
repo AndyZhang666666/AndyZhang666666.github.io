@@ -1,5 +1,12 @@
 # 网站更新记录
 
+## 2026-12-24 · 旗舰 03 下一屏
+
+- 官网首页与作品库的综合推荐改为偏爱实验室、Eval Lab、下一屏、Bundle Lab。双语菜单留在搜索与策略首位，首投之前放在增长与商业化的第二位。作品库共 25 项。
+- [下一屏](https://andyzhang666666.github.io/next-screen/)支持三种反馈、两种兴趣历史、跨天对照、位次追踪和链接复现。首页预览与独立工具共用排序函数。
+- [推荐规则试验](https://andyzhang666666.github.io/next-screen/#policy)允许调整完播加分、隔天保留和同类上限，重放相同动作，比较题材覆盖与各自的限额代价。可导出试验提案，未执行线上实验。
+- [首投之前](https://andyzhang666666.github.io/first-flight/)优化首个操作的位置、新老客实付对照和广告问题定位。同步两项的界面图与任务检索。
+
 ## 2026-12-12 · 决策演练室 / Decision Studio
 
 - [首页](https://andyzhang666666.github.io/#selected)与[作品集](https://andyzhang666666.github.io/works/#selected)的精选区顶部新增独立试玩入口。可以直接选 A 或 B，带着初选进入演练。原有四项精选保留。

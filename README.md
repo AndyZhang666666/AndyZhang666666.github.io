@@ -2,6 +2,14 @@
 
 [打开官网](https://andyzhang666666.github.io/) · [English](README.en.md) · [GitHub 主页](https://github.com/AndyZhang666666) · [项目索引](https://github.com/AndyZhang666666/AndyZhang666666/blob/main/PROJECTS.md)
 
+[首页精选](https://andyzhang666666.github.io/#selected)　偏爱实验室 · Eval Lab · 下一屏 · Bundle Lab
+
+**刚看完一条露营攻略，为什么下一屏有三条露营？**
+
+[改一次推荐](https://andyzhang666666.github.io/next-screen/) · [试调分发规则](https://andyzhang666666.github.io/next-screen/#policy) · [对照方法和样例](next-screen/)
+
+点「替朋友查的」，再换一份观看历史。两个人撤掉同一条完播的加分，一个只剩一条露营，另一个还有三条。接着试着给新题材留出位置，比较同一条限制对两个人各有什么代价。使用虚构样本。
+
 **工单提交后超时，要不要再试一次？**\
 [回放响应丢失的工单](https://andyzhang666666.github.io/agent-bench/) · [Python 与 SQLite](agent-bench/backend/) · [判分逻辑](agent-bench/backend/grading.py) · [恢复反例](agent-bench/tests/test_recovery_grading.py)
 
@@ -24,12 +32,13 @@
 
 ## 同仓库的其他工具
 
+- [首投之前](https://andyzhang666666.github.io/first-flight/) · 核对广告承诺与实付价，再看对照组，决定是否追加预算。[代码](first-flight/)
 - [改一场戏](https://andyzhang666666.github.io/studio/script/) · 推迟揭晓，找出提前泄露答案的台词。[设计取舍](studio/README.md#writer-control) · [代码](studio/script/)
 - [制作积分](https://andyzhang666666.github.io/studio/credits/) · 重试一个失败镜头，逐笔核对扣款和退回。[代码](studio/credits/)
 - [偏爱实验室](https://andyzhang666666.github.io/tasteroom/) · 用同一份素材试排，决定哪些偏好值得保留。[代码](tasteroom/)
 - [随便局](https://andyzhang666666.github.io/suibianju/) · 预演预算变化，把同意权留给成员。[代码](suibianju/)
 
-[三个实验的导出说明](studio/) · [查看作品库的 23 项内容](https://andyzhang666666.github.io/works/#catalog)
+[三个实验的导出说明](studio/) · [查看作品库的 25 项内容](https://andyzhang666666.github.io/works/#catalog)
 
 [三份定稿简历](https://andyzhang666666.github.io/#resumes) · [按任务查看工作案例与独立作品](https://andyzhang666666.github.io/#jd)
 
