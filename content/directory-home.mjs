@@ -27,6 +27,7 @@ export function directoryHome(html, projects){
   // Only the portfolio entry points changed. Preserve every other stylesheet and script.
   html=html.replace(/((?:src|href)="(?:\/?assets\/(?:print-exhibits\.css|studio-home\.mjs|presentation-mode\.mjs)))(?:\?v=[^"]*)?"/g,'$1?v=20261220-entries"');
   html=html.replace(/((?:src|href)="jd\.(?:css|js))(?:\?v=[^"]*)?"/g,'$1?v=20261220-merged"');
+  html=html.replace(/(jd\.js|railnav\.(?:js|css))\?v=[^"]+/g,'$1?v=20261224-paths');
   // These two existing links use the same Studio title as the directory.
   return html.replaceAll('独立作品 · 一道菜，三种拼法','独立作品 · 一道菜，三种搜法')
     .replaceAll('Independent work · One dish, three spellings','Independent work · One dish, three search rules');

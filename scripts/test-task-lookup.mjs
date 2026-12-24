@@ -73,3 +73,12 @@ for(const q of ['推荐策略','信息流内容分发，提升用户留存率','
 for(const q of ['付费转化','增长产品经理','投研分析'])assert.doesNotMatch(lookup(q).items[0].task.url,/^\/cases\//);
 assert.equal(lookup('推荐系统；企业知识库').items[0].task.id,'rag');
 console.log('Role aliases, direct demo routes, general job terms and adjacent-only evidence verified.');
+
+for(const q of ['复核 AI 对一篇小说的评分','核对这段台词的评语','AI 给小说开场扣分合理吗','模型评语引用的原句有依据吗','Review the AI score for a short story','质疑剧本的评分']){
+  assert.equal(ids(q)[0],'eval',q);
+}
+for(const q of ['信用评分复核','复核信用评分','检查酒店评分','Check my credit score','电影评分','小说创作'])assert.ok(!ids(q).includes('eval'),q);
+assert.equal(ids('这套字体偏好该记住吗')[0],'taste');
+assert.equal(ids('折扣怎么设才能保本')[0],'bundle');
+assert.equal(ids('核对一段剧本的评分；企业知识库')[1],'rag');
+console.log('Creative writing review, preference and margin questions checked against unrelated scores.');

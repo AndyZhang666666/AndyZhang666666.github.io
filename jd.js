@@ -1,4 +1,4 @@
-import {lookup} from './assets/task-search.mjs?v=1220b';
+import {lookup} from './assets/task-search.mjs?v=1224';
 import {quickTasks} from './content/resume-profile.mjs';
 const sampleTitle=(id)=>quickTasks.find(row=>row[0]===id)?.[lang()+1];
 
