@@ -1,16 +1,15 @@
 [data-palette=frost] {
-  --paper:#f7f5ef; --ink:#17211e; --muted:#5c605b; --accent:#185842; --pin:#b53f18;
+  --paper:#f5f2eb; --ink:#17211e; --muted:#565c56; --accent:#185842; --pin:#a63d19;
 }
 [data-palette=mist] {
-  --paper:#f0f3f7; --ink:#101621; --muted:#454f60; --accent:#234ac9; --pin:#9d500b;
+  --paper:#ead0bf; --ink:#3b251f; --muted:#694b40; --accent:#823b27; --pin:#922e1c;
 }
 [data-palette=copper] {
   color-scheme:dark;
-  --paper:#0f1512; --ink:#f0ece4; --muted:#bab6ac; --accent:#e5b28b; --pin:#a3d1b8;
+  --paper:#10222d; --ink:#fff5e5; --muted:#bacfd2; --accent:#a0d5d4; --pin:#ffbc90;
 }
 [data-palette=indigo] {
-  color-scheme:dark;
-  --paper:#10121c; --ink:#eceef5; --muted:#b1b6c4; --accent:#b4b5ff; --pin:#ff927b;
+  --paper:#d9e7d4; --ink:#193326; --muted:#40574a; --accent:#315f45; --pin:#91362b;
 }
 :root {
   --line:color-mix(in srgb, var(--ink) 22%, transparent);
@@ -53,7 +52,7 @@ nav button { min-width:44px }
 .intro { grid-area:intro; min-width:0 }
 h1 { font:800 clamp(36px,3.8vw,56px)/1.17 var(--serif); white-space:pre-line; letter-spacing:-.04em; margin:6px 0 16px }
 :lang(en) h1 { font-size:clamp(36px,3.95vw,58px); line-height:1.03 }
-#context { font-size:clamp(15px,1.22vw,18px); line-height:1.75; text-wrap:balance }
+#context { white-space:pre-line; font-size:clamp(15px,1.22vw,18px); line-height:1.75; text-wrap:balance }
 .watched { gap:15px; margin:16px 0 18px; border-block:1px solid var(--line); padding:15px 0 }
 .still { width:29%; aspect-ratio:1.56; position:relative; flex:none; background:var(--wash); border-bottom:3px solid var(--pin) }
 .still img { width:100%; height:100%; position:absolute; object-fit:cover }
@@ -163,7 +162,7 @@ input { width:20px; height:20px; accent-color:var(--accent) }
   header { height:66px }
   nav { gap:14px }
   h1,:lang(en) h1 { white-space:normal; margin:0 0 4px; line-height:1.22 }
-  #context { line-height:1.5 }
+  #context { white-space:normal; line-height:1.5 }
   .watched { margin:10px 0; padding:0; border:0 }
   .still { width:74px }
   #choices { grid-template-columns:repeat(3,1fr); gap:7px }

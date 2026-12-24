@@ -135,7 +135,7 @@ export function describe(result, lang = 'zh') {
       '',
       change,
       '',
-      ...(sample.items.length === Object.keys(byId).length ? [say('换一份观看历史 · 露营条数','Same feedback, different histories · camping posts'),
+      ...(result.isExample ? [say('换一份观看历史 · 露营条数','Same feedback, different histories · camping posts'),
       ...compareHistories(state).map(row => '- ' + label(row.name) + ' · ' + row.before + ' → ' + row.after)] : []),
       '',
       `- ${say('原屏', 'Before')} · ${list(before)}`,

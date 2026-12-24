@@ -81,7 +81,6 @@ $('#share').onclick = async () => {
 };
 
 function preferences() {
-  $('#undo').title = t('撤销上一步','Undo last step') + ' · ⌘Z / Ctrl+Z';
   root.lang = t('zh-CN','en');
   root.dataset.motion = reduce || media.matches ? 'reduce' : 'full';
   $('.back').href = '/works/?lang=' + lang + '&palette=' + root.dataset.palette + '#project-next-screen';
@@ -98,10 +97,11 @@ function preferences() {
   const accent = document.createElement('span');
   accent.textContent = two;
   $('.intro h1').replaceChildren(one, document.createTextNode(t('',' ')),accent);
-  $('#notice').hidden = touched || (!entry.invalid && !entry.imported);
-  $('#notice').textContent = entry.invalid
-    ? t('链接中有无效选项，已采用默认值。','Invalid link options were reset to defaults.')
-    : t('已还原链接里的推荐与选择。','Restored the feed from your link.');
+  $('#notice').hidden = touched || !entry.invalid;
+  $('#notice').textContent = t('链接中有无效选项，已采用默认值。','Invalid link options were reset to defaults.');
+  if (entry.imported && !entry.invalid && !touched) {
+    $('.edition span').textContent = t('已载入对照　/　模拟数据','Restored  /  Sample data');
+  }
 }
 
 function renderCards(ids, animate) {
@@ -172,7 +172,7 @@ function renderChanges() {
   const comparison = state.choice !== 'original';
   const n = original.topicCount;
   $('#context').textContent = t(
-    '刚看完一条露营短片。不调整的话，接下来 ' + baseline.length + ' 条里有 ' + n + ' 条露营。',
+    '看完一条露营短片。\n原来这 ' + baseline.length + ' 条推荐里，' + n + ' 条是露营。',
     'You just finished a camping clip. By default, ' + n + ' of the next ' + baseline.length + ' posts are about camping.'
   );
   $('#choices').classList.toggle('untried', !comparison);
@@ -183,7 +183,10 @@ function renderChanges() {
   $('#compare').hidden = !comparison;
   $('#compare').textContent = before ? t('看结果','After') : t('看原来','Before');
   $('#compare').setAttribute('aria-pressed', String(before));
-  $('#undo').hidden = !session.canUndo;
+  const clearImported = !session.canUndo && (comparison || state.day !== 'today');
+  $('#undo').hidden = !session.canUndo && !clearImported;
+  $('#undo span').textContent = clearImported ? t('重置','Reset') : ui('undo');
+  $('#undo').title = clearImported ? ui('reset') : t('撤销上一步','Undo last step') + ' · ⌘Z / Ctrl+Z';
   $('#reset').hidden = !comparison && state.day === 'today';
   $('#change').textContent = before ? t('原屏 · 露营 ','Original · Camping ') + n + ' / ' + baseline.length : t('露营 ','Camping ') + n + (comparison ? ' → ' + diff.topicCount : ' / ' + baseline.length) +
     t('　·　作者 ','  ·  Creators ') + original.authorCount + (comparison ? ' → ' + diff.authorCount : '');
@@ -215,7 +218,7 @@ function renderChanges() {
   $('#copyStatus').textContent = '';
   ++shareAttempt;
   $('#shared').hidden = true;
-  $('#share').hidden = before;
+  $('#share').style.visibility = before ? 'hidden' : '';
   historyOptions();
   updatePolicy();
 }
@@ -241,6 +244,7 @@ function render(animate = false) {
 function change(action) {
   if (!action() && !before) return;
   touched = true;
+  $('.edition span').textContent = ui('edition');
   $('#notice').hidden = true;
   before = false;
   render(true);
@@ -248,7 +252,7 @@ function change(action) {
 for (const b of all('[data-choice]')) b.onclick = () => change(() => session.applyChoice(b.dataset.choice));
 for (const b of all('[data-day]')) b.onclick = () => change(() => session.update({day:b.dataset.day}));
 for (const b of all('[data-scene]')) b.onclick = () => change(() => session.update({scenario:b.dataset.scene}));
-$('#undo').onclick = () => change(session.undo);
+$('#undo').onclick = () => change(session.canUndo ? session.undo : session.reset);
 $('#undo').setAttribute('aria-keyshortcuts','Meta+Z Control+Z');
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.repeat || drawer.open || e.shiftKey || e.altKey ||
@@ -282,7 +286,9 @@ function show(title, trigger) {
 $('#close').onclick = () => drawer.close();
 drawer.onclose = () => {
   $('#pane').replaceChildren();
-  opener?.focus({preventScroll:true});
+  // Native dialog already restored focus when possible. A delayed close
+  // event must never steal focus back after the next keyboard navigation.
+  if (document.activeElement === document.body && !drawer.open) opener?.focus({preventScroll:true});
 };
 drawer.onclick = event => {
   if (event.target === drawer) {

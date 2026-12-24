@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { sample } from '../scenes.mjs';
 import { rank } from '../rank.mjs';
 import { initial, control, steps, weight, maxBoost, comparePolicy } from '../policy-model.mjs';
-import { explain } from '../policy.mjs';
+import { explain, pilotNote } from '../policy.mjs';
 
 const ids = rows => rows.map(r => r.id);
 const sum = rows => rows.reduce((total,row) => total+row.score,0);
@@ -82,4 +82,14 @@ test('both language receipts use the selected settings and report both counterfa
   assert.match(en.receipt,/Frequent/);
   assert.match(en.receipt,/Occasional/);
   assert.match(en.receipt,/do not measure satisfaction/);
+});
+
+test('a pilot is a proposal scoped to the chosen cohort and actual changed results',()=>{
+  const trial=explain('regular',initial,[],'zh');
+  assert.match(pilotNote(trial,'weekend','zh'),/先让偶尔看的人试.*搜回露营/);
+  assert.match(pilotNote(trial,'both','zh'),/两类分别试/);
+  assert.match(pilotNote(trial,'hold','zh'),/保留 A/);
+  const same=explain('weekend',control,[],'en');
+  assert.match(pilotNote(same,'regular','en'),/same order/);
+  assert.doesNotMatch(pilotNote(same,'regular','en'),/\p{Script=Han}/u);
 });

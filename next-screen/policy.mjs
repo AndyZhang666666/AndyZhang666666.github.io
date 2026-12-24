@@ -71,9 +71,26 @@ export function explain(scenario, params, events, lang) {
   return {current,rows,change,scene,count,cost,trade,controlRule,rule,method,test,trace,receipt};
 }
 
+// Keep an experiment proposal distinct from a measured user outcome.
+export function pilotNote(data, target, lang) {
+  const t = language(lang);
+  if (!target) return t('选定人群后，试验记录会附上你的选择和验证办法。','Choose an audience to include a test plan in your report.');
+  if (target === 'hold') return t('暂时保留 A。先收集更多不同兴趣强度的样本，检查哪些内容被误挤掉。','Keep A for now. Check displaced posts across more varied viewing histories.');
+  const rows = data.rows.filter(r => target === 'both' || r.key === target);
+  const title = target === 'both' ? t('两类分别试','Test both groups separately') : t('先让','Start with ') + data.scene(target).toLowerCase() + t('的人试',' viewers');
+  if (rows.every(r => !r.add.length && !r.moved.length)) {
+    return title + t('。当前样例中两组的内容与顺序相同。先找出规则会改变推荐的场景，再做线上对照。',
+      '. Both policies show the same posts in the same order here. Find a case where the rule changes the feed before testing live.');
+  }
+  const guard = rows.some(r => r.b.camping < r.a.camping)
+    ? t('留意用户是否更常主动搜回露营，或次日更少回来。','Watch for more searches for camping or fewer next-day returns.')
+    : t('留意用户是否连续划走同类，或次日更少回来。','Watch for repeated skips on similar posts or fewer next-day returns.');
+  return title + t('。在选中的人群内随机分 A、B，比较快速划走率。',' and randomize A/B within each chosen group. Compare quick skips. ') + guard;
+}
+
 export function mountPolicy(root) {
   let lang, scenario, source, data;
-  let params = {...initial}, events = [];
+  let params = {...initial}, events = [], target = '', fingerprint = '', expired = false;
   const el = key => root.querySelector('[data-p="' + key + '"]');
   const t = (...pair) => language(lang)(...pair);
   const set = (key,val) => { if (el(key).textContent !== String(val)) el(key).textContent = val; };
@@ -123,6 +140,16 @@ export function mountPolicy(root) {
         <span data-p="step"></span>
       </div>
       <p data-p="trace" class="ps-trace"></p>
+      <section class="ps-decision" aria-labelledby="pilot-title">
+        <h3 id="pilot-title">${t('先让谁试 B？','Who should try B first?')}</h3>
+        <div class="ps-targets" role="group" aria-labelledby="pilot-title">
+          ${option('pilot','weekend',t('偶尔看露营','Occasional'))}
+          ${option('pilot','regular',t('平时常看','Frequent'))}
+          ${option('pilot','both',t('两类分开试','Test both'))}
+          ${option('pilot','hold',t('先保留 A','Keep A'))}
+        </div>
+        <p data-p="plan" role="status"></p>
+      </section>
       <div class="ps-foot">
         <details><summary>${t('换一群人，代价一样吗？','What does the cap cost?')}</summary>
           <div class="ps-method">
@@ -153,9 +180,13 @@ export function mountPolicy(root) {
       if (!events.length && removed) el(removed).focus({preventScroll:true});
     };
     el('reset').onclick = () => { resetTrial(); paint(); };
+    for (const btn of root.querySelectorAll('[data-p-pilot]')) {
+      btn.onclick = () => { target=btn.dataset.pPilot; expired=false; selectAudience(); };
+    }
     el('report').onclick = () => {
       const link=document.createElement('a');
-      link.href=URL.createObjectURL(new Blob([data.receipt],{type:'text/markdown;charset=utf-8'}));
+      const plan = target ? '\n## '+t('我的试验提案 · 尚未执行','Proposed test · not run')+'\n\n'+pilotNote(data,target,lang)+'\n':'';
+      link.href=URL.createObjectURL(new Blob([data.receipt+plan],{type:'text/markdown;charset=utf-8'}));
       link.download='next-six-policy-'+lang+'.md';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),1000);
@@ -198,9 +229,24 @@ export function mountPolicy(root) {
     }
   }
 
-  function resetTrial() { params={...initial}; events=[]; scenario=source; }
+  function selectAudience() {
+    pressed('pilot',target);
+    set('plan', expired ? t('条件已变，请重新选择要试的人群。','Inputs changed. Choose the audience again.') : pilotNote(data,target,lang));
+  }
+  function resetTrial() { params={...initial}; events=[]; scenario=source; target=''; expired=false; }
+
   function paint() {
     data=explain(scenario,params,events,lang);
+    const next = JSON.stringify([params,events]);
+    if (target && next !== fingerprint) { target=''; expired=true; }
+    fingerprint = next;
+    selectAudience();
+    for (const row of data.rows) {
+      const button=root.querySelector('[data-p-pilot="'+row.key+'"]');
+      const stat=document.createElement('small');
+      stat.textContent=t('题材 ','Topics ')+row.a.topics+' → '+row.b.topics+t(' · 限额代价 ',' · Cap cost ')+row.b.cost+t(' 分',' pts');
+      button.replaceChildren(row.key==='regular' ? t('平时常看','Frequent') : t('偶尔看露营','Occasional'), stat);
+    }
     const {current,rows}=data;
     pressed('keep',params.keep);pressed('limit',params.limit);pressed('history',scenario);
     el('boost').value=params.boost;

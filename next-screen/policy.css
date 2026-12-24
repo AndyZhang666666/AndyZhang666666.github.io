@@ -133,3 +133,22 @@
   #policy [data-p=report] { font-size:13px; padding:0 10px }
   #policy .ps-verdict p { gap:1px 7px }
 }
+
+#policy .ps-decision { display:grid; grid-template-columns:27% minmax(0,1fr); gap:8px var(--gap); border-top:1px solid var(--line); padding:18px 0 }
+#policy .ps-decision h3 { align-self:center; margin:0; font:700 23px/1.25 var(--serif) }
+#policy .ps-targets { display:grid; grid-template-columns:1.65fr 1.65fr 1fr 1fr; gap:7px }
+#policy [data-p-pilot] { font-size:14px; padding:9px 5px; border:1px solid var(--line); line-height:1.35 }
+#policy [data-p-pilot] small { display:block; font-size:12px; font-weight:450; margin-top:3px }
+#policy [data-p=plan] { grid-column:2; color:var(--muted); font-size:14px; line-height:1.6 }
+@media(max-width:1100px) {
+  #policy .ps-decision { grid-template-columns:29% minmax(0,1fr) }
+}
+@media(max-width:900px) {
+  #policy .ps-decision { display:block; padding:14px 0 }
+  #policy .ps-decision h3 { font-size:19px; margin:0 0 10px }
+  #policy [data-p=plan] { margin-top:8px; font-size:13px }
+}
+@media(max-width:640px) {
+  #policy .ps-targets { grid-template-columns:1fr 1fr; gap:5px }
+  #policy [data-p-pilot] small { font-size:11px }
+}

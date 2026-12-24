@@ -27,5 +27,5 @@ export const labels = {
   play: ['选一个理由，点图片或移出的编号查原因。再切到明天，或换一份历史。每次只试一个理由，和同一份历史的原屏比较。','Pick one reason. Open a picture or a removed number to see why it moved. Try tomorrow or switch histories. Each reason starts from the original feed for that history.'],
   limit: ['两个模拟日共用同一批内容和一次完播。仅在本页比较，不保存选择，也不代表任何平台的真实算法。','Both simulated days share the same posts and watch. Choices stay in this tab. This example does not reproduce any platform’s ranking system.'],
   settings: ['外观','Appearance'], motion: ['减少动态效果','Reduce motion'],
-  frost: ['霜白','Frost'], copper: ['暖铜','Copper'], mist: ['薄雾','Mist'], indigo: ['靛蓝','Indigo']
+  frost: ['象牙纸','Ivory'], copper: ['深海','Deep sea'], mist: ['赤砂','Red sand'], indigo: ['苔原','Tundra']
 };

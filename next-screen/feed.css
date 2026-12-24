@@ -102,3 +102,24 @@
   #removed { gap:5px }
   .report { margin-bottom:10px }
 }
+
+@media (min-width:360px) and (max-width:640px) {
+  .feed { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 7px }
+  .photo { aspect-ratio:1.14 }
+  .photo b,.photo em { top:4px; font-size:10px; padding:1px 4px }
+  .photo b { left:4px }
+  .photo em { right:4px }
+  .caption strong { font-size:clamp(12px,3.22vw,15px); text-wrap:balance }
+  .meta { font-size:11px; flex-wrap:wrap }
+  :lang(en) .caption strong { font-size:13px }
+  .clue { font-size:10px; right:3px; bottom:3px; padding:3px 4px }
+}
+@media (min-width:901px) and (max-height:810px) {
+  header { height:64px }
+  .desk { padding-top:12px }
+  h1,:lang(en) h1 { margin:2px 0 10px; font-size:clamp(34px,3.5vw,48px) }
+  .watched { margin:12px 0; padding:10px 0 }
+  .feed { row-gap:16px }
+  .photo { aspect-ratio:1.65 }
+  .footstrip { margin-top:10px }
+}
