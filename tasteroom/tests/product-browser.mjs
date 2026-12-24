@@ -6,15 +6,15 @@ const out=process.env.EVIDENCE_DIR||new URL('../docs/evidence/product-depth-2026
 mkdirSync(out,{recursive:true});
 const browser=await chromium.launch({headless:true,channel:'chrome'});
 const context=await browser.newContext({viewport:{width:1280,height:900},acceptDownloads:true});
-const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+const page=await context.newPage(),errors=[];page.setDefaultTimeout(8500);page.on('pageerror',e=>errors.push(e.message));
 const assert=(condition,message)=>{if(!condition)throw Error(message)};
 function png(){const w=600,h=400,rows=Buffer.alloc((w*3+1)*h);for(let y=0;y<h;y++){const offset=y*(w*3+1);for(let x=0;x<w;x++){const c=x<w*.48?[48,68,56]:[192,142,87];rows.set(c,offset+1+x*3);}}const crc=b=>{let c=0xffffffff;for(const x of b){c^=x;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0};const chunk=(name,data)=>{const t=Buffer.from(name),length=Buffer.alloc(4),sum=Buffer.alloc(4);length.writeUInt32BE(data.length);sum.writeUInt32BE(crc(Buffer.concat([t,data])));return Buffer.concat([length,t,data,sum]);};const header=Buffer.alloc(13);header.writeUInt32BE(w);header.writeUInt32BE(h,4);header[8]=8;header[9]=2;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(rows)),chunk('IEND',Buffer.alloc(0))]);}
 const results={scope:'isolated synthetic browser tasks; no model calls',steps:[]};
 try{
  await page.goto(process.env.TEST_URL||'http://127.0.0.1:8864/');await page.locator('#directionPreview > svg').waitFor();
- assert(await page.locator('#startCreate').getAttribute('aria-pressed')==='true','creation is default');
+ assert(await page.locator('#editTitle').isVisible()&&await page.locator('#exportPng').isEnabled()&&await page.locator('#probe').isHidden(),'creation is default');
  await page.locator('#showBrain').click();await page.locator('#rememberDirection').click();await page.locator('#confirmRule').click();
- await page.locator('#provenanceDirection').filter({hasText:'当前场景已记住'}).waitFor();
+ await page.locator('#rememberDirection').filter({hasText:'当前场景已记住'}).waitFor();
  const remembered=await page.evaluate(()=>JSON.parse(localStorage.getItem('tasteroom-v1')).memories);await page.locator('#closeMemory').click();
  await page.locator('#quickDirections').click();await page.locator('[data-direction="editorial"]').click();
  assert(await page.locator('#restoreSceneDirection').isVisible(),'restore explicit direction visible');
