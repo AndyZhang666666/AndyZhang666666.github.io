@@ -17,6 +17,10 @@ export function previewURL(id,choice){
    return '/rag-lab/?v=1&sample=monitor&role=employee&date='+p.date+'&snapshot='+p.snapshot;
   }
   case 'first-flight':return choice==='scoped'?'/first-flight/?v=1&sample=paper&claim=scoped&crop=clipped&audience=all':'/first-flight/';
+  case 'next-screen':
+   return ['excludeWatch','pauseTopic'].includes(choice)
+    ?'/next-screen/?v=1&scene=weekend&choice='+choice+'&day=today'
+    :'/next-screen/';
   case 'menu':return '/studio/menu/?v=1&sample=wrap&baseline=alias&candidate=wide&expand=1&popular='+(choice===false?'0':'1')+'&extra=0#rule-lab';
   default:throw Error('Unknown exhibit');
  }

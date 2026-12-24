@@ -9,7 +9,7 @@ export {sharedFixture,bundleFixture} from './preview-markup.mjs';
 const L=(zh,en)=>({zh,en});
 const t=(tag,cls,pair)=>`<${tag}${cls?` class="${cls}"`:''} data-zh="${e(pair.zh)}" data-en="${e(pair.en)}">${e(pair.zh)}</${tag}>`;
 const arrow='<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-// Four full case studies. The search print is backed by the bilingual Studio project.
+// Keep the canonical case studies separate from stand-alone interactive exhibits.
 export const selected=[
  {id:'trust',project:'eval',label:L('Eval Lab','Eval Lab'),short:L('定位原文，复核一条评语','Review a 2/5 judgement'),question:L('只交开场，也该因为没写结尾扣分吗？','Should an opening lose points for a missing ending?'),judgement:L('模型给结构打了 2 分。对照最后一句，你会采纳这条评语吗？','Read the cited line and decide whether it supports the low score.'),status:L('此处为历史记录回放 · 未重新调用模型','Historical replay in this preview · No new model call')},
  {id:'taste',project:'taste',label:L('偏爱实验室','TasteRoom'),short:L('给同一段文字换一种构图','Try a second layout'),question:L('你喜欢这张海报，还是这套字体？','Is it the poster or the type you like?'),judgement:L('先挑一版构图。进工作室换份文案，只动字体、留白或配色，看你还会不会选它。','Pick a layout. In the studio, try it on a new brief and vary only the type, spacing or colour.'),status:L('原创 SVG 构图 · 本页切换不保存偏好','Original SVG compositions · No preference is saved here')},
@@ -24,8 +24,16 @@ const flight={
  judgement:L('改掉错误承诺，找回被裁掉的条件。看过对照组，再决定要不要加预算。','Fix the promise and uncover the hidden offer terms. Check the control group before increasing the budget.'),
  status:L('虚构商店 · 模拟不投放、不扣费','Simulated shop · No ad delivery or charges.')
 };
-export const exhibits=[...selected,menu,flight];
+const nextScreen={
+ id:'next-screen',project:'next-screen',method:'/next-screen/#method',
+ label:L('下一屏','The Next Six'),short:L('改一次推荐','Adjust this feed'),
+ question:L('看完一次，就要一直推吗？','Finished watching. Want six more?'),
+ judgement:L('替朋友查的、今天看够了、想避开某位作者。换个理由，看六条推荐怎么变。','You looked it up for a friend, need a break today, or want to hide one creator. See how each reason changes your next six.'),
+ status:L('刚看完一条露营短片 · 示例内容 · 本地排序','You just finished a camping clip · Fictional feed ranked locally')
+};
+export const exhibits=[...selected,menu,flight,nextScreen];
 const handoffs={
+ 'next-screen':L('打开完整工具，看看明天会恢复什么，再试试平时就常看露营的情形。','Open the full tool to see what returns tomorrow. Then try the same choice as a frequent camper.'),
  'first-flight':L('只带入这次改稿。投给谁、是否模拟，仍由你决定。','Only the draft carries over. You choose the audience and decide whether to simulate.'),
  trust:L('你可以把试判带去核对，确认后才会写入复核记录。','Open this score and your tentative verdict. Save it only after review.'),
  taste:L('只接续构图方向，偏好另行确认。','Only the layout transfers. Preferences require confirmation.'),
@@ -44,10 +52,13 @@ export function renderSelected(data,{directory=false}={}){
  const panels=ordered.map(s=>{
   const p=data.projects.find(p=>p.id===s.project),study=studies.find(study=>study.id===s.id);
   const method=study?'/cases/'+study.id+'/':s.method;
-  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div><a class="entry-at-question" data-continue href="${e(previewURL(s.id))}" target="_blank" rel="noopener">${t('span','',L('直接打开','Open tool'))}${arrow}</a></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}<a class="showcase-process" href="${method}" target="_blank" rel="noopener">${t('span','',s.id==='menu'?L('规则与依据','Rules & evidence'):L('设计过程','Design process'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${t('p','showcase-handoff',handoffs[s.id])}</div></article>`, !order.includes(s.id));
+  if(!method)throw Error('Missing method for '+s.id);
+  const fresh=s.id==='next-screen'?`<a class="showcase-process" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-next-original hidden>${t('span','',L('从原屏开始','Start with the original feed'))}</a>`:'';
+  return exhibitSheet(s, `<article id="selected-panel-${s.id}" class="showcase-panel" role="tabpanel" aria-labelledby="selected-tab-${s.id}" data-preview="${s.id}"><header class="showcase-panel-head"><div>${t('h3','',s.question)}${t('p','showcase-judgement',s.judgement)}</div><a class="entry-at-question" data-continue href="${e(previewURL(s.id))}" target="_blank" rel="noopener">${t('span','',L('直接打开','Open tool'))}${arrow}</a></header>${t('p','showcase-disclosure',s.status)}${previewRenderers[s.id]()}<div class="showcase-panel-footer"><div class="showcase-links"><a class="showcase-process showcase-open" href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-selected-demo="${s.project}">${t('span','',L('打开完整工具','Open full tool'))}${arrow}</a>${s.id==='trust'?'<a class="showcase-process" href="/llm-output-eval/workspace/" target="_blank" rel="noopener"><span data-zh="用自己的文稿" data-en="Use your own draft">用自己的文稿</span></a>':''}${fresh}<a class="showcase-process" href="${e(method)}" target="_blank" rel="noopener">${t('span','',s.id==='menu'?L('规则与依据','Rules & evidence'):L('设计过程','Design process'))}</a>${p.github?`<a class="showcase-source" href="${e(p.github)}" target="_blank" rel="noopener">${t('span','',L('源码','Source'))}</a>`:''}</div>${t('p','showcase-handoff',handoffs[s.id])}</div></article>`, !order.includes(s.id));
  }).join('');
  const destination=directory?'#catalog':'/works/#catalog';
  const cues={
+  'next-screen':L('一次完播算兴趣吗？','Does one view count?'),
   taste:L('构图还是字体？','Layout or type?'),
   trust:L('开场该扣分吗？','Is 2/5 fair?'),
   'first-flight':L('老客也能打八折吗？','20% off for whom?'),

@@ -21,12 +21,12 @@ const baseline=JSON.parse(read('docs/verification/selected-depth-baseline-202611
 const base=process.env.SITE_BASELINE||baseline.revision,old=p=>execFileSync('git',['show',`${base}:${p}`],{encoding:'utf8'});
 const data=JSON.parse(read('data.json')),prior=JSON.parse(old('data.json')),html=read('index.html');
 const canonicalCases=['trust','taste','bundles','rag'];
-const expected={all:['taste','trust','menu','bundles'],ai:['rag','trust','taste','bundles'],search:['menu','rag','trust','bundles'],life:['taste','trust','rag','bundles'],growth:['bundles','first-flight','trust','taste']};
+const expected={all:['taste','trust','next-screen','bundles'],ai:['rag','trust','taste','bundles'],search:['menu','rag','trust','bundles'],life:['taste','trust','rag','bundles'],growth:['bundles','first-flight','trust','taste']};
 assert.deepEqual(selected.map(x=>x.id),canonicalCases);
 assert.deepEqual(directions.map(d=>d.id),Object.keys(expected));
 for(const d of directions){assert.deepEqual(d.order,expected[d.id]);assert.equal(new Set(d.order).size,4);}
 assert.equal(html.includes(renderSelected(data)),true,'All default content/links must be in HTML');
-const newStudios=[['scene-revision','/studio/script/','main'],['menu-search','/studio/menu/','main'],['generation-quote','/studio/credits/','main'],['decision-lab','/decision-lab/','main'],['first-flight','/first-flight/','main']];
+const newStudios=[['scene-revision','/studio/script/','main'],['menu-search','/studio/menu/','main'],['generation-quote','/studio/credits/','main'],['decision-lab','/decision-lab/','main'],['first-flight','/first-flight/','main'],['next-screen','/next-screen/','main']];
 const newIds=new Set(newStudios.map(([id])=>id));
 const additions=data.projects.filter(p=>!prior.projects.some(oldProject=>oldProject.id===p.id));
 assert.deepEqual(additions.map(p=>[p.id,p.url,p.group]),[['renovation','/renovation/','main'],...newStudios]);
@@ -132,7 +132,7 @@ for(const item of selected){
 }
 const snapshot=['index.html','data.json','works/index.html','assets/work-inventory.mjs',...selected.map(s=>`cases/${s.id}/index.html`)].map(p=>[p,hash(read(p))]);
 execFileSync(process.execPath,['scripts/update-content.mjs','--selected-only'],{stdio:'pipe'});for(const [file,value] of snapshot)assert.equal(hash(read(file)),value,'Idempotent current-shell generation: '+file);
-console.log('PASS: PRD directions, four canonical previews, original portfolio plus the renovation demo, studio projects, Decision Studio and Before You Boost, all supplied facts, protected visual sections and idempotent scoped generation.');
+console.log('PASS: PRD directions, four canonical previews, original portfolio plus the renovation demo, studio projects, Decision Studio, Before You Boost and The Next Six, all supplied facts, protected visual sections and idempotent scoped generation.');
 
 await import('./test-task-lookup.mjs');
 
@@ -140,3 +140,6 @@ await import('./test-work-directory.mjs');
 
 await import('./test-decision-studio.mjs');
 await import('./test-preview-routes.mjs');
+
+// Exercise the same pure ranker used by the public sheet and the full tool.
+execFileSync(process.execPath,['--test','next-screen/tests/rank.test.mjs','next-screen/tests/copy.test.mjs'],{stdio:'inherit'});

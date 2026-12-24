@@ -27,6 +27,10 @@ function imagesFor(p) {
     images.unshift({full:url,thumb:url,caption:[zh,en]});
   }
   if(p.id==='first-flight')images.push({full:'/first-flight/art/ledger.jpg',thumb:'/first-flight/art/ledger.jpg',caption:['60 人与 52 人 · 算完广告费，还赚了吗？','60 vs 52 buyers · Did the extra sales cover ad spend?']});
+  if(p.id==='next-screen'){
+    const url='/next-screen/screens/regular.webp';
+    images.push({full:url,thumb:url,caption:['平时就常看 · 同样忽略一次完播，仍有 3 条露营','Regular viewer · Ignoring the same view leaves three camping posts']});
+  }
   if(p.id==='taste')images.splice(1,0,{full:'/assets/work/paths/second.jpg',thumb:'/assets/work/paths/second.jpg',caption:['偏好迁移 · 同构图再排一次','Try a second brief']});
   if(p.id==="decision-lab") for(const [file,zh,en] of [["change.jpg","虚构答复 · 对照影响","Fictional reply · impact"],["comparison.jpg","偏好与贡献","Preference breakdown"],["daylight.jpg","通勤与可用时间","Commuting and free time"]]) images.push({full:"/decision-lab/"+file,thumb:"/decision-lab/"+file,caption:[zh,en]});
   for(const [file,zh,en] of frames[p.id]||[]) images.push({full:'/assets/work/'+file,thumb:'/assets/work/'+file,caption:[zh,en]});
@@ -41,7 +45,7 @@ function reel(p,text) {
 
 export function workRow(p,index,{text,taskFor,topicFor,details,topicsFor,topicName}) {
   const id=e(p.id),link=p.url||p.iterationUrl,isCase=p.group==='cases',external=p.presentation?.kind==='external';
-  const label=p.id==='first-flight'?['检查这张广告','Check this ad']:p.personalUrl?["体验示例","Try a case · Chinese"]:isCase?['阅读案例','Read case']:external?['打开外站','Visit site']:['打开工具',p.id==='growth'?'Open tool · Chinese':'Open tool'];
+  const label=p.id==='first-flight'?['检查这张广告','Check this ad']:p.id==='next-screen'?['改一次推荐','Adjust this feed']:p.personalUrl?["体验示例","Try a case · Chinese"]:isCase?['阅读案例','Read case']:external?['打开外站','Visit site']:['打开工具',p.id==='growth'?'Open tool · Chinese':'Open tool'];
   const dest=link?`<a class="work-entry" href="${e(link)}"${isCase?'':' target="_blank" rel="noopener"'}>${text(...label)} <span aria-hidden="true">↗</span></a>`:'';
   return `<article id="project-${id}" class="work-row" data-project-id="${id}" data-topic="${e(topicFor(p))}" data-topics="${e(topicsFor(p).join(' '))}" tabindex="-1"><details class="work-drawer" id="method-${id}">
   <summary><span class="work-no" aria-hidden="true">${String(index+1).padStart(2,'0')}</span><span class="work-name">${text(p.name,p.nameEn||p.name)}</span><span class="work-task">${text(...taskFor(p))}</span><span class="drawer-cross" aria-hidden="true"></span></summary>

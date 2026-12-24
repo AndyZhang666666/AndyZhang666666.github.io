@@ -83,7 +83,7 @@ assert.equal(poseAt(4).phase,'hold');assert.equal(poseAt(8).arm,0);
 const data=JSON.parse(fs.readFileSync('data.json')),html=fs.readFileSync('index.html','utf8');
 const beforeFlight=JSON.parse(execFileSync('git',['show','855e3f41b794df9749d44e7c40541140462e2df8:data.json'],{encoding:'utf8'}));
 assert.equal(beforeFlight.projects.length,23);
-const expectedIds=[...beforeFlight.projects.map(p=>p.id),'first-flight'];
+const expectedIds=[...beforeFlight.projects.map(p=>p.id),'first-flight','next-screen'];
 assert.deepEqual(data.projects.map(p=>p.id),expectedIds);
 assert.equal(new Set(data.projects.map(p=>p.id)).size,expectedIds.length);
 assert.equal(data.projects.filter(p=>p.id==='decision-lab').length,1);

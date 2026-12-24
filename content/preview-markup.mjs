@@ -1,3 +1,4 @@
+import {nextTrial,number,photograph} from '../assets/next-screen-try.mjs';
 import {centCheck} from '../assets/demo-preview/cent-check.mjs';
 import {previewURL,perHundred,bundleStart} from '../assets/preview-entry.mjs';
 import {flightTrial} from '../assets/flight-try.mjs';
@@ -113,4 +114,17 @@ function flight(){
   </div>
  </div>`;
 }
-export const previewRenderers={'first-flight':flight,menu,trust:evaluation,taste:posterWorkshop,'shared-choice':shared,bundles:bundle,commute,execution,rag};
+function nextScreen(){
+ const {frames,count,topic,message}=nextTrial();
+ const strip=frames.map(item=>`<li data-next-id="${item.id}"><img loading="lazy" src="${photograph(item.id)}" alt=""><b>${number(item.id)}</b>${text('small','',...item.subject)}${text('span','showcase-sr',...item.title)}</li>`).join('');
+ return `<div class="next-try" data-ui>
+  <ol data-next-grid>${strip}</ol>
+  <div class="next-choices">
+   <div>${text('span','',...topic)} <strong data-next-count>${count}</strong>${button('data-next-undo','撤销','Undo')}</div>
+   ${button('data-next-choice="excludeWatch" aria-pressed="false"','这次是替朋友看的','I watched this for a friend')}
+   ${button('data-next-choice="pauseTopic" aria-pressed="false"','今天不看','Enough for today')}
+   <p class="preview-outcome" data-next-status role="status">${text('span','',...message)}</p>
+  </div>
+ </div>`;
+}
+export const previewRenderers={'first-flight':flight,'next-screen':nextScreen,menu,trust:evaluation,taste:posterWorkshop,'shared-choice':shared,bundles:bundle,commute,execution,rag};

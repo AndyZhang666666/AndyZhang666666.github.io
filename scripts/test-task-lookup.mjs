@@ -91,11 +91,30 @@ const roleExpectations={
  '实验设计':'growth','AI设计工具':'taste','AI 设计工具':'taste','广告投放':'catalog-first-flight'
 };
 for(const [q,id] of Object.entries(roleExpectations))assert.equal(ids(q)[0],id,q);
-for(const q of ['推荐策略','信息流内容分发，提升用户留存率','智能眼镜','跨境电商','内容安全']){
+for(const q of ['智能眼镜','跨境电商','内容安全','违规审核','内容社区治理','创作者冷启动','训练推荐系统','训练推荐模型','信息流模型训练','feed ranking training','recommender training','creator cold start']){
   const r=lookup(q);assert.equal(r.gaps.length,1);assert.ok(r.gaps[0].neighbor.url);assert.ok(!r.items.length,q);
 }
 for(const q of ['付费转化','增长产品经理','投研分析'])assert.doesNotMatch(lookup(q).items[0].task.url,/^\/cases\//);
-assert.equal(lookup('推荐系统；企业知识库').items[0].task.id,'rag');
+for(const q of [
+  '下一屏','The Next Six','推荐策略','信息流','内容分发','内容社区','推荐纠偏','内容推荐','推荐系统',
+  '信息流内容分发，提升用户留存率','feed recommendations','Feed ranking','Recommender feedback','Recommender systems','Content recommendations'
+]){
+  const result=lookup(q);
+  assert.equal(result.items[0]?.task.id,'catalog-next-screen',q);
+  assert.equal(result.items[0].task.url,'/next-screen/',q);
+  assert.deepEqual(result.gaps,[],q);
+}
+const feedAndKnowledge=lookup('推荐系统；企业知识库');
+assert.deepEqual(feedAndKnowledge.items.slice(0,2).map(({task})=>task.id),['catalog-next-screen','rag']);
+assert.deepEqual(feedAndKnowledge.gaps,[]);
+assert.deepEqual(lookup('内容分发；社区治理').gaps.map(g=>g.part),['社区治理']);
+for(const q of ['跨语言搜索','搜菜','搜索排序']){
+  assert.deepEqual(ids(q),['search','studio-menu'],q);
+  assert.equal(lookup(q).items[1].task.url,'/studio/menu/',q);
+}
+assert.equal(ids('RAG')[0],'rag');
+assert.deepEqual(ids('商品推荐；触达'),['family','discovery']);
+for(const q of ['信息流广告','广告推荐策略','商品推荐策略'])assert.ok(!ids(q).includes('catalog-next-screen'),q);
 console.log('Role aliases, direct demo routes, general job terms and adjacent-only evidence verified.');
 
 for(const q of ['复核 AI 对一篇小说的评分','核对这段台词的评语','AI 给小说开场扣分合理吗','模型评语引用的原句有依据吗','Review the AI score for a short story','质疑剧本的评分']){

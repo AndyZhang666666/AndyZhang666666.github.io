@@ -1,4 +1,4 @@
-import {lookup} from './assets/task-search.mjs?v=20261224-flight';
+import {lookup} from './assets/task-search.mjs?v=20261224-next';
 import {quickTasks} from './content/resume-profile.mjs';
 const sampleTitle=(id)=>quickTasks.find(row=>row[0]===id)?.[lang()+1];
 
@@ -19,7 +19,7 @@ const paths=[
 function destination(task){
   const url=new URL(task.url,location.origin);
   if(lang() && (url.pathname==='/' || /^\/(cases|demos|pricing-model-sim|agent-bench|rag-lab|studio|llm-output-eval|bundle-lab)\//.test(url.pathname)))url.searchParams.set('lang','en');
-  if(task.id==='catalog-first-flight'){
+  if(task.id==='catalog-first-flight'||task.id==='catalog-next-screen'){
     url.searchParams.set('lang',lang()?'en':'zh');
     const {palette}=document.documentElement.dataset;
     if(['frost','copper','mist','indigo'].includes(palette))url.searchParams.set('palette',palette);

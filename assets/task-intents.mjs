@@ -1,5 +1,7 @@
 // Match the work an interviewer describes. Roles are fallback routes only.
 // Each suggestion leads to a real action or clearly identified reading material.
+const feedWork=/信息流|推荐(?:策略|系统|产品|纠偏|反馈)|内容(?:分发|推荐|社区)|\b(?:feed (?:ranking|recommendations?)|content recommendations?|recommender feedback|recommend(?:er|ation) systems?)\b/i;
+const modelTraining=/训练|微调|调优|\b(?:train\w*|fine[- ]?tun\w*)\b/i;
 const paths=[
   // Specific requests take precedence over a broader product area.
   [/投研\s*agent|investment research agent/i,'catalog-research-agent'],
@@ -17,6 +19,7 @@ const paths=[
   [/剧本|脚本创作|分镜|改一场戏|内容创作|视频创作|AI\s*创作|AIGC|视频剪辑|台词|一致性检查|scriptwriting|screenplay|video creation/i,'studio-script taste'],
   [/评测标准|评测报告|测试用例|裁判校准|评价量表|模型评估|大模型评测|模型效果|llm eval|eval rubric/i,'eval filing'],
   [/财报核验|投研分析|公告核验|filing eval/i,'filing eval'],
+  [feedWork,'catalog-next-screen'],
   [/双语搜索|搜索策略|搜索产品|搜推策略|搜索排序.{0,10}提升|跨语言查询|跨语种搜索|查询.{0,6}召回|误排|搜索质量|search (?:quality|product|pm)|bilingual search/i,'studio-menu search'],
   [/用户增长|增长产品|增长策略|增长实验|激活|流失环节|新手引导|拉新|次日留存|实验设计|增长分群|用户留存|活动留存|growth|activation|onboarding|retention|a\/b test/i,'growth content-growth'],
   [/付费墙|试用期|付费转化|开通会员|首购转化|续费|订阅定价|paywall|trial conversion|subscription pricing/i,'pricing studio-credits'],
@@ -29,8 +32,11 @@ const paths=[
 ];
 const gaps=[
   [/^(?:信用卡|银行|酒店|航班).{0,6}退款/i,'studio-credits','行业退款流程','Industry refunds'],
-  [/信息流|推荐(?:策略|系统|产品|算法|模型)|内容分发|内容社区|创作者冷启动|feed ranking|recommender|recommendation system/i,'studio-menu','内容推荐与分发','Feed recommendations'],
-  [/内容安全|内容审核|content moderation|trust and safety/i,'rag','内容审核','Content moderation'],
+  [/(?:商品|广告|电商|账号)推荐(?:策略|系统|产品|纠偏|反馈)|广告信息流|信息流广告(?!投放)/i,'studio-menu','其他推荐场景','Other recommendation tasks'],
+  [/推荐(?:算法|模型)|recommendation models?|\brecommender\b(?! (?:feedback|systems?)\b)/i,'catalog-next-screen','推荐模型与算法','Recommendation models and algorithms'],
+  [/创作者冷启动|creator cold[- ]start/i,'catalog-next-screen','创作者冷启动','Creator cold start'],
+  [/社区治理|community governance/i,'catalog-next-screen','社区治理','Community governance'],
+  [/内容安全|内容审核|违规审核|content moderation|trust and safety/i,'rag','内容审核','Content moderation'],
   [/跨境电商|cross[- ]border (?:commerce|e-?commerce)/i,'matching','跨境电商','Cross-border commerce'],
   [/AI\s*眼镜|智能眼镜|smart glasses/i,'voice','智能眼镜','Smart glasses'],
 ];
@@ -55,6 +61,9 @@ export function intentFor(input){
   if(/谷歌广告|\b(?:google\s*ads?|pmax|performance max)\b/i.test(text))return {ids:['pmax'],named:true};
   if(/首投|首次投放|广告投放|投放广告|商家广告|广告素材|投放归因|增量归因|广告增量|\b(?:paid ads?|advertis(?:ing|ements?)|campaign set[ -]?up|first (?:ad )?campaign|ad (?:incrementality|creative review)|before you boost)\b/i.test(text)){
     return {ids:['catalog-first-flight','pmax']};
+  }
+  if(modelTraining.test(text)&&(feedWork.test(text)||/推荐|\brecommend(?:er|ation)s?\b/i.test(text))){
+    return {gap:['推荐模型训练','Recommender training'],ids:['catalog-next-screen']};
   }
   const gap=gaps.find(([test])=>test.test(text));
   if(gap)return {gap:gap.slice(2),ids:[gap[1]]};
