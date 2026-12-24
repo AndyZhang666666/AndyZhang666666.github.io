@@ -1,3 +1,4 @@
+import {withBrief} from './studio-state.js?v=5';
 import {sheet} from './proof.js?v=4';
 import {themes} from './themes.js?v=4';
 import {t} from './studies.js?v=4';
@@ -15,7 +16,7 @@ export function pickTheme(room,apply){
   const gallery=$('#themeProofs');
   gallery.innerHTML=items.map(({group,copy,details},i)=>{
    if(group!==$('#subjects').value)return '';
-   const variant={...room,draftContent:copy,artwork:{...room.artwork,details}};
+   const variant=withBrief(room,{copy,details});
    const ok=artworkLayout(variant,copy).ok;
    return '<button data-brief="'+i+'">'+posterSvg(variant,copy)+'<span>'+copy[0]+'</span><b>'+copy[1]+'</b>'+(!ok?'<small>'+t('需调整排版','Needs fitting')+'</small>':'')+'</button>';
   }).join('');
@@ -147,7 +148,7 @@ export function secondBrief(room,copy,adopt,dirty=false){
  let chosen=0;
  function draw(i){
   chosen=i;
-  const starter=collection[i],view={...room,artwork:{...room.artwork,details:starter.details}};
+  const starter=collection[i],view=withBrief(room,starter);
   const layout=artworkLayout(view,starter.copy);
   for(const b of $('.brief-choices').children)b.setAttribute('aria-pressed',String(Number(b.dataset.brief)===i));
   $('#briefPrint').innerHTML=posterSvg(view,starter.copy);

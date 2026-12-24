@@ -108,3 +108,8 @@
  #briefCheck .sideprints{gap:6px}
  #briefCheck .proof-actions{flex-wrap:wrap}
 }
+
+#posterContentForm #sampleNote:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:4px;grid-column:1/-1;font-size:12px;color:var(--work-muted)}
+#experiment #posterContentForm :is(#clearExample,#mobileBackCanvas){color:var(--work-accent);background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;font-size:13px;min-height:44px;padding:4px}
+#experiment #posterContentForm #mobileBackCanvas{color:var(--work-ink);font-size:14px}
+#experiment #posterContentForm :is(#clearExample,#mobileBackCanvas):hover{background:color-mix(in srgb,var(--work-accent) 7%,transparent)}
