@@ -12,6 +12,7 @@ const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const revision=(name,key)=>process.env[key]||execFileSync('git',['rev-parse','HEAD'],{cwd:repoPath(name),encoding:'utf8'}).trim();
 const pinned=[
   {repo:'bundle-lab',revision:revision('bundle-lab','BUNDLE_SOURCE_REVISION'),source:'lib/simulate.js',target:'assets/demo-preview/bundle-model.mjs'},
+  {repo:'bundle-lab',revision:revision('bundle-lab','BUNDLE_SOURCE_REVISION'),source:'lib/public-receipt.js',target:'assets/demo-preview/cent-check.mjs'},
   {repo:'llm-output-eval',revision:revision('llm-output-eval','EVAL_SOURCE_REVISION'),source:'src/data/replay.json',target:'assets/demo-preview/eval-sample.json'},
 ];
 const manifest={format:1,sources:[]};
@@ -19,6 +20,12 @@ for(const entry of pinned){
   const cwd=repoPath(entry.repo);
   const value=execFileSync('git',['show',`${entry.revision}:${entry.source}`],{cwd});
   let output=value;
+  if(entry.source==='lib/public-receipt.js'){
+    // Keep just the independent handling-cost check, never the app's draft store.
+    const fn=value.toString().match(/^export function centCheck\(outcome\) \{[^]*?^\}$/m)?.[0];
+    if(!fn)throw Error('Review the receipt helper before syncing the public sample.');
+    output=Buffer.from(fn+'\n');
+  }
   if(entry.repo==='llm-output-eval'){
     const replay=JSON.parse(value),item=replay.items.find(item=>item.id==='e06'),run=item.runs[0];
     const dimension=run.dimensions.find(d=>d.id==='structure');
@@ -27,7 +34,7 @@ for(const entry of pinned){
     output=Buffer.from(JSON.stringify({sampleId:item.id,label:item.label,text:item.text,runIndex:0,model:run.meta.model,recordedAt:run.meta.at,overall:run.overall,dimension,quoteOffset:offset},null,2)+'\n');
   }
   const target=path.join(root,entry.target);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,output);
-  manifest.sources.push({...entry,url:`https://github.com/AndyZhang666666/${entry.repo}/blob/${entry.revision}/${entry.source}`,sourceSha256:hash(value),outputSha256:hash(output),use:entry.repo==='bundle-lab'?'Byte-identical pure calculation module':'Read-only e06 / run 0 / structure excerpt; no new model call'});
+  manifest.sources.push({...entry,url:`https://github.com/AndyZhang666666/${entry.repo}/blob/${entry.revision}/${entry.source}`,sourceSha256:hash(value),outputSha256:hash(output),use:entry.source==='lib/public-receipt.js'?'Unmodified centCheck function from the public receipt':entry.repo==='bundle-lab'?'Byte-identical pure calculation module':'Read-only e06 / run 0 / structure excerpt; no new model call'});
 }
 // Read a real mined candidate from the same pinned synthetic order corpus.
 // Mining stays at build time. The browser reuses the original pure contribution model.

@@ -233,3 +233,50 @@ body:not(.work-page) #selected .print-sheet,body:not(.work-page) #selected .prin
 #selected .print-sheet .showcase-panel-head>div .showcase-judgement {margin-bottom:0}
 html[lang=en] #decision-studio .links::after {content:"Tool in Chinese";font-size:13px;opacity:.9}
 .task-count {display:block;font-size:.93rem;margin-bottom:.75rem}
+
+/* Read the last lines in place. On a phone the cited line and the verdict
+   belong in one view, with the entire manuscript available on request. */
+#selected .preview-prior {display:none}
+#selected .preview-eval .preview-score strong {display:inline-flex;align-items:baseline;gap:5px;letter-spacing:0}
+#selected .preview-eval .preview-score small {font:500 17px/1.2 var(--font-mono);color:#66534b}
+#selected .preview-full-source[open] summary {font-weight:600}
+#selected .preview-source:has(.preview-full-source[open]) :is(.preview-prior,.preview-evidence) {display:none}
+#selected .preview-source .preview-full-source summary {cursor:pointer}
+#selected .print-sheet .preview-ledger-row dd {letter-spacing:0}
+#selected .print-sheet .preview-ledger-total {margin-top:5px;background:transparent;padding:14px 4px 4px}
+#selected .print-sheet .preview-ledger-total dd {font-family:var(--font-mono);letter-spacing:-.02em}
+@media(min-width:821px) {
+ #selected :is(#selected-panel-taste,#selected-panel-trust,#selected-panel-bundles) .showcase-panel-head {display:flex;align-items:center;gap:8px 20px;margin-bottom:10px}
+ #selected .preview-eval .preview-source-head {min-height:24px;margin-bottom:8px}
+ #selected .preview-eval .preview-comment {margin:10px 0}
+ #selected .preview-eval .preview-source-text {line-height:1.72}
+ #selected .preview-eval .preview-source:has(.preview-full-source[open]) .preview-evidence-boundary {margin-top:8px}
+}
+#selected .preview-source:focus-visible {outline:2px solid #303f83;outline-offset:-3px}
+#selected .diary-case {display:inline-flex;gap:5px;align-items:baseline;color:var(--accent-dim);font-size:14px;line-height:1.6;padding:11px 0;text-underline-offset:4px}
+#selected .cent-proof {margin-top:10px;background:#f4ead5;color:#332a20;border-left:3px solid #9c3829;padding:0 18px}
+#selected .cent-proof summary {padding:13px 0;font-size:15px;font-weight:600;cursor:pointer}
+#selected .cent-proof summary:hover {color:#8a2e21}
+#selected .cent-proof>div {display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px dashed #ab987c;padding:12px 0}
+#selected .cent-proof :is(span,p) {color:inherit}
+#selected .cent-proof>div span {display:block;font-size:13px;line-height:1.5}
+#selected .cent-proof :is(output,b) {font:600 clamp(19px,2vw,27px)/1.6 var(--font-mono);font-variant-numeric:tabular-nums}
+#selected .cent-proof p {margin:0;padding:12px 0 16px;font-size:14px;line-height:1.65}
+@media (max-width:820px) {
+ #selected .preview-eval .preview-source {scroll-margin-block-start:10px}
+ #selected .preview-eval .preview-source-head {min-height:0;margin-bottom:7px}
+ #selected .preview-eval[data-joined] .preview-prior {display:block;white-space:pre-line;margin:0;font-size:14px;line-height:1.65}
+ #selected .preview-eval .preview-evidence {font-size:17px;line-height:1.6;margin:8px 0}
+ #selected .preview-eval .preview-evidence-boundary {font-size:13px;margin-top:4px}
+ #selected .preview-eval .proof-connector {display:none}
+ #selected .preview-human-review {margin-top:10px;padding-top:10px}
+ #selected .preview-human-review .preview-segment button {min-height:44px}
+ #selected .preview-eval .preview-full-source summary {min-height:40px;padding-block:8px;cursor:pointer}
+ #selected .preview-eval .preview-judge {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px}
+ #selected .preview-eval .preview-judge>:nth-child(n+3) {grid-column:1/-1}
+ #selected .preview-eval .preview-judge .preview-score {margin:0}
+ #selected .preview-eval .preview-score strong {font-size:35px}
+ #selected .preview-eval .preview-comment {margin:0 0 3px;line-height:1.6}
+ #selected .preview-eval .preview-record {margin:0}
+ #selected .cent-proof{padding-inline:12px}
+}

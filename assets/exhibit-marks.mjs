@@ -2,10 +2,12 @@ import {isMotionReduced} from './motion-governor.mjs?v=20261109-v2';
 
 export function citationLine(panel) {
   const desk=panel.querySelector('.preview-eval'),source=desk.querySelector('[data-eval-citation]');
-  const target=desk.querySelector('[data-eval-full-quote]'),ink=desk.querySelector('.proof-connector path');
+  const full=desk.querySelector('.preview-full-source'),ink=desk.querySelector('.proof-connector path');
   function draw() {
     if(!desk.hasAttribute('data-joined')||panel.hidden)return;
-    const parent=desk.getBoundingClientRect(),a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+    const target=desk.querySelector(full.open?'[data-eval-full-quote]':'[data-eval-source-quote]');
+    const parent=desk.getBoundingClientRect(),a=source.getBoundingClientRect(),b=target.getClientRects()[0];
+    if(!b)return;
     const stacked=b.left<a.right-8;
     const x1=(stacked?a.left+12:a.right)-parent.left, y1=(stacked?a.bottom:a.top+a.height/2)-parent.top;
     const x2=b.left-parent.left, y2=b.top-parent.top+b.height/2;
@@ -16,7 +18,7 @@ export function citationLine(panel) {
   desk.addEventListener('toggle',()=>requestAnimationFrame(draw),true);
   return active=>{
     desk.toggleAttribute('data-joined',active);
-    if(active)desk.querySelector('.preview-full-source').open=true;
+    if(active&&!matchMedia('(max-width: 820px)').matches)full.open=true;
     requestAnimationFrame(draw);
   };
 }
