@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" data-palette="frost">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>下一屏 · The Next Six</title>
+  <meta name="description" content="忽略一次观看、暂停一个主题或隐藏一位作者，看看六条推荐怎么变。A local experiment in correcting a feed.">
+  <link rel="icon" href="mark.svg">
+  <script src="../assets/work-preferences.js"></script>
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="feed.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="mark.svg" width="36" height="30" alt=""><b>下一屏</b> <i>The Next Six</i></div>
+    <nav>
+      <a class="back" href="/works/#project-next-screen"><span aria-hidden="true">←</span> <span data-text="back">返回作品卡</span></a>
+      <button id="help" data-text="help">玩法与规则</button>
+      <button id="language">EN</button>
+      <button id="settings" aria-label="外观 / Appearance"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path fill="currentColor" d="M12 3.5a8.5 8.5 0 1 0 0 17Z"/></svg></button>
+    </nav>
+  </header>
+  <section id="error" hidden role="alert">
+    <h1>示例暂时无法读取<br>Sample unavailable</h1>
+    <button onclick="location.reload()">重新加载 / Reload</button>
+    <a href="/works/#project-next-screen">返回作品卡 / Back to project</a>
+  </section>
+  <noscript>需要启用 JavaScript 才能在本地排序。 Please enable JavaScript to rank the feed locally.</noscript>
+  <main hidden>
+    <div id="notice" role="status" hidden></div>
+    <div class="desk">
+      <section class="intro">
+        <h1 data-text="question"></h1>
+        <p id="context"></p>
+        <div class="watched">
+          <div class="still"><img src="art/watch.webp" alt=""><span aria-hidden="true">✓</span></div>
+          <div><small id="watchedBy"></small><b id="watchedTitle"></b></div>
+        </div>
+        <div id="choices" role="group">
+          <button data-choice="excludeWatch"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m0-15a3.5 3.5 0 0 1 0 6.5M18 14q4 1 4 6"/></svg><span data-text="excludeWatch"></span></button>
+          <button data-choice="pauseTopic"><svg viewBox="0 0 24 24"><path d="M8 3v3m8-3v3M3.5 9h17M10 13v4m4-4v4"/><rect x="3.5" y="5" width="17" height="16" rx="2"/></svg><span data-text="pauseTopic"></span></button>
+          <button data-choice="muteAuthor"><svg viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.8a11 11 0 0 1 13 6.3q-1.1 2.3-3.5 4M6 7.2Q3.3 9 2 12q6 10 14 5.4M10 10a3 3 0 0 0 4 4"/></svg><span data-text="muteAuthor"></span></button>
+        </div>
+        <p id="prompt"></p>
+      </section>
+      <section class="board" aria-labelledby="boardTitle">
+        <div class="toolbar">
+          <h2 id="boardTitle"></h2>
+          <div class="days" role="group">
+            <button data-day="today" data-text="today"></button>
+            <button data-day="tomorrow" data-text="tomorrow"></button>
+          </div>
+          <button id="compare" hidden></button>
+          <button id="undo" hidden><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 6 6v3"/></svg><span data-text="undo"></span></button>
+        </div>
+        <div class="feed"></div>
+        <div class="report">
+          <div id="live" role="status" aria-atomic="true">
+            <strong id="change"></strong>
+            <span id="message"></span>
+          </div>
+          <div id="removed"></div>
+        </div>
+      </section>
+      <section class="history">
+        <h2 data-text="history"></h2>
+        <div class="history-options" role="group">
+          <button data-scene="weekend" data-text="weekend"></button>
+          <button data-scene="regular" data-text="regular"></button>
+        </div>
+      </section>
+    </div>
+    <div class="notes">
+      <details id="receipt">
+        <summary data-text="receipt"></summary>
+        <button id="start" data-text="start"></button>
+        <div id="export" hidden>
+          <pre id="summary" tabindex="0"></pre>
+          <button id="copy" data-text="copy"></button>
+          <button id="save" data-text="save"></button>
+          <p id="copyStatus" role="status"></p>
+        </div>
+      </details>
+      <button id="reset" data-text="reset" hidden></button>
+      <details id="method">
+        <summary data-text="method"></summary>
+        <div class="article">
+          <h2 data-text="premise"></h2><p data-text="problem"></p>
+          <h2 data-text="decision"></h2><p data-text="reason"></p>
+          <h2 data-text="testTitle"></h2><p data-text="test"></p>
+          <a href="https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/next-screen" data-text="source"></a>
+          <a href="https://github.com/AndyZhang666666/AndyZhang666666.github.io/commits/main/next-screen/" data-text="commits"></a>
+        </div>
+      </details>
+      <small data-text="sample"></small>
+    </div>
+  </main>
+  <dialog id="drawer" aria-labelledby="dialogTitle">
+    <div class="dialogTop"><h2 id="dialogTitle"></h2><button autofocus id="close" aria-label="关闭 / Close">×</button></div>
+    <div id="pane"></div>
+  </dialog>
+  <script type="module">
+    import('./app.mjs').catch(() => {
+      document.querySelector('main').hidden = true;
+      document.querySelector('#error').hidden = false;
+    });
+  </script>
+</body>
+</html>

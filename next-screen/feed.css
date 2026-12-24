@@ -1,0 +1,77 @@
+.board { grid-area:board; min-width:0; padding-left:var(--gap); border-left:1px solid var(--line) }
+.toolbar,.days,#undo,.meta,.report,#removed,#removed button { display:flex; align-items:center }
+.toolbar { gap:15px; min-height:44px; margin-bottom:16px; font-size:14px; font-weight:550 }
+.toolbar h2 { font:700 25px var(--serif); margin-right:auto }
+.days { gap:4px }
+.days button { position:relative; padding:0 13px; min-width:58px; color:var(--muted) }
+.days [aria-pressed=true] { color:var(--ink); font-weight:700 }
+.days [aria-pressed=true]::after { content:''; position:absolute; bottom:1px; height:3px; background:var(--pin); inset-inline:13px }
+#compare { padding:0 10px; min-width:68px; color:var(--accent); border:1px solid var(--line) }
+#undo { gap:6px; min-width:44px; justify-content:center }
+#undo svg { width:17px }
+.feed { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px clamp(12px,1.35vw,20px) }
+.frame { text-align:left; align-self:start; min-width:0 }
+.photo { display:block; width:100%; aspect-ratio:1.5; position:relative; background:var(--wash); overflow:hidden }
+.photo img { width:100%; height:100%; display:block; object-fit:cover }
+.photo b,.photo em { position:absolute; top:10px; padding:3px 7px; font:600 13px/1.45 var(--mono) }
+.photo b { left:10px; background:#fffdf6; color:#15231d }
+.photo em { right:10px; color:var(--paper); background:var(--accent); font-family:inherit; font-style:normal }
+.clue { position:absolute; right:8px; bottom:8px; padding:3px 7px; background:var(--paper); color:var(--accent); font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px }
+.caption { display:block; margin-top:9px }
+.caption strong { display:block; font-size:clamp(16px,1.35vw,19px); font-weight:600; line-height:1.35; letter-spacing:-.01em }
+.meta { justify-content:space-between; color:var(--muted); margin-top:4px; font-size:13px; gap:3px }
+.meta i { font-style:normal }
+[data-topic=camping] .meta i { color:var(--accent); font-weight:600 }
+[data-topic=camping] .meta i::before { content:''; display:inline-block; width:11px; height:10px; margin-right:4px; background:currentColor; clip-path:polygon(46% 0,54% 0,100% 100%,0 100%) }
+@media (hover:hover) {
+  .frame:hover .caption strong { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px }
+  .frame:hover .photo b { color:white; background:#153e32 }
+}
+.vacant { color:var(--muted); padding:15%; border:1px dashed var(--line) }
+.report { margin-top:23px; padding:14px 0 4px; border-top:1px solid var(--line); gap:12px; min-height:66px; justify-content:space-between }
+#live { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 17px; font-size:15px }
+#change { font-variant-numeric:tabular-nums; color:var(--accent) }
+#removed { gap:6px; flex:none; font-size:13px; color:var(--muted) }
+#removed:empty { display:none }
+#removed button { position:relative; justify-content:center; min-width:44px; border:1px solid var(--line); font:600 13px var(--mono); color:var(--ink); isolation:isolate }
+#removed img { width:100%; height:100%; position:absolute; object-fit:cover; z-index:-1 }
+#removed button:has(img:not([hidden])) { color:white; text-shadow:0 1px 3px #000 }
+#removed button:has(img:not([hidden]))::after { content:''; position:absolute; inset:0; background:#08110d70; z-index:-1 }
+@media(max-width:1100px) {
+  .report { flex-wrap:wrap }
+  .caption strong { font-size:16px }
+}
+@media(max-width:900px) {
+  .board { padding:0; border-left:0 }
+  .toolbar { margin-bottom:10px }
+  .feed { row-gap:16px }
+  .report { margin-top:14px; min-height:0; padding:10px 0 0 }
+}
+@media(max-width:640px) {
+  .toolbar { font-size:13px; margin-bottom:7px; gap:8px }
+  .toolbar h2 { font-size:18px }
+  #compare { min-width:44px; border:none; padding:0 3px }
+  #undo { gap:3px }
+  .days { gap:1px }
+  .days button { min-width:44px; padding:0 4px }
+  .days [aria-pressed=true]::after { inset-inline:6px; bottom:3px; height:2px }
+  .feed { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 10px }
+  .caption { margin-top:5px }
+  .caption strong { font-size:clamp(14px,3.85vw,17px) }
+  .meta { margin-top:1px; font-size:clamp(11px,3.08vw,13px) }
+  .photo { aspect-ratio:1.64 }
+  .photo b,.photo em { top:6px; padding:2px 5px; font-size:11.5px }
+  .photo b { left:6px }
+  .clue { right:5px; bottom:5px; font-size:11px; padding:3px 5px }
+  .photo em { right:6px }
+  #live { font-size:13.5px }
+  #removed { gap:9px }
+  :lang(en) .toolbar:has(#compare:not([hidden])) h2 { position:absolute; clip-path:inset(100%); width:1px }
+  :lang(en) .toolbar:has(#compare:not([hidden])) .days { margin-right:auto }
+  :lang(en) .caption strong { font-size:14px }
+  :lang(en) .meta { font-size:11px; flex-wrap:wrap }
+}
+@media(max-width:360px) {
+  .toolbar { gap:3px }
+  .toolbar h2 { font-size:15px }
+}
