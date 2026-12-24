@@ -1,3 +1,4 @@
+import {compareHistories} from './rank.mjs?v=2';
 import { sample } from './scenes.mjs';
 
 const number = id => String(id).padStart(2, '0');
@@ -133,6 +134,9 @@ export function describe(result, lang = 'zh') {
       `${say('可能的代价', 'Tradeoff')} — ${tradeoff}`,
       '',
       change,
+      '',
+      ...(sample.items.length === Object.keys(byId).length ? [say('换一份观看历史 · 露营条数','Same feedback, different histories · camping posts'),
+      ...compareHistories(state).map(row => '- ' + label(row.name) + ' · ' + row.before + ' → ' + row.after)] : []),
       '',
       `- ${say('原屏', 'Before')} · ${list(before)}`,
       `- ${say('当前', 'After')} · ${list(top)}`,

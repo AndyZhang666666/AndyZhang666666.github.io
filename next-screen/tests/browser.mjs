@@ -24,9 +24,9 @@ try {
     assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(node => Number(node.dataset.id))), expected);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   }
-  async function tabTo(selector) {
+  async function tabTo(selector, key = 'Tab') {
     for (let i = 0; i < 30; i++) {
-      await press('Tab');
+      await press(key);
       if (await el(selector + ':focus').count()) return;
     }
     assert.fail('Keyboard could not reach ' + selector);
@@ -49,11 +49,16 @@ try {
   await press('Escape');
   await el('#drawer').waitFor({ state: 'hidden' });
   assert.ok(await el('.feed [data-id="1"]:focus').count());
-  await tabTo('#undo');
+  // Undo is immediately before the report and feed. Do not wrap the whole
+  // document through the second experiment to reach it.
+  await tabTo('#undo','Shift+Tab');
   await press('Enter');
   await check(original);
 
   await click('[data-choice="excludeWatch"]');
+  await click('[data-choice="excludeWatch"]');
+  await press('Control+z');
+  await check(original);
   await click('[data-choice="excludeWatch"]');
   await click('#compare');
   await check(original);
@@ -121,13 +126,23 @@ try {
   await page.goto(url + '?v=2&choice=muteAuthor&scene=regular&day=tomorrow');
   await check(original);
   await el('#notice').waitFor();
+  await click('[data-choice="muteAuthor"]');
+  await click('[data-scene="regular"]');
+  await click('[data-day="tomorrow"]');
+  await click('#share');
+  const urlCopy = new URL(await el('#shared input').inputValue());
+  assert.equal(urlCopy.searchParams.get('choice'),'muteAuthor');
+  assert.equal(urlCopy.searchParams.get('scene'),'regular');
+  assert.equal(urlCopy.searchParams.get('day'),'tomorrow');
+  await page.goto(urlCopy.href);
+  await check([1,5,3,6,7,8]);
   const source = '**/next-screen/scenes.mjs*';
   await page.route(source, route => route.abort());
   await page.reload();
   await el('#error').waitFor();
   await page.unroute(source);
   await click('#error button');
-  await check(original);
+  await check([1,5,3,6,7,8]);
   assert.deepEqual(errors, []);
   console.log('PASS', browser.version(), 'keyboard, feedback, export, four widths/palettes, recovery');
 } finally {

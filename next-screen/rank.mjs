@@ -123,3 +123,18 @@ export function rank(items = sample.items, event = sample.event, input = default
   const current = { top, byId, topic };
   return { ...current, state, before, original: counts(original), diff: compare(original, current) };
 }
+
+// Compare the same feedback against both histories. Never reuse the first
+// feed as the baseline for a different viewer.
+export function compareHistories(state) {
+  return sample.scenarios.map(({key, name}) => {
+    const view = rank(sample.items, sample.event, {...state, scenario:key});
+    return {key, name, before:view.original.topicCount, after:view.diff.topicCount,
+      positions:view.top.map(id => view.byId[id].topic === view.topic)};
+  });
+}
+
+export function feedSearch(state) {
+  const {scenario, choice, day} = snapshot(state);
+  return new URLSearchParams({v: String(sample.schemaVersion), scene:scenario, choice, day});
+}

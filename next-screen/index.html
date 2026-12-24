@@ -7,8 +7,9 @@
   <meta name="description" content="忽略一次观看、暂停一个主题或隐藏一位作者，看看六条推荐怎么变。A local experiment in correcting a feed.">
   <link rel="icon" href="mark.svg">
   <script src="../assets/work-preferences.js"></script>
-  <link rel="stylesheet" href="layout.css">
-  <link rel="stylesheet" href="feed.css">
+  <link rel="stylesheet" href="layout.css?v=2">
+  <link rel="stylesheet" href="feed.css?v=2">
+  <link rel="stylesheet" href="policy.css">
 </head>
 <body>
   <header>
@@ -30,7 +31,8 @@
     <div id="notice" role="status" hidden></div>
     <div class="desk">
       <section class="intro">
-        <h1 data-text="question"></h1>
+        <div class="edition"><span data-text="edition"></span><a href="#policy" data-text="tryPolicy"></a></div>
+        <h1></h1>
         <p id="context"></p>
         <div class="watched">
           <div class="still"><img src="art/watch.webp" alt=""><span aria-hidden="true">✓</span></div>
@@ -43,6 +45,13 @@
         </div>
         <p id="prompt"></p>
       </section>
+      <section class="history">
+        <h2 data-text="history"></h2>
+        <div class="history-options" role="group">
+          <button data-scene="weekend"></button>
+          <button data-scene="regular"></button>
+        </div>
+      </section>
       <section class="board" aria-labelledby="boardTitle">
         <div class="toolbar">
           <h2 id="boardTitle"></h2>
@@ -53,23 +62,21 @@
           <button id="compare" hidden></button>
           <button id="undo" hidden><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10a6 6 0 0 1 6 6v3"/></svg><span data-text="undo"></span></button>
         </div>
-        <div class="feed"></div>
         <div class="report">
           <div id="live" role="status" aria-atomic="true">
             <strong id="change"></strong>
             <span id="message"></span>
           </div>
+        </div>
+        <div class="feed"></div>
+        <div class="footstrip">
           <div id="removed"></div>
+          <button id="share" data-text="share"></button>
         </div>
-      </section>
-      <section class="history">
-        <h2 data-text="history"></h2>
-        <div class="history-options" role="group">
-          <button data-scene="weekend" data-text="weekend"></button>
-          <button data-scene="regular" data-text="regular"></button>
-        </div>
+        <div id="shared" role="status" hidden></div>
       </section>
     </div>
+    <section id="policy"></section>
     <div class="notes">
       <details id="receipt">
         <summary data-text="receipt"></summary>
@@ -100,7 +107,7 @@
     <div id="pane"></div>
   </dialog>
   <script type="module">
-    import('./app.mjs').catch(() => {
+    import('./app.mjs?v=2').catch(() => {
       document.querySelector('main').hidden = true;
       document.querySelector('#error').hidden = false;
     });
