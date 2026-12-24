@@ -27,6 +27,7 @@
 
     var nav = document.createElement('nav');
     nav.className = 'railnav at-top';
+    nav.inert = true;
     nav.setAttribute('aria-label', '章节导航');
 
     var items = {};
@@ -40,7 +41,7 @@
       btn.href = id === 'projects' ? '#poker-table' : '#' + id;
       btn.className = 'rail-item';
       btn.dataset.target = id;
-      btn.setAttribute('aria-label', pair[0]);
+      // Use the translated label as the link's accessible name.
 
       var label = document.createElement('span');
       label.className = 'rail-label';
@@ -95,8 +96,8 @@
 
       // 首屏（top）可见时整条导航隐藏
       var topRatio = ratios.top || 0;
-      if (topRatio > 0.35) state.nav.classList.add('at-top');
-      else state.nav.classList.remove('at-top');
+      state.nav.classList.toggle('at-top', topRatio > 0.35);
+      state.nav.inert = topRatio > 0.35;
     }, {
       rootMargin: '-45% 0px -45% 0px',
       threshold: [0, 0.05, 0.15, 0.3, 0.5, 0.75, 1]

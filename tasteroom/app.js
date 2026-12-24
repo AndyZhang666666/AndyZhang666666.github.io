@@ -1,12 +1,12 @@
 import {showSet} from './materials.js?v=4';
 import {intents} from './themes.js?v=4';
-import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=4.2';
+import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=5.1';
 import {openTransfer} from './transfer.js?v=4';
 import {openArchive} from './archive.js?v=4';
 import {openLens} from './lens.js?v=4';
 import {checkPaint} from './paint.js?v=4';
 import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=4';
-import {hasUnappliedCopy,validateCopy} from './studio-state.js?v=4';
+import {hasUnappliedCopy,validateCopy,withBrief,exampleIds} from './studio-state.js?v=5';
 import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=4';
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=4';
 import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=4';
@@ -33,6 +33,8 @@ let artworkFingerprint='',editorDetails=null,imageNotice='',imageEpoch=0;
 let exportRequest=null,galleryReturn=null,comparisonReturn=null,keyboardInput=false;
 document.addEventListener('keydown',()=>{keyboardInput=true;});document.addEventListener('pointerdown',()=>{keyboardInput=false;});
 const detailIds=['editWhen','editWhere','editAction'],detailKeys=['when','where','action'];
+const copyIds=['editCategory','editTitle','editSubtitle','editFooter'];
+let appliedExamples=exampleIds(null,true),editingExamples=null;
 const eventPresets=[{when:'周六 19:30',where:'城市放映室',action:'自由入场 · 请提前报名'},{when:'周日 14:00',where:'街角书店',action:'带一本旧书，换一个故事'},{when:'周五 16:00',where:'团队交流室',action:'面向所有好奇产品的人'}];
 let explorer=null,activePath="create",candidates=[],importDraft=null;
 let feedbackHints=null,lastFeedback=null,editorDraft=null,lastDownloadUrl=null,exportedArt=null,restoredCanvas=false;
@@ -60,6 +62,9 @@ const esc = (s) =>
 try {
   const raw=localStorage.getItem(STORE);room.restore(raw);
   const saved=JSON.parse(raw||"null");room.artwork=normalizeArtwork(saved?.artwork);if(saved?.editorDetails&&detailKeys.every(k=>typeof saved.editorDetails[k]==='string'&&saved.editorDetails[k].length<=100))editorDetails=saved.editorDetails;if(Array.isArray(saved?.editorDraft)&&saved.editorDraft.length===4&&saved.editorDraft.every(s=>typeof s==='string'&&s.length<=180))editorDraft=saved.editorDraft;candidates=Array.isArray(saved?.candidates)?saved.candidates.filter(validCandidate).slice(0,2):[];if(saved?.draftCanvas&&Object.entries(saved.draftCanvas).every(([d,v])=>validChoice(d,v))){room.canvas={...room.canvas,...saved.draftCanvas};room.base={...room.canvas};restoredCanvas=true;}
+  appliedExamples=exampleIds(saved?.appliedExamples,!room.draftContent);
+  // A draft from an older version may contain user's own contact details.
+  editingExamples=editorDraft ? exampleIds(saved?.editingExamples,false) : null;
 } catch {
   storageOK = false;
 }
@@ -95,7 +100,7 @@ const content = [
 const contentStarters=[{copy:content[0],details:eventPresets[0]},{copy:['一起做点事','创作者招募\n让想法发生','寻找愿意动手的人。\n设计、文字、技术，欢迎带上你的作品。','城市创作小组 · 原创示例'],details:{when:'11月30日前',where:'线上与城市共创空间',action:'附一份作品报名 · 期待认识你'}},{copy:content[2],details:eventPresets[2]}];
 function persist() {
   try {
-    localStorage.setItem(STORE, JSON.stringify({...JSON.parse(room.save()),draftCanvas:room.canvas,artwork:packedArtwork(room.artwork),candidates:candidates.map(c=>({...c,artwork:packedArtwork(c.artwork)})),editorDraft,editorDetails}));
+    localStorage.setItem(STORE, JSON.stringify({...JSON.parse(room.save()),draftCanvas:room.canvas,artwork:packedArtwork(room.artwork),candidates:candidates.map(c=>({...c,artwork:packedArtwork(c.artwork)})),editorDraft,editorDetails,appliedExamples,editingExamples}));
   } catch {
     storageOK = false;
   }
@@ -301,7 +306,7 @@ function render() {
   const label=undoTrial?t('撤销试排','Undo layout'):step?t('撤回'+DIMENSIONS[step.dimension],'Undo '+({artDirection:'style',typography:'type',alignment:'alignment',decorElements:'decor',layoutDensity:'spacing',colorMood:'ink'}[step.dimension])):t('撤回','Undo');
   $('#undo').disabled=(!step&&!undoTrial)||!!room.pending||!!comparison;
   $('#undo').title=label;$('#undo').setAttribute('aria-label',label);$('#undo span').textContent=label;
-  $('#secondPrint').hidden=!ready||running||!!room.pending||!!comparison||!layout.ok||(!step&&!publicStyles.has(direction));
+  $('#secondPrint').hidden=!ready||running||!!room.pending||!!comparison||!layout.ok;
   $('#openArchive').hidden=!ready||!!room.pending||running;
   renderComparison();
   $('#feedbackHints').hidden=!feedbackHints;
@@ -644,7 +649,7 @@ $("#newContent").onclick = () => {
   if(!confirmReplaceEditor(true))return;
   stop();
   comparison=null;comparisonSide=null;
-  room.content++;
+  room.content++;appliedExamples=exampleIds(null,true);
   room.draftContent=null;room.artwork={...room.artwork,details:{...eventPresets[room.content%content.length]}};editorDetails=null;imageNotice='';
   room.reconcile();
   speak("换了新内容，已按当前场景记忆重新整理；尺寸、主图和字号设置保留，请检查本张效果。");
@@ -661,7 +666,7 @@ $("#reset").onclick = () => {
   if(!window.confirm('清空当前作品草稿、候选和已保存偏好？这会删除本机数据，请先导出需要保留的作品和说明书。'))return;
   stop();
   comparison=null;comparisonSide=null;memoryUndo=null;
-  room.reset();room.artwork=artworkDefault();clearImages().catch(()=>{});editorDetails=null;imageNotice='';imageEpoch++;room.round=2;room.canvas.artDirection='swiss';room.base.artDirection='swiss';explorer=null;candidates=[];editorDraft=null;lastFeedback=null;feedbackHints=null;
+  room.reset();appliedExamples=exampleIds(null,true);editingExamples=null;room.artwork=artworkDefault();clearImages().catch(()=>{});editorDetails=null;imageNotice='';imageEpoch++;room.round=2;room.canvas.artDirection='swiss';room.base.artDirection='swiss';explorer=null;candidates=[];editorDraft=null;lastFeedback=null;feedbackHints=null;
   try {
     localStorage.removeItem(STORE);
   } catch {}
@@ -743,10 +748,62 @@ function openRule(dimension,value){stop();comparison=null;comparisonSide=null;ru
 $('#saveRuleScope').onchange=showRuleReplacement;
 $('#confirmRule').onclick=()=>{if(!ruleDraft)return;memoryUndo=JSON.stringify(room);savePreference(room,ruleDraft.dimension,ruleDraft.value,$('#saveRuleScope').value);ruleDraft=null;render();speak('已按确认范围保存这一项规则，可以撤回上次记忆操作。');};
 $('#rememberDirection').onclick=()=>openRule('artDirection',room.canvas.artDirection);
-function confirmReplaceEditor(includeCurrent=false,kind='content'){if(!editorDraft&&!editorDetails&&!(includeCurrent&&(room.draftContent||room.artwork.image||detailKeys.some(k=>room.artwork.details[k]))))return true;if(!window.confirm(kind==='candidate'?'采用候选将替换当前文案、活动信息、尺寸、构图、参数与主图。候选和已授权偏好保留，是否继续？':'替换当前文案及活动信息？未保存的编辑会被替换；主图、尺寸、候选与已授权偏好保留。'))return false;editorDraft=null;editorDetails=null;return true;}
-function syncContentEditor(){const c=editorDraft||room.draftContent||content[room.content%content.length];['editCategory','editTitle','editSubtitle','editFooter'].forEach((id,i)=>$('#'+id).value=c[i].replace(/<br\s*\/?\s*>/gi,'\n'));detailIds.forEach((id,i)=>$('#'+id).value=(editorDetails||room.artwork.details)[detailKeys[i]]);}
-$('#posterContentForm').addEventListener('input',e=>{if(!['editCategory','editTitle','editSubtitle','editFooter',...detailIds].includes(e.target.id))return;editorDetails=Object.fromEntries(detailIds.map((id,i)=>[detailKeys[i],$('#'+id).value]));editorDraft=['editCategory','editTitle','editSubtitle','editFooter'].map(id=>$('#'+id).value);persist();syncEditStatus();$('#contentStatus').textContent='文案草稿已保留；点更新画布后，比较和导出才使用新文案。没有写入偏好。';});
-function applyContent(){if(room.pending||running)return false;const values=['editCategory','editTitle','editSubtitle','editFooter'].map(id=>$('#'+id).value.trim());const error=validateCopy(values);if(error){$('#contentStatus').textContent=error;return false;}stop();comparison=null;comparisonSide=null;room.draftContent=values;room.artwork.details=Object.fromEntries(detailIds.map((id,i)=>[detailKeys[i],$('#'+id).value.trim()]));editorDraft=null;editorDetails=null;room.log('edit_poster_content',{fields:['category','title','subtitle','footer'],preference_inferred:false});render();$('#contentPreset').value='custom';$('#contentStatus').textContent='画布已更新；没有写入任何偏好，导出会使用这份内容。';return true;}
+function confirmReplaceEditor(includeCurrent=false,kind='content'){
+ if(!editorDraft&&!editorDetails&&!(includeCurrent&&(room.draftContent||room.artwork.image||detailKeys.some(k=>room.artwork.details[k]))))return true;
+ const question={
+   candidate:t('采用候选将替换当前文案、活动信息、尺寸、构图、参数与主图。候选和已授权偏好保留，是否继续？','Use the saved snapshot in place of your current work? Your snapshots and preferences will stay intact.'),
+   content:t('替换当前文案及活动信息？未保存的编辑会被替换，主图、尺寸、候选与已授权偏好保留。','Replace copy, event details and unapplied edits? Your image, format, snapshots and preferences will stay intact.'),
+   variation:t('将选中的排版、文案和活动信息放入画布？未应用的编辑会被替换，主图、尺寸和已授权偏好保留。','Use the selected style, copy and event details? This replaces unapplied edits. Your image, format and preferences stay intact.')
+ };
+ if(!window.confirm(question[kind]))return false;
+ editorDraft=null;editorDetails=null;editingExamples=null;
+ return true;
+}
+function syncContentEditor(){
+ const c=editorDraft||room.draftContent||content[room.content%content.length];
+ copyIds.forEach((id,i)=>$('#'+id).value=c[i].replace(/<br\s*\/?\s*>/gi,'\n'));
+ detailIds.forEach((id,i)=>$('#'+id).value=(editorDetails||room.artwork.details)[detailKeys[i]]);
+ updateSampleNote();
+}
+function updateSampleNote(){
+ const remaining=(editingExamples??appliedExamples).filter(id=>$('#'+id).value.trim());
+ $('#sampleNote').hidden=!remaining.length;
+ $('#sampleHint').textContent=t('含 '+remaining.length+' 项示例信息','Sample fields: '+remaining.length);
+ $('#clearExample').textContent=t('清除示例','Clear samples');
+}
+function recordEdit(id){
+ editingExamples=(editingExamples??appliedExamples).filter(key=>key!==id);
+ const replaceSample=id==='clearExample'||id==='editTitle'||id==='editSubtitle';
+ const removed=replaceSample&&editingExamples.some(key=>$('#'+key).value);
+ if(replaceSample){
+   for(const key of editingExamples)$('#'+key).value='';
+   editingExamples=[];
+ }
+ editorDetails=Object.fromEntries(detailIds.map((key,i)=>[detailKeys[i],$('#'+key).value]));
+ editorDraft=copyIds.map(key=>$('#'+key).value);
+ persist();syncEditStatus();updateSampleNote();
+ $('#contentStatus').textContent=(removed?t('已清除未编辑的示例信息。','Unused sample details removed. '):'')+
+     t('更新画布后，对照和导出将使用这份文案。','Update the canvas to compare or export your changes.');
+}
+$('#posterContentForm').addEventListener('input',e=>{
+ if([...copyIds,...detailIds].includes(e.target.id))recordEdit(e.target.id);
+});
+$('#clearExample').onclick=()=>{recordEdit('clearExample');$('.event-details summary').focus({preventScroll:true});};
+function applyContent(){
+ if(room.pending||running)return false;
+ const values=copyIds.map(id=>$('#'+id).value.trim());
+ const error=validateCopy(values);
+ if(error){$('#contentStatus').textContent=error;return false;}
+ stop();comparison=null;comparisonSide=null;
+ room.draftContent=values;
+ room.artwork.details=Object.fromEntries(detailIds.map((id,i)=>[detailKeys[i],$('#'+id).value.trim()]));
+ appliedExamples=editingExamples??appliedExamples;editingExamples=null;
+ editorDraft=null;editorDetails=null;
+ room.log('edit_poster_content',{fields:['category','title','subtitle','footer'],preference_inferred:false});
+ render();syncContentEditor();$('#contentPreset').value='custom';
+ $('#contentStatus').textContent=t('已更新画布。导出使用当前文案，偏好不变。','Canvas updated. Your preferences are unchanged.');
+ return true;
+}
 $('#posterContentForm').onsubmit=e=>{e.preventDefault();if(applyContent())frameStudy($('.print-desk'));};
 function setMobileMode(editing){document.body.classList.toggle('mobile-editing',editing);$('#mobileCanvas').setAttribute('aria-pressed',String(!editing));$('#mobileEdit').setAttribute('aria-pressed',String(editing));const target=editing?$('.poster-content-editor'):$('.print-desk');target.scrollIntoView({block:'start',behavior:'instant'});if(!editing)$('#mobileCanvas').focus({preventScroll:true});}
 $('#mobileEdit').onclick=()=>setMobileMode(true);$('#mobileCanvas').onclick=()=>setMobileMode(false);$('#mobileBackCanvas').onclick=()=>setMobileMode(false);
@@ -815,10 +872,10 @@ $('#quickDirections').onclick=()=>$('#openDirections').click();$('#closeDirectio
 function renderCandidates(){
   $('#candidateList').innerHTML=candidates.length?candidates.map((candidate,i)=>`<article><div class="candidate-image">${posterSvg({...room,canvas:candidate.canvas,posterSettings:candidate.posterSettings,artwork:normalizeArtwork(candidate.artwork),draftContent:null},candidate.content)}</div><div><strong>${esc(OPTIONS.artDirection[candidate.canvas.artDirection])}</strong><span>${esc(candidate.content[1].replace(/\n/g,' '))}</span><button type="button" data-candidate="${i}">用这个继续</button><button type="button" data-remove-candidate="${i}" aria-label="移除候选 ${i+1}">移除</button></div></article>`).join(''):'<p class="empty">还没有候选。换方向前先留一张，最多两张，可随时移除。</p>';
 }
-$('#pinCandidate').onclick=()=>{if(candidates.length>=2||room.pending)return;const shown=displayedRoom();candidates.push(JSON.parse(JSON.stringify({canvas:shown.canvas,content:room.draftContent||content[room.content%content.length],posterSettings:room.posterSettings,artwork:room.artwork})));render();speak('已留下作品快照；没有保存审美规则。');};
+$('#pinCandidate').onclick=()=>{if(candidates.length>=2||room.pending)return;const shown=displayedRoom();candidates.push(JSON.parse(JSON.stringify({canvas:shown.canvas,content:room.draftContent||content[room.content%content.length],posterSettings:room.posterSettings,artwork:room.artwork,appliedExamples})));render();speak('已留下作品快照；没有保存审美规则。');};
 document.addEventListener('click',e=>{
  const load=e.target.closest('[data-candidate]'),remove=e.target.closest('[data-remove-candidate]');
- if(load){if(room.pending||!confirmReplaceEditor(true,'candidate'))return;const candidate=candidates[Number(load.dataset.candidate)];if(!validCandidate(candidate))return;stop();comparison=null;comparisonSide=null;explorer=null;activePath='create';for(const [d,v] of Object.entries(candidate.canvas))trialParameter(room,d,v);room.draftContent=[...candidate.content];room.posterSettings={...candidate.posterSettings};room.artwork=normalizeArtwork(candidate.artwork);imageNotice='';render();syncContentEditor();speak('按候选继续编辑；原有偏好规则未改变。');}
+ if(load){if(room.pending||!confirmReplaceEditor(true,'candidate'))return;const candidate=candidates[Number(load.dataset.candidate)];if(!validCandidate(candidate))return;stop();comparison=null;comparisonSide=null;explorer=null;activePath='create';for(const [d,v] of Object.entries(candidate.canvas))trialParameter(room,d,v);appliedExamples=exampleIds(candidate.appliedExamples,false);room.draftContent=[...candidate.content];room.posterSettings={...candidate.posterSettings};room.artwork=normalizeArtwork(candidate.artwork);imageNotice='';render();syncContentEditor();speak('按候选继续编辑；原有偏好规则未改变。');}
  if(remove){candidates.splice(Number(remove.dataset.removeCandidate),1);render();}
 });
 $('#autoWrap').onclick=()=>{if(room.pending)return;const current=room.draftContent||content[room.content%content.length];stop();comparison=null;comparisonSide=null;room.draftContent=current.map((v,i)=>i===1||i===2?v.replace(/<br\s*\/?\s*>|\n/gi,''):v);room.posterSettings.lineBreaks='auto';render();syncContentEditor();speak('重新平衡了换行，文字全部保留；若仍过密，请减少文字或更换构图。');};
@@ -826,12 +883,24 @@ $('#reduceTitle').onclick=()=>{if(room.pending)return;stop();comparison=null;com
 $('#titleScale').oninput=()=>{if(room.pending)return;stop();comparison=null;comparisonSide=null;room.posterSettings.titleScale=Number($('#titleScale').value)/100;render();};
 $('#lineBreaks').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;room.posterSettings.lineBreaks=$('#lineBreaks').value;render();};
 $('#densityControl').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;trialParameter(room,'layoutDensity',$('#densityControl').value);render();};
-function adoptBrief(starter){
- if(room.pending||!confirmReplaceEditor(true))return false;
+function adoptBrief(starter,axis,value){
+ if(room.pending||!confirmReplaceEditor(true,axis&&room.canvas[axis]!==value?'variation':'content'))return false;
  stop();comparison=null;comparisonSide=null;
- room.draftContent=[...starter.copy];room.artwork.details={...starter.details};editorDetails=null;
+ if(axis&&room.canvas[axis]!==value)trialParameter(room,axis,value);
+ const next=withBrief(room,starter);
+ room.draftContent=next.draftContent;room.artwork=next.artwork;appliedExamples=exampleIds(null,true);
  render();syncContentEditor();$('#contentPreset').value='custom';
- speak(t('已更新文字，构图和偏好保持不变。','Text updated. Layout and rules unchanged.'));
+ const note=$('#appliedNote');
+ note.hidden=false;
+ note.textContent=t('新稿已放入画布，偏好未变。','New copy applied. Preferences unchanged.');
+ if(axis){
+   const remember=document.createElement('button');
+   remember.type='button';remember.id='rememberBrief';
+   remember.textContent=t('另存'+DIMENSIONS[axis]+'偏好…','Save this '+({typography:'typeface',colorMood:'palette',layoutDensity:'spacing'}[axis])+'…');
+   remember.onclick=()=>openRule(axis,value);
+   note.append(remember);
+ }
+ speak(note.textContent);
  return true;
 }
 $('#contentPreset').onchange=e=>{
@@ -918,7 +987,7 @@ $('#restoreLens').onclick=()=>{
 setupPractice();
 setupInk();
 translateStudy();
-document.addEventListener('demo-language',()=>{translateStudy();render();});
+document.addEventListener('demo-language',()=>{translateStudy();updateSampleNote();render();});
 render();
 syncContentEditor();
 

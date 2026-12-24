@@ -36,6 +36,18 @@ const gaps=[
 ];
 export const generic=new Set('产品 经理 产品经理 个人 工具 体验 设计 策略 模拟 分析 模型 项目 用户 数据 运营 业务 工作 作品 创新 方案 product products tool tools strategy manager design general ai pm'.split(' '));
 
+// A quotation in a policy and a score on a short story are different jobs.
+// Ask for both the material and the check before overriding a broader category.
+function reviewsWriting(text){
+  const copy=/小说|短篇|文稿|创意文本|故事|对白|台词|剧本|稿件|作文|\b(?:novel|short story|fiction|story|script|manuscript|creative writing)\b/i;
+  const judgment=/评分|打分|低分|扣分|评语|给分|分数|评测|\b(?:scores?|scoring|grades?|ratings?|critiques?)\b/i;
+  const check=/复核|核对|质疑|依据|合理|公平|检查|不服|核实|复查|验证|\b(?:check|review|verify|audit|justify|fair|challenge)\b/i;
+  const evaluator=/模型|裁判|AI|LLM|machine/i;
+  const grounded=/引文|原句|原文|引用|证据|\b(?:evidence|quote|citation)\b/i;
+  return judgment.test(text) && (copy.test(text) && (check.test(text)||evaluator.test(text))
+    || check.test(text) && grounded.test(text) && evaluator.test(text));
+}
+
 export function intentFor(input){
   const text=input.normalize('NFKC').trim().replace(/\s+/g,' ');
   // A branded work-history request refers to the original walkthrough. The
@@ -46,6 +58,9 @@ export function intentFor(input){
   }
   const gap=gaps.find(([test])=>test.test(text));
   if(gap)return {gap:gap.slice(2),ids:[gap[1]]};
+  if(reviewsWriting(text))return {ids:['eval']};
+  if(/(?:字体|配色|构图|排版).{0,15}(?:偏好|记忆|沿用|保留)|(?:偏好|记住|沿用|保留).{0,15}(?:字体|配色|构图|排版)|\b(?:font|typography|layout) preferences?\b/i.test(text))return {ids:['taste']};
+  if(/(?:套餐|打折|折扣|促销).{0,15}(?:亏|赚|划算|回本|保本|盈亏|毛利)|(?:赚|盈亏|保本|回本).{0,14}(?:套餐|促销|打折)|\bbundle.{0,18}(?:margin|profit|break[- ]?even)/i.test(text))return {ids:['bundle']};
   const path=paths.find(([test])=>test.test(text));
   if(path)return {ids:path[1].split(' ')};
   if(/(?:AI|大模型|人工智能)\s*(?:产品(?:经理)?|PM\b|product manager)|\bPM\s*AI\b/i.test(text))return {ids:['eval','agent','taste'],role:true};

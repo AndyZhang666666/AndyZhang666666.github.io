@@ -1,5 +1,5 @@
 import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261224-flight';
-import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs?v=1220';
+import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs?v=1224';
 import {renderProjectCards} from './project-cards.mjs';
 import {createShowcaseMotion} from './showcase-motion.mjs?v=20261109-v2';
 import {renderProductPrinciples,initProductPrinciples} from './product-principles.mjs?v=20261109-v2';
@@ -65,6 +65,16 @@ function initEval(panel){
   quotes.forEach(quote=>{if(active){const mark=document.createElement('mark');mark.textContent=quote.textContent;quote.replaceChildren(mark);}else quote.replaceChildren(document.createTextNode(quote.textContent));});
   words(button.querySelector('span'),active?'取消高亮':'定位原文',active?'Clear highlight':'Locate quote');
   words(panel.querySelector('[data-eval-status]'),active?'已定位到原文。引用存在，是否支持评语仍待人工判断。':'点击定位，检查这条评语所引用的原文。',active?'Quotation located. Whether it supports the comment still requires human judgement.':'Locate the quotation to inspect the source behind the comment.');
+  const source=panel.querySelector('.preview-source');
+  if(active && matchMedia('(max-width: 820px)').matches) {
+   source.focus({preventScroll:true});
+   source.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});
+  }
+  if(active && !matchMedia('(max-width: 820px)').matches) {
+   const desk=panel.querySelector('.preview-eval');
+   if(panel.querySelector('.preview-human-review').getBoundingClientRect().bottom>innerHeight)
+    desk.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});
+  }
   feedback(quotes[0]);
  });
  reviews.forEach(review=>{review.disabled=false;review.addEventListener('click',()=>{
@@ -114,27 +124,35 @@ async function initShared(panel){
  });});
 }
 async function initBundle(panel){
- const {simulateOne}=await import('./demo-preview/bundle-model.mjs');
+ const [{simulateOne},{centCheck}]=await Promise.all([import('./demo-preview/bundle-model.mjs'),import('./demo-preview/cent-check.mjs')]);
  const args=fixture('bundlePreviewInput'),buttons=[...panel.querySelectorAll('[data-bundle-adoption]')];
  const slider=panel.querySelector('[data-bundle-slider]');
  function adoption(rate,animate){
   const result=simulateOne({...args,adoption:rate}),positive=result.marginLift>=0;
   const flat=Math.abs(result.marginLift)<1e-9;
   words(panel.querySelector('[data-bundle-verdict]'),flat?'刚好持平':positive?'开始多赚':'仍在少赚',flat?'Break-even':positive?'Earning more':'Earning less');
-  slider.value=String(Math.round(100*rate));panel.querySelector('[data-bundle-rate]').textContent=slider.value+'%';
+  slider.value=String(Number((100*rate).toFixed(1)));panel.querySelector('[data-bundle-rate]').textContent=slider.value+'%';
   panel.querySelector('[data-bundle-added]').textContent='+¥'+perHundred(result.addedMargin);
   panel.querySelector('[data-bundle-net]').textContent=(positive?'+':'−')+'¥'+perHundred(result.marginLift);
   panel.querySelector('[data-bundle-sign]').dataset.bundleSign=flat?'flat':positive?'positive':'negative';
+  const stress=centCheck({net:result});
+  panel.querySelector('[data-cent-after]').textContent=(stress.after<0?'−':'+')+'¥'+perHundred(stress.after);
+  const note=panel.querySelector('[data-cent-note]');
+  if(stress.flips) words(note,'由盈转亏。先查实际处理费，再决定要不要扩大试验。','The gain flips to a loss. Check the actual cost before expanding the test.');
+  else if(stress.after>0) words(note,'扣费后仍有增量。接下来要和没有优惠的顾客对比，看看多少人本来就会买齐。','A gain remains. Compare with a no-offer group to check how many would buy both anyway.');
+  else words(note,'这笔处理费会加重亏损。先核对已有顾客的让利和新增购买。','Handling adds to the loss. Check discounts to existing buyers against new purchases.');
   const scale=simulateOne({...args,adoption:1}).addedMargin;
   panel.querySelector('[data-bundle-bar]').style.transform=`scaleX(${result.addedMargin/scale})`;
   panel.querySelector('[data-bundle-loss-bar]').style.transform=`scaleX(${result.existingLoss/scale})`;
   const amount=perHundred(result.marginLift),signed=(positive?'+':'−')+'¥'+amount;
-  words(panel.querySelector('[data-bundle-status]'),flat?'当前假设下，新增毛利刚好抵消既有让利。':`当前假设下，每 100 个覆盖订单${positive?'多':'少'}赚 ¥${amount}。这是条件推演，仍需验证真实采纳与成本。`,flat?'The added margin exactly offsets discounts.':`Under these assumptions: ¥${amount} ${positive?'more':'less'} per 100 covered orders. Actual adoption and cost still require validation.`);
+  words(panel.querySelector('[data-bundle-status]'),flat?'当前假设下，新增毛利刚好抵消既有让利。':`未计处理费，每 100 个覆盖订单${positive?'多':'少'}赚 ¥${amount}。这是条件推演，仍需验证真实采纳与成本。`,flat?'The added margin exactly offsets discounts.':`Before handling: ¥${amount} ${positive?'more':'less'} per 100 covered orders. Actual adoption and cost still require validation.`);
   words(panel.querySelector('[data-bundle-plan-result]'),`当前假设净增 ${signed} / 100 个覆盖订单。先核对口径，不能据此宣布上线。`,`The scenario gives ${signed} per 100 covered orders. Verify definitions before considering rollout.`);
   if(animate||panel.dataset.edited)relay(panel,rate);
   press(buttons,buttons.find(b=>Number(b.dataset.bundleAdoption)===rate));
   if(animate)feedback(panel.querySelector('.preview-ledger-total'));
  }
+ const stressPanel=panel.querySelector('.cent-proof');
+ stressPanel.addEventListener('toggle',()=>{if(stressPanel.open)feedback(stressPanel.querySelector('div'));});
  slider.disabled=false;slider.addEventListener('input',()=>{panel.dataset.edited='true';adoption(Number(slider.value)/100,false);});
  buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>adoption(Number(b.dataset.bundleAdoption),true));});
  adoption(Number(slider.value)/100,false);

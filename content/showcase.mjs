@@ -11,9 +11,9 @@ const t=(tag,cls,pair)=>`<${tag}${cls?` class="${cls}"`:''} data-zh="${e(pair.zh
 const arrow='<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // Four full case studies. The search print is backed by the bilingual Studio project.
 export const selected=[
- {id:'trust',project:'eval',label:L('Eval Lab','Eval Lab'),short:L('定位原文，复核一条评语','Review a 2/5 judgement'),question:L('这段开场，结构只值 2/5 吗？','Does this opening deserve 2/5 for structure?'),judgement:L('读一句原文，判断它能否支撑这条低分评语。','Read the cited line and decide whether it supports the low score.'),status:L('此处为历史记录回放 · 未重新调用模型','Historical replay in this preview · No new model call')},
- {id:'taste',project:'taste',label:L('偏爱实验室','TasteRoom'),short:L('给同一段文字换一种构图','Try a second layout'),question:L('同一份内容，哪种构图更像你？','Same words. Which composition feels right?'),judgement:L('先试 6 种排版，完整工具有 12 种。也可以从「安静」等感受出发，换一篇文案检验你的选择。','Preview 6 of 12 layouts. Start with a mood in the studio and test your choice on a second brief.'),status:L('原创 SVG 构图 · 本页切换不保存偏好','Original SVG compositions · No preference is saved here')},
- {id:'bundles',project:'bundle',label:L('Bundle Lab','Bundle Lab'),short:L('调采纳率，算出套餐盈亏','Change adoption and check the margin'),question:L('套餐卖得更多，为什么还会少赚？','Why can more bundle sales mean less margin?'),judgement:L('新增贡献、既有让利和平衡点一起看。完整工具可导入订单、比较三方案，制定验证计划并回填观察。','Inspect gains, discount leakage and break-even together. Import orders, compare three scenarios, plan validation and record observations in the full tool.'),status:L('合成订单中的候选 · 条件推演，非真实收益','Candidate from synthetic orders · Scenario, not observed profit')},
+ {id:'trust',project:'eval',label:L('Eval Lab','Eval Lab'),short:L('定位原文，复核一条评语','Review a 2/5 judgement'),question:L('只交开场，也该因为没写结尾扣分吗？','Should an opening lose points for a missing ending?'),judgement:L('模型给结构打了 2 分。对照最后一句，你会采纳这条评语吗？','Read the cited line and decide whether it supports the low score.'),status:L('此处为历史记录回放 · 未重新调用模型','Historical replay in this preview · No new model call')},
+ {id:'taste',project:'taste',label:L('偏爱实验室','TasteRoom'),short:L('给同一段文字换一种构图','Try a second layout'),question:L('你喜欢这张海报，还是这套字体？','Is it the poster or the type you like?'),judgement:L('先挑一版构图。进工作室换份文案，只动字体、留白或配色，看你还会不会选它。','Pick a layout. In the studio, try it on a new brief and vary only the type, spacing or colour.'),status:L('原创 SVG 构图 · 本页切换不保存偏好','Original SVG compositions · No preference is saved here')},
+ {id:'bundles',project:'bundle',label:L('Bundle Lab','Bundle Lab'),short:L('调采纳率，算出套餐盈亏','Change adoption and check the margin'),question:L('每单多花一分钱，套餐还赚吗？','Will one extra cent per order wipe out the gain?'),judgement:L('可乐和鸡腿饭打 88 折。调一调有多少人会多买一件，再算上处理费。','Offer 12% off chicken rice with cola. Vary how many shoppers add an item, then check the handling cost.'),status:L('合成订单中的候选 · 条件推演，非真实收益','Candidate from synthetic orders · Scenario, not observed profit')},
  {id:'rag',project:'rag-lab',label:L('可信 RAG','Trustworthy RAG'),short:L('换个日期，重查一条依据','Change a date and check the evidence'),question:L('资料是真的，为什么引用它仍会答错？','Why can a real source support the wrong answer?'),judgement:L('先核对日期、版本与适用条件，再组织答复。完整工具可处理自己的资料；未知条款保留给人确认。','Check dates, versions and applicability before drafting an answer. Bring your own sources to the full tool; unknown clauses remain for human confirmation.'),status:L('公开原创资料 · 真实本机检索与规则摘录，无模型调用','Original public examples · Actual local retrieval and rule extraction, no model call')},
 ];
 const menu={id:'menu',method:'/works/#project-menu-search',project:'menu-search',label:L('双语菜单','Menu search'),short:L('只改排序，看谁排第一','Change ranking, not recall'),question:L('搜鸡肉卷，怎么排第一的是鹰嘴豆饼？','Why is falafel first for a chicken wrap?'),judgement:L('同样放宽到所有卷类，只改变排序。看找回的条数和第一道菜是否同时改善。','Keep the same expanded set of wraps and change only ranking. Check both retrieval and the first dish.'),status:L('18 条自编双语查询 · 完整工具另有 8 条复验','18 original test queries · 8 more in the full tool')};
@@ -29,7 +29,7 @@ const handoffs={
  'first-flight':L('只带入这次改稿。投给谁、是否模拟，仍由你决定。','Only the draft carries over. You choose the audience and decide whether to simulate.'),
  trust:L('你可以把试判带去核对，确认后才会写入复核记录。','Open this score and your tentative verdict. Save it only after review.'),
  taste:L('只接续构图方向，偏好另行确认。','Only the layout transfers. Preferences require confirmation.'),
- bundles:L('带入可乐＋鸡腿饭、12% 折扣和当前采纳率。原草稿保留。','Bring this bundle, 12% discount and adoption rate. Saved drafts stay intact.'),
+ bundles:L('带入相同套餐、折扣与采纳率。处理费单列试算，原草稿保留。','Carry the bundle, discount and adoption. Handling costs are a separate stress test. Saved drafts stay intact.'),
  rag:L('按所选日期与资料版本重新检索，不复制旧答案。','Run the selected date and snapshot again, without copying an old answer.'),
  menu:L('带入这次的排序选择。切换复验组，看看换个问法会怎样。','Continue with this ranking. Try the extra batch to test new wording.'),
 };
@@ -48,11 +48,11 @@ export function renderSelected(data,{directory=false}={}){
  }).join('');
  const destination=directory?'#catalog':'/works/#catalog';
  const cues={
-  taste:L('换篇文案还合适吗？','Does it travel?'),
-  trust:L('低分有依据吗？','Is 2/5 fair?'),
+  taste:L('构图还是字体？','Layout or type?'),
+  trust:L('开场该扣分吗？','Is 2/5 fair?'),
   'first-flight':L('老客也能打八折吗？','20% off for whom?'),
   menu:L('找到了，排对了吗？','Right dish first?'),
-  bundles:L('多卖一定多赚吗？','More sales, less profit?'),
+  bundles:L('多一分钱还赚吗？','One cent too much?'),
   rag:L('哪版条款适用？','Which rule applies?'),
  };
  const jumps=ordered.map(s=>`<div data-route-card="${s.id}"${order.includes(s.id)?'':' hidden'}><a href="#print-${s.id}" data-jump="${s.id}">${t('span','',s.label)}${t('small','',cues[s.id])}</a><a href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-fast="${s.id}">${t('span','',L('打开','Open'))}${arrow}<span class="showcase-sr">${t('span','',s.label)}</span></a></div>`).join('');

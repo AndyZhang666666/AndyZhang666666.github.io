@@ -7,7 +7,7 @@ export const productDepthStudies={
   caption:L('Eval Lab · 自有文稿、人工审阅与版本关系','Eval Lab · Personal text, manual review and versions'),
   title:L('从一条争议，走到下一版。','From a disputed judgement to the next draft.'),
   summary:L('带自己的创意文本，先人工审阅或导入已有评价。核对依据、留下处理项，把改稿与原稿放在同一条证据链里。','Bring creative text for manual review or import an existing evaluation. Check evidence, track actions and connect the revision to its source.'),
-  watch:L('结构 2/5 的引文确实存在。如果提交的是开场片段，你还会用结尾不完整的理由扣分吗？带着试判进入工作台，确认后才会保存。','The quote exists. Does a missing ending justify 2/5 for an opening excerpt? Carry a tentative verdict into the workspace and decide whether to save it.'),
+  watch:L('结构 2/5 的引文确实存在。如果提交的是开场片段，你还会用结尾不完整的理由扣分吗？带着试判进入工作台，确认后才会保存。重复引文可以对照上下文定位，换用途后单独复核。','The quote exists. Does a missing ending justify 2/5 for an opening excerpt? Compare repeated quotes in context and review each brief separately. Confirm a tentative verdict to save it.'),
   status:L('历史回放、外部结果与人工审阅分别标明；主要任务免 Key，不产生模型调用','Historical replay, external results and manual review are labelled separately; core tasks need no Key or model call'),
   role:L('独立设计并实现材料用途、人工审阅、严格导入、证据复核、处理项、改稿关系与报告。沿用原五维评分与历史输出；人工意见不改写模型成绩。','Independently designed and implemented purpose declarations, manual review, strict import, evidence checks, actions, revisions and reporting. Original dimensions and historical outputs are retained; human opinions never overwrite model scores.'),
   decisions:[
@@ -22,7 +22,7 @@ export const productDepthStudies={
   image:'paths/mood.jpg',secondaryImage:'paths/second.jpg',
   caption:L('偏爱实验室 · 按感受找方向，换一份文案复验','TasteRoom · Choose a mood, then try a second brief'),
   summary:L('想让人停下来看，还是先看清主题？从 6 种感受里选一个，比较 3 种推荐。再换文案，看看相同的设计还能不能用。','Should people stop to look or read the title first? Pick one of six moods, compare three suggestions, then try a second brief.'),
-  watch:L('首页先试 6 种构图。完整版提供 12 种构图和 24 个主题。选一个方向，点「换份文案再看」，再决定要不要记住。','Try 6 layouts here or 12 layouts and 24 themes in the studio. Pick one, try a second brief and decide whether to save the direction.'),
+  watch:L('首页先试 6 种构图。完整版提供 12 种构图和 24 个主题。点「换稿对照」，用另一份文案单独比较字体、留白或配色，再决定要记住什么。','Try 6 layouts here or 12 layouts and 24 themes in the studio. Use a second brief to isolate type, spacing or colour before choosing what to remember.'),
   role:L('我把画布、偏好和诊断分开。对比两种构图后，还能单独换字体，检查层级与边距。试排可撤回，长期偏好单独授权。','I separated the canvas, preference and diagnostics. Compare layouts, isolate typography, and review hierarchy and margins. Trial changes are reversible. Memory requires explicit consent.'),
   decisions:[
    {title:L('输出尺寸改变，构图就重新组织','Reflow when the output format changes'),text:L('竖版、方形、横版分别计算文字和主图区域；空字段不占位置。过密时保留原文并给修复入口，未解决的遮挡不允许作为成品导出。','Portrait, square and landscape recalculate text and image regions. Empty fields take no space. Dense copy is retained with repair controls; unresolved overlap blocks final export.')},
