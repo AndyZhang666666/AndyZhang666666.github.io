@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>六千转之后 · S65B40 交互发动机</title>
+<meta name="description" content="亲手拆开 E92 M3 的自然吸气 V8。拖动曲轴，观察四冲程，控制八个节气门，跟着 8 个气缸的点火顺序走两圈。">
+<meta property="og:title" content="六千转之后 · 拆开 S65B40">
+<meta property="og:image" content="https://andyzhang666666.github.io/s65-lab/assets/cover.jpg">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <button class="logo" id="brand" title="模型说明与开源许可"><img width="37" height="37" src="mark.svg" alt=""><b>六千转之后</b></button>
+ <nav id="views" aria-label="观察部位"></nav>
+ <div class="actions">
+  <button id="quiz" title="零件挑战"><i data-icon="target"></i>挑战</button>
+  <button data-icon="share" id="share" aria-label="分享当前视角" title="分享当前视角"></button>
+  <button data-icon="info" id="about" aria-label="模型说明与下载" title="模型说明与下载"></button>
+ </div>
+</header>
+<main>
+ <section id="stage" aria-label="交互模型">
+  <div id="shadow"></div>
+  <img id="poster" src="assets/cover.jpg" alt="S65B40 从正时链条一侧看去的机械示意">
+  <canvas id="engine" tabindex="0" aria-label="三维发动机，可拖动旋转、点选零件。方向键旋转，空格播放。"></canvas>
+  <svg id="lines" aria-hidden="true"></svg>
+  <div id="labels"></div>
+  <div id="loading" role="status">装配模型中…</div>
+ </section>
+ <aside id="panel" aria-live="polite"></aside>
+ <div id="tools" aria-label="视角工具">
+  <button id="tags" data-icon="tags" aria-label="显示标注" aria-pressed="true" title="标注"></button>
+  <button id="plus" data-icon="plus" aria-label="放大" title="放大"></button>
+  <button id="minus" data-icon="minus" aria-label="缩小" title="缩小"></button>
+  <button id="home" data-icon="reset" aria-label="重置视角" title="重置视角"></button>
+  <button id="full" data-icon="expand" aria-label="全屏" title="全屏"></button>
+ </div>
+ <div id="tip"><i data-icon="hand"></i>拖动旋转　·　缩放查看　·　点选零件</div>
+</main>
+<footer>
+ <div id="transport">
+  <button id="play" aria-label="播放" data-icon="play"></button>
+  <button id="prev" data-icon="prev" aria-label="上一步"></button>
+  <button id="next" data-icon="next" aria-label="下一步"></button>
+ </div>
+ <div class="timeline">
+  <div class="linehead"><span id="track">曲轴转角</span><output id="value" for="range"></output></div>
+  <input id="range" type="range" min="0" max="720" step="1" value="0" aria-label="曲轴转角">
+  <div id="ticks"></div>
+ </div>
+ <button id="speed" aria-label="慢放倍速" title="切换演示倍速">1×</button>
+ <a id="github" class="source" href="https://github.com/AndyZhang666666/AndyZhang666666.github.io/tree/main/s65-lab" target="_blank" rel="noopener" aria-label="GitHub 开源项目"><i data-icon="git"></i>GitHub</a>
+</footer>
+<dialog id="dialog"><button id="exit" data-icon="close" aria-label="关闭"></button><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>请启用 JavaScript 后查看交互模型。</noscript>
+<script src="engine.js"></script>
+<script src="parts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
