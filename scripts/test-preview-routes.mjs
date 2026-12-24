@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {flightTrial} from '../assets/flight-try.mjs';
+import {readEntry} from '../first-flight/rules.mjs';
 import {menuTrial} from '../assets/menu-try.mjs';
 import {previewURL,perHundred} from '../assets/preview-entry.mjs';
 import {simulateOne} from '../assets/demo-preview/bundle-model.mjs';
@@ -26,7 +28,7 @@ for(const viewpoint of ['supported','unsupported','needs_context']){
  assert.deepEqual(fields('trust',viewpoint),{...sample,viewpoint});
 }
 for(const input of ['__proto__','constructor','typed text &note=other',null,undefined,NaN,-1,1.5,{}]){
- for(const id of ['trust','taste','bundles','rag','menu'])assert.equal(previewURL(id,input),previewURL(id));
+ for(const id of ['trust','taste','bundles','rag','menu','first-flight'])assert.equal(previewURL(id,input),previewURL(id));
 }
 assert.throws(()=>previewURL('unknown'));
 for(const popular of [false,true]){
@@ -36,8 +38,19 @@ for(const popular of [false,true]){
  assert.equal(location.hash,'#rule-lab');
  assert.deepEqual(fields('menu',popular),{v:'1',sample:'wrap',baseline:'alias',candidate:'wide',expand:'1',popular:popular?'1':'0',extra:'0'});
 }
+const ad='first-flight',draft=flightTrial(),edited=flightTrial('scoped');
+assert.equal(previewURL(ad),'/first-flight/');
+assert.deepEqual(draft.blocked.map(b=>b.code),['PROMISE','CROP']);
+assert.equal(draft.price,'¥59');
+assert.deepEqual(edited.blocked.map(b=>b.code),['CROP']);
+assert.deepEqual(edited.warnings.map(w=>w.code),['MIXED']);
+assert.deepEqual(fields(ad,'scoped'),{v:'1',sample:'paper',claim:'scoped',crop:'clipped',audience:'all'});
+assert.deepEqual(readEntry(url(ad,'scoped').search).plan,{claim:'scoped',crop:'clipped',audience:'all',budgetFen:20000});
+for(const input of ['scoped&review=1','all','safe','new',{claim:'scoped'},true]){
+ assert.equal(previewURL(ad,input),'/first-flight/');
+}
 for(const tour of ['strategy','ai','growth']){
  const shared='https://example.test/?track=search&present=1&tour='+tour+'#selected';
  assert.equal(withoutPresentationQuery(shared),'https://example.test/?track=search#selected');
 }
-console.log('PASS: five public preview handoffs, signed per-100 results, search counterexample and tour exit');
+console.log('PASS: public preview handoffs including the unrepaired offer terms, signed per-100 results, search counterexample and tour exit');

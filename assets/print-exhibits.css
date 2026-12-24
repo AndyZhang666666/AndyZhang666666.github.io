@@ -233,3 +233,61 @@ body:not(.work-page) #selected .print-sheet,body:not(.work-page) #selected .prin
 #selected .print-sheet .showcase-panel-head>div .showcase-judgement {margin-bottom:0}
 html[lang=en] #decision-studio .links::after {content:"Tool in Chinese";font-size:13px;opacity:.9}
 .task-count {display:block;font-size:.93rem;margin-bottom:.75rem}
+
+/* A folded proof, then the actual headline and the price seen by a returning shopper. */
+#project-first-flight .reel-frame img {aspect-ratio:8/5;object-fit:contain}
+.print-sheet[data-sheet=first-flight] {--cover:#225041;--letter:#fff2ce;--register:#ffcb78}
+[data-palette=copper] .print-sheet[data-sheet=first-flight] {--cover:#284e46}
+[data-palette=mist] .print-sheet[data-sheet=first-flight] {--cover:#405941}
+[data-palette=indigo] .print-sheet[data-sheet=first-flight] {--cover:#254e3f}
+.flight-proof {
+ position:absolute;inset:0;margin:auto;width:min(88%,480px);aspect-ratio:8/5;
+ transform:rotate(-4deg);background:var(--letter);box-shadow:7px 9px 0 #0f251d66;
+}
+.flight-proof img {display:block;width:100%;height:auto}
+.flight-proof::after {content:"";position:absolute;inset:-3% 34% auto;height:8%;background:#eabe73cc;transform:rotate(3deg)}
+#selected [data-preview=first-flight] .showcase-panel-head {display:flex;gap:0 14px}
+#selected [data-preview=first-flight] .showcase-judgement {max-width:none}
+#selected [data-preview=first-flight] .showcase-links a {min-height:44px}
+.flight-try {
+ display:grid;grid-template-columns:minmax(132px,180px) 1fr 1fr;gap:clamp(16px,4vw,64px);
+ align-items:center;max-width:1000px;margin:0 auto;padding:10px 0;
+}
+.flight-ad {container-type:inline-size;position:relative;aspect-ratio:9/16;background:#f6eedb;color:#214436;box-shadow:0 2px 14px #101a2124}
+.flight-ad img {position:absolute;top:25%;width:100%;height:auto}
+.flight-ad strong,.flight-overlay {position:absolute;display:grid;place-items:center;inset:0 0 75%;text-align:center;padding:0 3%;font:650 11cqw/1.12 var(--exhibit-face);text-wrap:balance}
+.flight-terms {position:absolute;top:var(--terms);font-size:6cqw}
+.flight-overlay {inset:var(--overlay) 0 0;color:#fff7e6;background:#19362d;font-size:8cqw;font-weight:500;border-top:2px dashed #e3b74e}
+.flight-check,.flight-review {font-size:14px;line-height:1.55;min-width:0}
+.flight-check strong {display:block;font-size:clamp(17px,1.6vw,23px);margin:6px 0 18px;text-wrap:balance}
+.flight-check div {display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:space-between;align-items:baseline;border-block-start:1px dashed var(--border-strong);padding-top:12px}
+.flight-check b {font:650 clamp(32px,4vw,60px)/1.05 var(--exhibit-face);letter-spacing:-.04em}
+.flight-review strong {color:var(--accent-dim);font-size:16px}
+.flight-review .preview-outcome {margin:8px 0 16px;min-height:0;font-size:15px}
+.flight-review button {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;background:var(--fg);color:var(--bg-0);border:0;cursor:pointer;font:600 14px/1.25 var(--exhibit-face)}
+.flight-review button[aria-pressed=true] {color:var(--fg);background:transparent;box-shadow:inset 0 0 0 1px var(--border-strong)}
+.flight-review button:disabled {opacity:.55;cursor:default}
+@media(max-width:780px) {
+ #selected [data-preview=first-flight] .showcase-panel-head {display:block}
+ #selected [data-preview=first-flight] .entry-at-question {float:right;margin-left:8px}
+ #selected [data-preview=first-flight] .showcase-disclosure {margin:0;padding:9px 0 6px;min-height:44px}
+ #selected [data-preview=first-flight] .showcase-panel-footer {margin-top:2px;padding-top:4px}
+ .flight-try {clear:both;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:16px}
+ .flight-ad {width:min(100%,154px);justify-self:center}
+ .flight-review {grid-column:1/-1}
+ .flight-review .preview-outcome {font-size:14px;margin:5px 0 10px}
+ .flight-check {font-size:13px}
+ .flight-check strong {margin-bottom:10px}
+ .flight-proof {width:min(86%,220px)}
+}
+@media(max-width:380px) {
+ #selected [data-preview=first-flight] .showcase-judgement {font-size:13px;line-height:1.45}
+ .flight-check strong {font-size:15px}
+ .flight-review .preview-outcome {font-size:13px;line-height:1.55}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+ html:not([data-motion=reduce]) .flight-proof {transition:transform .23s cubic-bezier(.2,.8,.25,1)}
+ html:not([data-motion=reduce]) .print-cover:hover .flight-proof {transform:translateY(-4px) rotate(-2deg)}
+ html:not([data-motion=reduce]) .flight-review button {transition:transform .1s}
+ html:not([data-motion=reduce]) .flight-review button:active {transform:scale(.97)}
+}

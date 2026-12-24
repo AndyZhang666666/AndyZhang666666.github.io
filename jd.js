@@ -1,4 +1,4 @@
-import {lookup} from './assets/task-search.mjs?v=1220b';
+import {lookup} from './assets/task-search.mjs?v=20261224-flight';
 import {quickTasks} from './content/resume-profile.mjs';
 const sampleTitle=(id)=>quickTasks.find(row=>row[0]===id)?.[lang()+1];
 
@@ -19,6 +19,11 @@ const paths=[
 function destination(task){
   const url=new URL(task.url,location.origin);
   if(lang() && (url.pathname==='/' || /^\/(cases|demos|pricing-model-sim|agent-bench|rag-lab|studio|llm-output-eval|bundle-lab)\//.test(url.pathname)))url.searchParams.set('lang','en');
+  if(task.id==='catalog-first-flight'){
+    url.searchParams.set('lang',lang()?'en':'zh');
+    const {palette}=document.documentElement.dataset;
+    if(['frost','copper','mist','indigo'].includes(palette))url.searchParams.set('palette',palette);
+  }
   return url.pathname+url.search+url.hash;
 }
 function showChoices(){
@@ -69,11 +74,11 @@ function render(){
     const action=task.owner?phrase('看经历','View experience'):task.url.startsWith('/cases/')||task.url.includes('/works/#')?phrase('读案例','Read case'):phrase('直接体验','Open demo');
     const link=node('a',action+' ↗');link.href=destination(task);
     if(index===1&&['growth','decision-lab'].includes(task.id))body.append(node('small','Tool interface in Chinese'));
-    if(task.id==='pmax')body.append(node('small',phrase('广告首投有经历记录，暂无可操作的投放工具。','First-campaign work is documented. No interactive ad tool is available.')));
     row.append(body,link);result.append(row);
     copyLines.push(task.name[index]+' · '+task.kind[index],parts.join(' / '),task.desc[index],link.href,'');
   }
   function note(message){result.append(node('p',message,'task-note'));copyLines.push(message);}
+  if(items.some(({task})=>task.id==='catalog-first-flight'))note(phrase('独立模拟可体验，过往广告经历另列。','Try the independent simulation. Past advertising work is listed separately.'));
   if(limitations.length)note(phrase('可查看跨语言召回规则与匹配纠错。独立训练或调优排序、召回模型的经历暂无公开材料。','Available evidence covers multilingual retrieval rules and matching decisions. Independent training or tuning of ranking and retrieval models has no public case here.'));
   if(items.some(({task})=>task.id==='agent') && /版本回退|回滚|roll\s?back/i.test(input.value)){
     note(phrase('工单案例可核对人工批准、版本冲突和中断恢复。已提交的变更不会自动回滚。',
@@ -110,7 +115,7 @@ examples.forEach(b=>b.onclick=()=>{active=b.dataset.task;input.value=sampleTitle
 input.oninput=()=>{const hadResult=submitted;active='';submitted=false;render();if(hadResult)remember();};
 window.addEventListener('pagehide',remember);
 document.querySelector('#jdClear').onclick=()=>{input.value='';active='';submitted=false;render();remember();input.focus();};
-new MutationObserver(()=>{if(active)input.value=sampleTitle(active);render();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+new MutationObserver(()=>{if(active)input.value=sampleTitle(active);render();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-palette']});
 const saved=history.state?.taskSearch;
 if(saved){active=quickTasks.some(t=>t[0]===saved.active)?saved.active:'';input.value=active?sampleTitle(active):saved.value;submitted=saved.submitted;}
 render();

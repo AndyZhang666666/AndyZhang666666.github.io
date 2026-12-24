@@ -11,6 +11,7 @@ import {directionSvg} from '../tasteroom/directions.js';
 const sample = JSON.parse(fs.readFileSync(new URL('../assets/demo-preview/eval-sample.json', import.meta.url)));
 const label = (zh, en) => `<span data-zh="${escape(zh)}" data-en="${escape(en)}">${escape(zh)}</span>`;
 const actions = {
+  'first-flight': ['检查这张广告','Check this ad'],
   trust: ['核对这句评语', 'Review the citation'],
   menu: ['换一条排序规则','Change the ranking'],
   taste: ['试排这张海报', 'Try a composition'],
@@ -39,7 +40,10 @@ function menuSlip(){
  const m=menuTrial();
  return `<span class="print-menu-ticket"><small lang="ar" dir="rtl">قائمة الطعام</small><b lang="en">${m.query}</b><span><i>01</i> ${label(m.zh,m.en)}</span><span><i>02</i> ${label('鸡肉沙威玛卷','Chicken shawarma wrap')}</span><em>${label('首位正确','Correct first')}　${m.top} / ${m.total}</em></span>`;
 }
-const artwork = {menu:menuSlip,trust:proofSheet,taste:posterPair,bundles:receipt,rag:policyFile};
+function flightProof(){
+ return '<span class="flight-proof"><img src="/first-flight/art/proof.jpg" loading="lazy" decoding="async" width="1440" height="900" alt=""></span>';
+}
+const artwork = {'first-flight':flightProof,menu:menuSlip,trust:proofSheet,taste:posterPair,bundles:receipt,rag:policyFile};
 
 export function exhibitSheet(item, panel, hidden=false) {
   const id=escape(item.id);

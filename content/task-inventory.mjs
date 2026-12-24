@@ -1,4 +1,4 @@
-import {inventory} from '../assets/work-inventory.mjs';
+import {inventory} from '../assets/work-inventory.mjs?v=20261224-flight';
 
 const aliases={rag:'rag-lab',agent:'agent-bench',group:'suibianju'};
 const curatedStudios={'studio-script':'scene-revision','studio-menu':'menu-search','studio-credits':'generation-quote'};
@@ -36,6 +36,14 @@ export function catalogTasks(curated){
     const kind=p.group==='cases'?['实践案例','Case study']:['作品','Portfolio work'];
     const tags=[...p.tags,...p.tagsEn].filter(v=>typeof v==='string'&&v.trim().length>1&&!categoryTags.has(v.trim().toLowerCase()));
     const terms=[...p.name,...tags];
+    if(p.id==='first-flight'){
+      mapped.push({id:'catalog-'+p.id,title:p.title,name:p.name,url:p.url,related:'pmax',
+        kind:['独立模拟','Independent simulation'],
+        desc:['改掉错误承诺，找回被裁掉的条件。看过对照组，再决定要不要加预算。',
+          'Fix the claim, bring the offer terms back into view, then check the control group before raising the budget.'],
+        words:terms.filter(t=>!['独立项目','Independent demo'].includes(t)).map(term).join(' ')});
+      continue;
+    }
     if(p.id==='research-agent')terms.push('投研 Agent','投研Agent','research agent');
     mapped.push({id:'catalog-'+p.id,title:p.title,name:p.name,kind,desc:p.title,url:p.url,words:terms.map(term).join(' ')});
   }

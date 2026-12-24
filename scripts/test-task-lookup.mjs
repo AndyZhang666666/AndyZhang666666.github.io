@@ -28,8 +28,32 @@ for(const q of [
 }
 for(const task of tasks.slice(0,4))for(const title of task.title)assert.equal(ids(title)[0],task.id);
 for(const [id,...labels] of quickTasks)for(const title of labels)assert.equal(ids(title)[0],id);
-for(const [query,first] of Object.entries({'阿语搜菜':'search','同款误判':'matching','折扣卡资格':'railcard','团队积分池':'credit','订阅权益升级':'premium','联合会员':'membership','留学咨询':'content-growth','商家首投':'pmax','资料问答':'knowledge','核对财报':'filing','模糊语音':'voice','merchant performance max':'pmax','SKU matching':'matching','railcard eligibility':'railcard'}))assert.equal(ids(query)[0],first,query);
+for(const [query,first] of Object.entries({'阿语搜菜':'search','同款误判':'matching','折扣卡资格':'railcard','团队积分池':'credit','订阅权益升级':'premium','联合会员':'membership','留学咨询':'content-growth','商家首投':'catalog-first-flight','资料问答':'knowledge','核对财报':'filing','模糊语音':'voice','merchant performance max':'pmax','SKU matching':'matching','railcard eligibility':'railcard'}))assert.equal(ids(query)[0],first,query);
 assert.deepEqual(ids('算清补贴增量'),['subsidy','bundle']);
+// Keep interactive ad checks distinct from the employer's actual work record.
+for(const q of ['商家首投','广告投放','广告素材诊断','增量归因','投放归因','首投之前','首次投放广告',
+  'campaign setup','first campaign','Ad creative review','ad incrementality','Before You Boost','Paid ads']){
+  assert.deepEqual(ids(q),['catalog-first-flight','pmax'],q);
+}
+const [simulation,experience]=lookup('商家首投').items.map(item=>item.task);
+assert.equal(simulation.url,'/first-flight/');
+assert.deepEqual(simulation.kind,['独立模拟','Independent simulation']);
+assert.ok(!simulation.owner);
+assert.equal(experience.url,'/#evidence-pmax');
+assert.equal(experience.owner,'google');
+for(const q of ['Google Ads 经历','Google Ads 广告首投经历','Google Ads campaign setup experience','PMax','广告投放；Google Ads 经历']){
+  assert.equal(ids(q)[0],'pmax',q);
+}
+assert.deepEqual(ids('商家首投；用户增长'),['catalog-first-flight','growth','pmax']);
+assert.deepEqual(ids('广告投放；套餐毛利'),['catalog-first-flight','bundle','pmax']);
+assert.deepEqual(lookup('广告素材诊断；海底种植').missing,['海底种植']);
+for(const [q,id] of Object.entries({'套餐':'bundle','补贴':'bundle','套餐毛利':'bundle','付费墙':'pricing','用户增长':'growth'})){
+  assert.equal(ids(q)[0],id,q);
+  assert.ok(!ids(q).includes('catalog-first-flight'),q);
+}
+for(const q of ['产品经理','独立项目','Independent demo','incrementality','投放产品经理']){
+  assert.ok(!ids(q).includes('catalog-first-flight'),q);
+}
 // Separate the hiring task from an industry noun or a secondary responsibility.
 for(const [query,first] of Object.entries({
   '增长产品经理，获客和留存':'growth',
@@ -64,7 +88,7 @@ const roleExpectations={
  '控制优惠券成本':'bundle','流程自动化':'fde','生成积分退款':'studio-credits','出行':'catalog-commute',
  '负责 AI Agent 工具调用、执行失败恢复、权限和履约可靠性，搭建 Agent 评测与上线门槛。':'agent',
  '优化搜索排序，提升跨语言查询的召回，减少错配。':'studio-menu',
- '实验设计':'growth','AI设计工具':'taste','AI 设计工具':'taste','广告投放':'pmax'
+ '实验设计':'growth','AI设计工具':'taste','AI 设计工具':'taste','广告投放':'catalog-first-flight'
 };
 for(const [q,id] of Object.entries(roleExpectations))assert.equal(ids(q)[0],id,q);
 for(const q of ['推荐策略','信息流内容分发，提升用户留存率','智能眼镜','跨境电商','内容安全']){

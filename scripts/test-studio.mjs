@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {search,compare,originalQueries,dishes,parseMenu,withMenuEdits,withQueryEdits} from '../studio/menu/search.mjs';
 import {examples,createStory,revise,rows,scriptText} from '../studio/script/story.mjs';
 import {wallet,quote,reserve,transition,advance,receipt,spentBy} from '../studio/credits/ledger.mjs';
@@ -80,8 +81,12 @@ assert.equal(afterBook[9].totalAsk,referenceBook[9].totalAsk-50);assert.equal(af
 assert.equal(afterBook[9].bidPrice,4997.75);assert.equal(afterBook[9].askPrice,5002.50);
 assert.equal(poseAt(4).phase,'hold');assert.equal(poseAt(8).arm,0);
 const data=JSON.parse(fs.readFileSync('data.json')),html=fs.readFileSync('index.html','utf8');
-assert.equal(data.projects.length,23);assert.equal(new Set(data.projects.map(p=>p.id)).size,23);
+const beforeFlight=JSON.parse(execFileSync('git',['show','855e3f41b794df9749d44e7c40541140462e2df8:data.json'],{encoding:'utf8'}));
+assert.equal(beforeFlight.projects.length,23);
+const expectedIds=[...beforeFlight.projects.map(p=>p.id),'first-flight'];
+assert.deepEqual(data.projects.map(p=>p.id),expectedIds);
+assert.equal(new Set(data.projects.map(p=>p.id)).size,expectedIds.length);
 assert.equal(data.projects.filter(p=>p.id==='decision-lab').length,1);
 for(const o of objects){assert.equal(fs.readFileSync('works/index.html','utf8').split('id="project-'+o.id+'"').length,2);assert.ok(html.includes('href="/assets/cv/'+o.cv+'.pdf"'));assert.ok(fs.existsSync('studio/'+o.folder+'/index.html'));}
 assert.ok(lookup('改善跨语言搜索').items.some(h=>h.task.id==='studio-menu'));
-console.log('Passed menu recovery and regression, scene edits, ledger conservation and expiry, research controls, three PDF routes and 23 distinct projects.');
+console.log('Passed menu recovery and regression, scene edits, ledger conservation and expiry, research controls, three PDF routes and '+expectedIds.length+' distinct projects.');

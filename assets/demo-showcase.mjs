@@ -1,4 +1,4 @@
-import {perHundred,relay} from './preview-entry.mjs?v=1220';
+import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261224-flight';
 import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs?v=1220';
 import {renderProjectCards} from './project-cards.mjs';
 import {createShowcaseMotion} from './showcase-motion.mjs?v=20261109-v2';
@@ -9,6 +9,8 @@ import {isMotionReduced} from './motion-governor.mjs?v=20261109-v2';
 
 // The page owns only ephemeral previews. Full tools keep their own state and storage.
 const root=document.getElementById('selected');
+const printIds=new Set([...document.querySelectorAll('#selected [data-sheet]')].map(sheet=>sheet.id));
+const hashId=()=>printIds.has(location.hash.slice(1))?location.hash.slice(7):'';
 const en=()=>document.documentElement.lang.startsWith('en');
 const reduced=()=>isMotionReduced()||document.hidden;
 const words=(node,zh,english)=>{if(!node)return;node.dataset.zh=zh;node.dataset.en=english;node.textContent=en()?english:zh;};
@@ -19,13 +21,13 @@ const fixture=id=>JSON.parse(document.getElementById(id).textContent);
 
 // Async profile rendering changes the height above deep-linked work. Correct it once,
 // after data/fonts settle, but never take the scroll back after a visitor starts interacting.
-if(['#selected','#projects','#ai'].includes(location.hash)||/^#print-(trust|taste|bundles|rag|menu)$/.test(location.hash)){
+if(['#selected','#projects','#ai'].includes(location.hash)||hashId()){
  let touched=false;
  const stop=()=>{touched=true;};
  for(const event of ['pointerdown','wheel','keydown','touchstart'])window.addEventListener(event,stop,{once:true,passive:true});
  document.addEventListener('portfolio:ready',()=>{
   document.fonts.ready.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   if(!touched)document.querySelector(location.hash)?.scrollIntoView({block:'start',behavior:'instant'});
+   if(!touched)document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start',behavior:'instant'});
    for(const event of ['pointerdown','wheel','keydown','touchstart'])window.removeEventListener(event,stop);
   })));
  },{once:true});
@@ -150,7 +152,9 @@ if(root){
  function fold(id){
   for(const sheet of sheets) sheet.open=sheet.dataset.sheet===id;
  }
- const pending=new Map(),loaders={menu:async panel=>(await import('./menu-try.mjs?v=1220')).initMenu(panel,{words,feedback}),'trust':initEval,'taste':initTaste,'shared-choice':initShared,'bundles':initBundle,'commute':initCommute,'execution':initExecution,'rag':initRag};
+ const pending=new Map(),loaders={
+  'first-flight':async panel=>(await import('./flight-try.mjs')).initFlight(panel,{words,feedback,relay}),
+  menu:async panel=>(await import('./menu-try.mjs?v=1220')).initMenu(panel,{words,feedback}),'trust':initEval,'taste':initTaste,'shared-choice':initShared,'bundles':initBundle,'commute':initCommute,'execution':initExecution,'rag':initRag};
  function activate(id,announce=true,openSheet=true){
   const tab=allTabs.find(tab=>tab.dataset.selectedId===id);if(!tab||tab.hidden)return;
   const previous=allTabs.find(item=>item.getAttribute('aria-selected')==='true')?.dataset.selectedId;
@@ -201,7 +205,8 @@ if(root){
  const indexBar=root.querySelector('.print-jumps');
  const offer=root.querySelector('#decision-studio');
  const stage=root.querySelector('.showcase-shell');
- const hashId=()=>/^#print-(trust|taste|bundles|rag|menu)$/.test(location.hash)?location.hash.slice(7):'';
+ syncFlightLinks();
+ new MutationObserver(syncFlightLinks).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-palette']});
  function arrange(){
   const order=direction.selectedOptions[0].dataset.order.split(',');
   if(offer&&stage){
@@ -218,7 +223,7 @@ if(root){
     indexBar.append(indexBar.querySelector('[data-route-card="'+id+'"]'));
    }
   }
-  // Keep the unused sheet last so sticky offsets and keyboard order follow the paper stack.
+  // Keep hidden sheets last so sticky offsets and keyboard order follow the paper stack.
   for(const sheet of sheets)if(sheet.hidden)stack.append(sheet);
   return order;
  }
@@ -226,7 +231,11 @@ if(root){
   if(!id||presentation())return;
   const target=sheets.find(sheet=>sheet.dataset.sheet===id);
   if(!target)return;
-  if(target.hidden){direction.value=id==='rag'?'ai':'all';arrange();}
+  if(target.hidden){
+   const match=[...direction.options].find(option=>option.dataset.order.split(',').includes(id));
+   if(!match)return;
+   direction.value=match.value;arrange();
+  }
   activate(id);
   target.querySelector('summary').focus({preventScroll:true});
   target.scrollIntoView({block:'start',behavior:'instant'});
@@ -242,13 +251,17 @@ if(root){
   if(location.hash!==jump.hash)history.pushState(history.state,'',jump.hash);
   showWork(jump.dataset.jump);
  });
- window.addEventListener('hashchange',()=>showWork(hashId()));
+ window.addEventListener('hashchange',event=>{
+  if(location.hash==='#selected'&&!presentation()&&printIds.has(new URL(event.oldURL).hash.slice(1)))fold(null);
+  else showWork(hashId());
+ });
  const syncOrientation=()=>tabs.setAttribute('aria-orientation',matchMedia('(max-width: 900px)').matches?'horizontal':'vertical');
  matchMedia('(max-width: 900px)').addEventListener('change',syncOrientation);syncOrientation();
  const track=new URLSearchParams(location.search).get('track');
  if([...direction.options].some(opt=>opt.value===track))direction.value=track;
- const initial=arrange()[0];activate(initial,false,presentation());
+ const initial=arrange()[0];
  if(hashId()&&new URLSearchParams(location.search).get('present')!=='1')showWork(hashId());
+ else activate(initial,false,presentation());
 }
 
 // One shared, native dialog; original image links remain useful without JavaScript.
