@@ -38,7 +38,8 @@ assert.equal(previewURL('next-screen','excludeWatch&day=tomorrow'),'/next-screen
 for(const [choice,top,count] of [
  ['original',[1,2,3,4,5,6],'3 / 6'],
  ['excludeWatch',[3,4,1,6,7,8],'3 → 1'],
- ['pauseTopic',[3,4,6,7,8,9],'3 → 0']
+ ['pauseTopic',[3,4,6,7,8,9],'3 → 0'],
+ ['muteAuthor',[1,3,5,6,7,8],'3 → 2']
 ]){
  const entry=url('next-screen',choice);
  const {state,invalid,imported}=readFeedEntry(entry.search);
@@ -89,3 +90,20 @@ for (const file of ['index.html','works/index.html','cases/bundles/index.html'])
  assert.ok(page.includes(previewURL('bundles').replaceAll('&','&amp;')),file);
 }
 console.log('PASS: case, previews and handoff share a 25% receipt and independent handling stress');
+
+for(const scenario of ['regular','weekend'])for(const day of ['today','tomorrow']){
+ for(const choice of ['original','muteAuthor','pauseTopic','excludeWatch']){
+  const state={scenario,choice,day};
+  const start=url('next-screen',{...state,note:'do not forward'});
+  assert.ok(!start.search.includes('note'));
+  const entry=readFeedEntry(start.search);
+  assert.ok(entry.imported&&!entry.invalid);
+  assert.deepEqual(entry.state,state);
+  const trial=nextTrial(entry.state);
+  assert.ok(trial.message.every(Boolean));
+  const story=trial.histories.find(row=>row.key===scenario);
+  assert.equal(story.after,trial.frames.filter(item=>item.topic==='camping').length);
+  assert.deepEqual(story.positions,trial.frames.map(item=>item.topic==='camping'));
+ }
+}
+assert.equal(previewURL('next-screen',{scenario:'regular',choice:'pauseTopic',day:'bad'}),'/next-screen/');

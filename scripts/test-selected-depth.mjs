@@ -21,7 +21,7 @@ const baseline=JSON.parse(read('docs/verification/selected-depth-baseline-202611
 const base=process.env.SITE_BASELINE||baseline.revision,old=p=>execFileSync('git',['show',`${base}:${p}`],{encoding:'utf8'});
 const data=JSON.parse(read('data.json')),prior=JSON.parse(old('data.json')),html=read('index.html');
 const canonicalCases=['trust','taste','bundles','rag'];
-const expected={all:['taste','trust','next-screen','bundles'],ai:['rag','trust','taste','bundles'],search:['menu','rag','trust','bundles'],life:['taste','trust','rag','bundles'],growth:['bundles','first-flight','trust','taste']};
+const expected={all:['taste','trust','next-screen','bundles'],ai:['rag','trust','taste','bundles'],search:['menu','next-screen','rag','trust'],life:['taste','next-screen','trust','bundles'],growth:['bundles','first-flight','trust','taste']};
 assert.deepEqual(selected.map(x=>x.id),canonicalCases);
 assert.deepEqual(directions.map(d=>d.id),Object.keys(expected));
 for(const d of directions){assert.deepEqual(d.order,expected[d.id]);assert.equal(new Set(d.order).size,4);}
@@ -142,4 +142,4 @@ await import('./test-decision-studio.mjs');
 await import('./test-preview-routes.mjs');
 
 // Exercise the same pure ranker used by the public sheet and the full tool.
-execFileSync(process.execPath,['--test','next-screen/tests/rank.test.mjs','next-screen/tests/copy.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--test','next-screen/tests/rank.test.mjs','next-screen/tests/copy.test.mjs','next-screen/tests/policy.test.mjs'],{stdio:'inherit'});

@@ -85,7 +85,8 @@ for(const url of ['/next-screen/','/next-screen/#method','https://github.com/And
   assert.ok(feedRow.includes('href="'+url+'"'),url);
   assert.ok(home.includes('href="'+url+'"'),url);
 }
-assert.ok(page.indexOf('id="project-menu-search"')<page.indexOf('id="project-next-screen"'));
+assert.deepEqual([...page.matchAll(/<article id="project-([^"]+)"/g)].slice(0,8).map(row=>row[1]),
+  ['decision-lab','taste','eval','next-screen','bundle','rag-lab','first-flight','menu-search']);
 const bundleRow=page.match(/<article id="project-bundle"[^]*?<\/article>/)[0];
 assert.equal((bundleRow.match(/class="reel-frame"/g)||[]).length,4);
 assert.ok(bundleRow.includes('/assets/work/paths/bundle.jpg'));

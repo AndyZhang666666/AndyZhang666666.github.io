@@ -28,12 +28,12 @@ const nextScreen={
  id:'next-screen',project:'next-screen',method:'/next-screen/#method',
  label:L('下一屏','The Next Six'),short:L('改一次推荐','Adjust this feed'),
  question:L('看完一次，就要一直推吗？','Finished watching. Want six more?'),
- judgement:L('替朋友查的、今天看够了、想避开某位作者。换个理由，看六条推荐怎么变。','You looked it up for a friend, need a break today, or want to hide one creator. See how each reason changes your next six.'),
+ judgement:L('同一条露营短片，三种「不想看」。哪一种会连摄影作品也一起藏掉？','Three ways to say “not interested” after the same camping clip. Which one also hides a photo?'),
  status:L('刚看完一条露营短片 · 示例内容 · 本地排序','You just finished a camping clip · Fictional feed ranked locally')
 };
 export const exhibits=[...selected,menu,flight,nextScreen];
 const handoffs={
- 'next-screen':L('打开完整工具，看看明天会恢复什么，再试试平时就常看露营的情形。','Open the full tool to see what returns tomorrow. Then try the same choice as a frequent camper.'),
+ 'next-screen':L('在完整工具里切到明天，或自己设一个同类上限，比较两种观看历史。','Check tomorrow’s feed or set a topic cap and compare both histories.'),
  'first-flight':L('只带入这次改稿。投给谁、是否模拟，仍由你决定。','Only the draft carries over. You choose the audience and decide whether to simulate.'),
  trust:L('你可以把试判带去核对，确认后才会写入复核记录。','Open this score and your tentative verdict. Save it only after review.'),
  taste:L('只接续构图方向，偏好另行确认。','Only the layout transfers. Preferences require confirmation.'),

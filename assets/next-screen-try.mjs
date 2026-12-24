@@ -1,7 +1,7 @@
 // The exhibit and the stand-alone feed share the fixture and scoring trace.
 // Loading this module never imports the application's UI or stores a choice.
 import {sample} from '../next-screen/scenes.mjs';
-import {createSession, rank} from '../next-screen/rank.mjs';
+import {createSession, rank, compareHistories} from '../next-screen/rank.mjs?v=2';
 
 export const number = id => String(id).padStart(2, '0');
 export const photograph = id => '/next-screen/art/'+number(id)+'.webp';
@@ -14,15 +14,20 @@ export function nextTrial(state) {
  const count=view.state.choice==='original'
   ?diff.topicCount+' / '+top.length
   :original.topicCount+' → '+diff.topicCount;
+ const histories=compareHistories(view.state);
+ const alternate=histories.find(row=>row.key!==view.state.scenario);
+ const regular=view.state.scenario==='regular';
+ const photos=diff.removed.filter(id=>byId[id].filter==='muteAuthor'&&byId[id].topic==='photo').map(number);
  const messages={
-  original:['你平时偶尔看露营。这次完播该算进去吗？','You watch camping clips occasionally. Should this view count too?'],
+  original:['完播会给同类加分。替朋友做功课，也该算进你的兴趣吗？','A complete watch boosts similar posts. Should research for a friend count?'],
   excludeWatch:[
-   '已忽略这次完播。'+remaining.join('、')+' 靠原有兴趣留下了。',
-   'This view no longer counts. Earlier interest keeps '+remaining.join(', ')+' in the feed.'
+   '去掉这次加分，'+remaining.join('、')+' 仍在。'+(regular?'偶尔看':'经常看')+'的人会留下 '+alternate.after+' 条。',
+   'Earlier interest keeps '+remaining.join(', ')+'. A'+(regular?'n occasional':' frequent')+' viewer keeps '+alternate.after+'.'
   ],
-  pauseTopic:['今天先不推露营。明天会恢复。','No more camping today. It returns tomorrow.']
+  pauseTopic:view.state.day==='today'?['今天不推露营。明天恢复，原来的兴趣还在。','Camping returns tomorrow. Past interest stays intact.']:['暂停到期，露营又回来了。','Camping is back after the pause.'],
+  muteAuthor:photos.length?['同一作者的 '+photos.join('、')+' 摄影也消失了。那次观看仍然算数。','Photo '+photos.join(', ')+' is gone too. The watch still counts.']:['已隐藏这位作者，观看仍然算数。','Creator hidden. The watch still counts.']
  };
- return {frames,count,topic:sample.topics[topic],message:messages[view.state.choice]};
+ return {frames,count,histories,topic:sample.topics[topic],message:messages[view.state.choice]};
 }
 
 export function initNextScreen(panel,{words,reduced,relay,syncNextLinks}) {
@@ -30,9 +35,10 @@ export function initNextScreen(panel,{words,reduced,relay,syncNextLinks}) {
  const list=panel.querySelector('[data-next-grid]');
  const undo=panel.querySelector('[data-next-undo]');
  const actions=[...panel.querySelectorAll('[data-next-choice]')];
+ const histories=[...panel.querySelectorAll('[data-next-scene]')];
  const tiles=new Map([...list.children].map(tile=>[Number(tile.dataset.nextId),tile]));
  function paint(){
-  const {frames,count,message}=nextTrial(session.state);
+  const {frames,count,message,histories:rows}=nextTrial(session.state);
   const before=new Map([...list.children].map(tile=>[tile,tile.getBoundingClientRect()]));
   const ordered=frames.map(item=>{
    if(!tiles.has(item.id)){
@@ -46,6 +52,7 @@ export function initNextScreen(panel,{words,reduced,relay,syncNextLinks}) {
    tile.getAnimations().forEach(animation=>animation.cancel());
    words(tile.querySelector('small'),...item.subject);
    words(tile.querySelector('.showcase-sr'),...item.title);
+   tile.dataset.camping=String(item.topic===sample.event.topic);
    return tile;
   });
   list.replaceChildren(...ordered);
@@ -53,9 +60,15 @@ export function initNextScreen(panel,{words,reduced,relay,syncNextLinks}) {
   words(panel.querySelector('[data-next-status]'),...message);
   const choice=session.state.choice==='original'?null:session.state.choice;
   for(const button of actions)button.setAttribute('aria-pressed',String(button.dataset.nextChoice===choice));
-  panel.querySelector('[data-next-original]').hidden=!choice;
+  for (const button of histories) {
+   const row=rows.find(item=>item.key===button.dataset.nextScene);
+   button.setAttribute('aria-pressed',String(row.key===session.state.scenario));
+   button.querySelector('b').textContent=choice?row.before+' → '+row.after:row.before+' / '+row.positions.length;
+  }
+  const active=choice||session.state.scenario!=='weekend';
+  panel.querySelector('[data-next-original]').hidden=!active;
   undo.disabled=!session.canUndo;
-  relay(panel,choice);
+  relay(panel,active?session.state:null);
   syncNextLinks();
   if(reduced())return;
   for(const tile of ordered){
@@ -64,12 +77,16 @@ export function initNextScreen(panel,{words,reduced,relay,syncNextLinks}) {
    tile.animate([start,{transform:'none',opacity:1}],{duration:230,easing:'cubic-bezier(.2,.78,.2,1)'});
   }
  }
+ for(const button of histories){
+  button.disabled=false;
+  button.addEventListener('click',()=>{if(session.update({scenario:button.dataset.nextScene}))paint();});
+ }
  for(const button of actions){
   button.disabled=false;
   button.addEventListener('click',()=>{if(session.applyChoice(button.dataset.nextChoice))paint();});
  }
  undo.addEventListener('click',()=>{
-  const last=actions.find(button=>button.dataset.nextChoice===session.state.choice);
+  const last=actions.find(button=>button.dataset.nextChoice===session.state.choice)||histories.find(button=>button.dataset.nextScene===session.state.scenario);
   if(session.undo())paint();
   if(undo.disabled)last?.focus({preventScroll:true});
  });

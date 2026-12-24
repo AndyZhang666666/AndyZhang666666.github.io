@@ -1627,11 +1627,11 @@
       "contextEn": "You watched a camping guide for a friend. Now half your feed is about camping. How can you set aside one view and keep your earlier interests?",
       "approach": [
         "从同一屏分别试三种反馈，点开图片看它为什么留下或移出。隐藏作者会连他的摄影一起隐藏。",
-        "把日期拨到明天，再切换到常看露营的示例，核对哪条限制到期、哪些兴趣还在。"
+        "把日期拨到明天，核对哪条限制到期。再调整完播加分、隔天衰减和同类上限，让两组规则重放相同的收藏、划走记录，比较两类用户各自失去了什么。"
       ],
       "approachEn": [
         "Try each response on the same feed. Open a photo to see why it stayed or left. Hiding the creator also hides their photography.",
-        "Skip to tomorrow, then switch to someone who often watches camping videos. See which restriction expires and which interests remain."
+        "Check what expires tomorrow. Adjust the watch bonus, decay and topic cap. Replay the same saves and skips under both policies and compare the cost for two types of viewer."
       ],
       "result": "忽略这次完播后，偶尔看露营的示例还剩 1 条，常看的示例仍有 3 条。只用虚构记录在本地重排，无法据此判断用户满意度。",
       "resultEn": "Ignoring one view leaves one camping post for an occasional viewer and three for a regular. The demo ranks fictional records locally and cannot measure satisfaction.",

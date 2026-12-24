@@ -1,4 +1,4 @@
-import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261224-next';
+import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261224-next2';
 import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs?v=1224';
 import {renderProjectCards} from './project-cards.mjs';
 import {createShowcaseMotion} from './showcase-motion.mjs?v=20261109-v2';
@@ -183,7 +183,7 @@ if(root){
  syncNextLinks();
  new MutationObserver(syncNextLinks).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-palette']});
  const pending=new Map(),loaders={
-  'next-screen':async panel=>(await import('./next-screen-try.mjs?v=20261224-next')).initNextScreen(panel,{words,reduced,relay,syncNextLinks}),
+  'next-screen':async panel=>(await import('./next-screen-try.mjs?v=20261224-next2')).initNextScreen(panel,{words,reduced,relay,syncNextLinks}),
   'first-flight':async panel=>(await import('./flight-try.mjs')).initFlight(panel,{words,feedback,relay}),
   menu:async panel=>(await import('./menu-try.mjs?v=1220')).initMenu(panel,{words,feedback}),'trust':initEval,'taste':initTaste,'shared-choice':initShared,'bundles':initBundle,'commute':initCommute,'execution':initExecution,'rag':initRag};
  function activate(id,announce=true,openSheet=true){
