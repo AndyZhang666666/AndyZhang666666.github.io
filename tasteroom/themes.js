@@ -30,7 +30,7 @@ const lines=[
 export const themes=()=>lines.map((line,i)=>{
  const group=t(...groups[Math.floor(i/4)]);
  const [kind,title,sub,when,where,action]=line.split('|').slice(t(0,6));
- return {group,copy:[kind,title,sub,group+'  /  '+String(i+1).padStart(2,'0')],details:{when,where,action}};
+ return {group,copy:[kind,title,sub,group],details:{when,where,action}};
 });
 export const intents=[
  ['安静、有呼吸感','Calm and airy',['japanese','folio','editorial']],

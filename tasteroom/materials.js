@@ -53,7 +53,7 @@ export function compose(room,key,copy){
   const media={x,y,width,height};
   if(art.image)return imageSvg({media,art});
   if(c.decorElements==='none')return '';
-  return printPlate(id,media,colours,copy[0],c.decorElements==='bold_shapes');
+  return printPlate(id,media,colours,copy[0],c.decorElements==='bold_shapes',art.clean===true);
  };
  const line=(x,y,x2,y2,weight=2,stroke=ink)=>'<path d="M'+x+' '+y+'L'+x2+' '+y2+'" stroke="'+stroke+'" stroke-width="'+weight+'"/>';
  const ring=(r,width)=>'<circle cx="600" cy="572" r="'+r+'" stroke-width="'+width+'" fill="none" stroke="'+ink+'"/>';
