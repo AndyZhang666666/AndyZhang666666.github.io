@@ -1,4 +1,4 @@
-#editionTools:not([hidden]){display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 8px;border-bottom:1px solid var(--work-line)}
+#editionTools:not([hidden]){display:flex;align-items:center;justify-content:flex-start;gap:6px;margin:0 0 8px;border-bottom:1px solid var(--work-line)}
 #experiment #editionTools button{color:var(--work-ink);background:none;border:none;min-height:44px;font-size:14px;padding:5px 12px;border-radius:3px}
 #experiment #editionTools button:hover{color:var(--work-accent);background:var(--work-panel)}
 .chooser{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:14px;margin-bottom:16px}
@@ -45,10 +45,10 @@
 }
 
 /* Guided choice, shared with the full same-copy gallery */
-#editionTools #checkLayout{margin-right:auto}
+
 #experiment #editionTools :is(#pickMood,#checkLayout){color:var(--work-accent);font-weight:620}
-#experiment #editionTools #secondPrint{background:var(--work-accent);color:var(--work-panel);font-weight:600}
-#experiment #editionTools #secondPrint:hover{background:color-mix(in srgb,var(--work-accent),black 15%)}
+#experiment #editionTools #secondPrint{background:var(--work-panel);color:var(--work-accent);font-weight:600}
+#experiment #editionTools #secondPrint:hover{background:var(--work-accent);color:var(--work-panel)}
 #directionLibrary :is(.chooser,#moodPicker)[hidden]{display:none}
 #moodChoices{display:flex;gap:6px;flex-wrap:wrap}
 #moodChoices button{flex:1 1 auto;border:1px solid var(--work-line);border-radius:4px;background:transparent;color:var(--work-ink);min-height:44px;padding:6px;font-size:14px}
@@ -66,8 +66,8 @@
 #diagnosis figcaption{margin-top:6px;font-size:13px}
 #diagnosis .proof-actions{margin:0;padding:10px 24px;background:var(--work-panel);position:sticky;bottom:0}
 @media(max-width:767px){
- #experiment #editionTools:not([hidden]){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
- #experiment #editionTools:has(#secondPrint[hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #experiment #editionTools:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ #experiment #editionTools:has(#secondPrint[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
  #experiment #editionTools #secondPrint{padding-inline:0}
  #experiment #editionTools[hidden]{display:none}
  #experiment #editionTools button{padding:4px 2px;margin:0;font-size:13px;line-height:1.25}
@@ -147,3 +147,48 @@
 #experiment #posterContentForm :is(#clearExample,#mobileBackCanvas){color:var(--work-accent);background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;font-size:13px;min-height:44px;padding:4px}
 #experiment #posterContentForm #mobileBackCanvas{color:var(--work-ink);font-size:14px}
 #experiment #posterContentForm :is(#clearExample,#mobileBackCanvas):hover{background:color-mix(in srgb,var(--work-accent) 7%,transparent)}
+/* Print controls belong to the document. Keep secondary tools below the proof. */
+#experiment .proof-foot,#auxTools:not([hidden]){
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
+}
+#experiment .proof-foot{width:100%;justify-content:space-between;padding-inline:4px}
+#experiment #cleanPrint,#experiment #auxTools button,#experiment :is(#returnPrint,#trialNextBrief){
+ color:var(--work-accent);background:transparent;border:0;border-radius:3px;
+ min-height:44px;font-size:14px;padding:5px 10px;line-height:1.3;font-weight:550;
+}
+#experiment #cleanPrint{color:#1c4330;border:1px solid #385b434d}
+#experiment #cleanPrint[aria-pressed=true]{color:#fffefa;background:#214534}
+#experiment #auxTools{margin:0;border-block-end:1px solid var(--work-line)}
+#experiment #auxTools button:hover,#experiment .trial-result button:hover{
+ background:var(--work-panel);text-decoration:underline;text-underline-offset:4px
+}
+#experiment #appliedNote{scroll-margin-top:88px}
+#experiment :is(#returnPrint,#trialNextBrief){text-decoration:underline;text-underline-offset:4px}
+#experiment .trial-result:has(:not([hidden])){padding-block-end:6px}
+#briefCheck .carry-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-bottom:10px}
+#carryAxes:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:10px;font-size:14px}
+#carryAxes button{padding:4px 10px}
+#carryAxes button[aria-pressed=true]::before{content:'✓ '}
+#carryInfo:not(:empty){padding:8px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--work-ink);font-size:14px;line-height:1.6}
+#carryInfo span:first-child{color:var(--work-accent);font-weight:600}
+#briefCheck .sideprints svg{height:min(32dvh,380px);filter:none}
+#briefCheck #briefPrompt{margin:6px 0}
+#briefCheck .proof-actions{border-block-start:1px solid var(--work-line)}
+@media(max-width:767px){
+ #experiment>.section-heading #canvasTitle{display:none}
+ #experiment>.section-heading .export-bar{width:100%;margin:0;display:flex;justify-content:space-between}
+ #experiment>.section-heading{margin-block:0 5px}
+ #experiment .proof-foot{gap:4px;padding:0}
+ #experiment .print-desk .artboard #directionPreview{max-width:min(100%,clamp(174px,calc(75svh - 338px),320px))}
+ #experiment .print-desk #canvasCaption{font-size:11px}
+ #experiment #cleanPrint,#experiment #auxTools button{font-size:13px;padding-inline:6px}
+ #experiment #auxTools{gap:4px}
+ #briefCheck .edition-pad{padding:10px 12px 0}
+ #briefCheck .sideprints svg{height:min(22dvh,49vw)}
+ #briefCheck .carry-mode button,#briefCheck #carryAxes button{font-size:13px;padding:4px}
+ #briefCheck #carryAxes{display:grid;grid-template-columns:repeat(3,1fr)}
+ #briefCheck #carryAxes[hidden],#carryAxes>span{display:none}
+ #briefCheck :is(.proof-actions button,#carryInfo,#briefDecision){font-size:13px}
+ #briefCheck .proof-actions button{padding-inline:7px}
+ #briefCheck .proof-head{padding:4px 10px 4px 12px}
+}

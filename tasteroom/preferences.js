@@ -1,6 +1,6 @@
-import {validArtwork} from './artwork.js?v=4';
-import {OPTIONS,validChoice} from './engine.js?v=4';
-import {DIMENSIONS} from './experiments.js?v=4';
+import {validArtwork} from './artwork.js?v=6.1';
+import {OPTIONS,validChoice} from './engine.js?v=6.1';
+import {DIMENSIONS} from './experiments.js?v=6.1';
 const contexts={global:'全局',personal:'个人展览／活动',work:'工作汇报'};
 const scopeIds={...Object.fromEntries(Object.entries(contexts).map(([k,v])=>[v,k])),'日常审美':'personal'};
 const clone=x=>JSON.parse(JSON.stringify(x));

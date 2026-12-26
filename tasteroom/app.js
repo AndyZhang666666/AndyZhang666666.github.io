@@ -1,21 +1,22 @@
-import {showSet} from './materials.js?v=4';
-import {intents} from './themes.js?v=4';
-import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=5.1';
-import {openTransfer} from './transfer.js?v=4';
-import {openArchive} from './archive.js?v=4';
-import {openLens} from './lens.js?v=4';
+import {scopeName,caption} from './carry.js?v=6.1';
+import {showSet} from './materials.js?v=6.1';
+import {intents} from './themes.js?v=6.1';
+import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=6.1';
+import {openTransfer} from './transfer.js?v=6.1';
+import {openArchive} from './archive.js?v=6.1';
+import {openLens} from './lens.js?v=6.1';
 import {checkPaint} from './paint.js?v=4';
-import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=4';
+import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=6.1';
 import {hasUnappliedCopy,validateCopy,withBrief,exampleIds} from './studio-state.js?v=5';
-import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=4';
+import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=6.1';
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=4';
 import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=4';
-import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=4';
-import {DIRECTIONS,layoutStatus} from './studio-directions.js?v=4';
-import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=4';
-import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=4';
-import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=4";
-import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=4';
+import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=6.1';
+import {DIRECTIONS,layoutStatus} from './studio-directions.js?v=6.1';
+import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=6.1';
+import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=6.1';
+import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=6.1";
+import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=6.1';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const room = new Room();
@@ -27,7 +28,7 @@ let timer,
   queue = [],
   storageOK = true;
 let mode = "mock";
-let lensBackup=null;
+let lensBackup=null,originalPrint=null;
 let comparison=null,comparisonSide=null,memoryUndo=null;
 let artworkFingerprint='',editorDetails=null,imageNotice='',imageEpoch=0;
 let exportRequest=null,galleryReturn=null,comparisonReturn=null,keyboardInput=false;
@@ -299,6 +300,13 @@ function render() {
   $$(".phases li").forEach((el,i)=>el.classList.toggle('current',i===(comparisonSide?2:comparison?1:0)));
   $('#openLens').hidden=!!comparison||!ready||!!room.pending||running;
   $('#editionTools').hidden=$('#openLens').hidden;
+  $('#auxTools').hidden=$('#openLens').hidden;
+  $('#returnPrint').hidden=!originalPrint||$('#openLens').hidden;
+  $('#cleanPrint').hidden=$('#openLens').hidden;
+  const clean=room.artwork.clean===true;
+  $('#cleanPrint').setAttribute('aria-pressed',String(clean));
+  $('#cleanPrint').textContent=clean?t('✓ 净版','✓ Clean'):t('去装饰字','Clean print');
+  $('#cleanPrint').title=clean?t('恢复装饰字与编号','Restore edition lettering'):t('隐藏装饰字与编号，保留你的文案','Hide decorative type and numbers. Keep your copy.');
   if(lensBackup && lensBackup.stamp!==stamp)lensBackup=null;
   $('#restoreLens').hidden=!lensBackup||!!comparison||!!room.pending;
   const step=[...room.history].reverse().find(s=>s.active);
@@ -666,7 +674,7 @@ $("#reset").onclick = () => {
   if(!window.confirm('清空当前作品草稿、候选和已保存偏好？这会删除本机数据，请先导出需要保留的作品和说明书。'))return;
   stop();
   comparison=null;comparisonSide=null;memoryUndo=null;
-  room.reset();appliedExamples=exampleIds(null,true);editingExamples=null;room.artwork=artworkDefault();clearImages().catch(()=>{});editorDetails=null;imageNotice='';imageEpoch++;room.round=2;room.canvas.artDirection='swiss';room.base.artDirection='swiss';explorer=null;candidates=[];editorDraft=null;lastFeedback=null;feedbackHints=null;
+  originalPrint=null;room.reset();appliedExamples=exampleIds(null,true);editingExamples=null;room.artwork=artworkDefault();clearImages().catch(()=>{});editorDetails=null;imageNotice='';imageEpoch++;room.round=2;room.canvas.artDirection='swiss';room.base.artDirection='swiss';explorer=null;candidates=[];editorDraft=null;lastFeedback=null;feedbackHints=null;
   try {
     localStorage.removeItem(STORE);
   } catch {}
@@ -713,7 +721,12 @@ document.addEventListener('click',e=>{
   const scope=e.target.closest('[data-comparison-scope]');if(scope&&proofCache.get(comparison)?.state==='different'){try{stop();if(scope.dataset.comparisonScope!=='once')memoryUndo=JSON.stringify(room);applyComparison(room,comparison,comparisonSide,scope.dataset.comparisonScope,room.draftContent||content[room.content%content.length]);comparison=null;comparisonSide=null;render();
     const message=scope.dataset.comparisonScope==='once'?t('已用在这张海报上，未保存到我的审美。','Used on this poster only. No preference saved.'):t('已按你的选择记住。可在「我的审美」里撤回。','Saved. Undo in My taste.');
     $('#appliedNote').textContent=message;$('#appliedNote').hidden=false;
-    speak(message);frameStudy($('.print-desk'));}catch(err){speak(err.message);}}
+    const next=document.createElement('button');
+    next.type='button';next.id='trialNextBrief';
+    next.textContent=t('在另一份作品上试试 →','Test on another brief →');
+    next.onclick=()=>$('#secondPrint').click();
+    $('#appliedNote').append(next);
+    speak(message);frameStudy($('#appliedNote'));}catch(err){speak(err.message);}}
 });
 $('#directDimension').innerHTML=Object.entries(DIMENSIONS).map(([d,label])=>`<option value="${d}">${label}</option>`).join('');
 function directValues(){const d=$('#directDimension').value;$('#directValue').innerHTML=Object.entries(OPTIONS[d]).map(([v,label])=>`<option value="${v}">${label}</option>`).join('');$('#directValue').value=room.canvas[d];}
@@ -743,8 +756,11 @@ $('#applyThenExport').onclick=()=>{if(!applyContent()){ $('#unappliedExportError
 $('#cancelUnappliedExport').onclick=()=>{exportRequest=null;$('#unappliedExportDialog').close();};
 $('#unappliedExportDialog').addEventListener('cancel',()=>{exportRequest=null;});
 let ruleDraft=null;
-function showRuleReplacement(){const scope=$('#saveRuleScope').value,rules=replacedRules(room,ruleDraft.dimension,scope);$('#saveRuleReplaced').textContent='将替换：'+(rules.length?rules.map(m=>`${ctx[m.context]}「${OPTIONS[m.dimension][m.preference]}」`).join('、'):'没有旧规则')+'。其他维度不变。';}
-function openRule(dimension,value){stop();comparison=null;comparisonSide=null;ruleDraft={dimension,value};$('#saveRuleDescription').textContent=`只保存${names[dimension]}：「${OPTIONS[dimension][value]}」。当前场景：${ctx[room.context]}。导出作品不需要保存。`;$('#saveRuleScope [value="current"]').disabled=room.context==='global';$('#saveRuleScope').value=room.context==='global'?'global':'current';showRuleReplacement();$('#saveRuleDialog').showModal();}
+function showRuleReplacement(){const scope=$('#saveRuleScope').value,rules=replacedRules(room,ruleDraft.dimension,scope);const previous=rules.map(m=>scopeName(m.context)+' · '+caption(m.dimension,m.preference)).join(' / ');
+ $('#saveRuleReplaced').textContent=(scope==='global'?t('所有场景。','Every scene. '):t('仅用于','Only for ')+scopeName(room.context)+t('场景。','. '))+
+  (previous?t('将替换 ','Replaces ')+previous+'。':t('无旧规则需要替换。','No existing rule to replace. '))+
+  t('其余维度不变。可在「我的审美」撤回。','Other settings stay intact. Undo in My taste.');}
+function openRule(dimension,value){stop();comparison=null;comparisonSide=null;ruleDraft={dimension,value};$('#saveRuleDescription').textContent=t('只保存'+names[dimension]+'「'+OPTIONS[dimension][value]+'」。当前场景为'+ctx[room.context]+'，无需保存即可导出。','Save only '+caption(dimension,value)+' for the selected scope. Current scene · '+scopeName(room.context)+'. Export works without saving.');$('#saveRuleScope [value="current"]').disabled=room.context==='global';$('#saveRuleScope').value=room.context==='global'?'global':'current';showRuleReplacement();$('#saveRuleDialog').showModal();}
 $('#saveRuleScope').onchange=showRuleReplacement;
 $('#confirmRule').onclick=()=>{if(!ruleDraft)return;memoryUndo=JSON.stringify(room);savePreference(room,ruleDraft.dimension,ruleDraft.value,$('#saveRuleScope').value);ruleDraft=null;render();speak('已按确认范围保存这一项规则，可以撤回上次记忆操作。');};
 $('#rememberDirection').onclick=()=>openRule('artDirection',room.canvas.artDirection);
@@ -883,9 +899,47 @@ $('#reduceTitle').onclick=()=>{if(room.pending)return;stop();comparison=null;com
 $('#titleScale').oninput=()=>{if(room.pending)return;stop();comparison=null;comparisonSide=null;room.posterSettings.titleScale=Number($('#titleScale').value)/100;render();};
 $('#lineBreaks').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;room.posterSettings.lineBreaks=$('#lineBreaks').value;render();};
 $('#densityControl').onchange=()=>{if(room.pending)return;comparison=null;comparisonSide=null;trialParameter(room,'layoutDensity',$('#densityControl').value);render();};
-function adoptBrief(starter,axis,value){
+// Keep the prior document in memory only. Undoing a brief must not roll back
+// the user's later rule grants, deletions, candidates or disclosure decisions.
+const snapshotFields=['draftContent','content','artwork','canvas','posterSettings','context','focus','base','history'];
+function captureDocument(){
+ return structuredClone({
+  document:Object.fromEntries(snapshotFields.map(key=>[key,room[key]])),
+  appliedExamples,editingExamples,editorDetails,editorDraft
+ });
+}
+$('#returnPrint').onclick=()=>{
+ if(!originalPrint||room.pending||running||comparison)return;
+ if(!window.confirm(t('换回上份作品和当时的编辑？将替换当前作品及未应用编辑，已授权规则和候选保留。','Restore the previous artwork and its draft? This replaces current edits. Saved preferences and snapshots stay intact.')))return;
+ stop();imageEpoch++;
+ Object.assign(room,originalPrint.document);
+ ({appliedExamples,editingExamples,editorDetails,editorDraft}=originalPrint);
+ originalPrint=null;imageNotice='';lastFeedback=null;feedbackHints=null;lensBackup=null;
+ render();syncContentEditor();frameStudy($('.print-desk'));
+ speak(t('上份作品已恢复，偏好未变。','Original restored. Preferences unchanged.'));
+};
+$('#cleanPrint').onclick=()=>{
+ if(comparison||room.pending||running)return;
+ if(room.artwork.clean===true)delete room.artwork.clean;
+ else room.artwork.clean=true;
+ render();
+ speak(room.artwork.clean?t('装饰字和编号已隐藏。预览、PNG 和 SVG 同步更新。','Edition marks hidden in the preview, PNG and SVG.'):t('已恢复装饰字与编号。','Edition marks restored.'));
+};
+function adoptBrief(starter,axis,value,proof){
+ const before=proof?captureDocument():null;
  if(room.pending||!confirmReplaceEditor(true,axis&&room.canvas[axis]!==value?'variation':'content'))return false;
  stop();comparison=null;comparisonSide=null;
+ if(proof){
+   originalPrint=before;
+   imageEpoch++;
+   const {canvas,context,posterSettings}=proof.view;
+   room.context=context;
+   room.canvas={...canvas};
+   room.base={...canvas};
+   room.history=[];room.focus=null;
+   room.posterSettings={...posterSettings};
+   lastFeedback=null;feedbackHints=null;lensBackup=null;
+ }
  if(axis&&room.canvas[axis]!==value)trialParameter(room,axis,value);
  const next=withBrief(room,starter);
  room.draftContent=next.draftContent;room.artwork=next.artwork;appliedExamples=exampleIds(null,true);
@@ -893,6 +947,12 @@ function adoptBrief(starter,axis,value){
  const note=$('#appliedNote');
  note.hidden=false;
  note.textContent=t('新稿已放入画布，偏好未变。','New copy applied. Preferences unchanged.');
+ if(proof){
+   note.textContent=scopeName(room.context)+t('稿已采用，未改动授权。',' version applied. Saved preferences unchanged.');
+   document.body.classList.remove('mobile-editing');
+   $('#mobileEdit').setAttribute('aria-pressed','false');
+   $('#mobileCanvas').setAttribute('aria-pressed','true');
+ }
  if(axis){
    const remember=document.createElement('button');
    remember.type='button';remember.id='rememberBrief';

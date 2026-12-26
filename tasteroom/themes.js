@@ -1,5 +1,5 @@
 // Curated pairs of titles and copy. No remote assets or generative calls.
-import {t} from './studies.js?v=4';
+import {t} from './studies.js?v=6.1';
 const groups=[['艺术文化','Culture'],['音乐与夜生活','Music'],['城市生活','City life'],['品牌与零售','Brands'],['科技与工作','At work'],['个人表达','Personal']];
 const lines=[
 '独立电影展|散场以后|三部短片，一场和导演的夜谈。|周五 19:30|红砖放映室|留座|Film festival|After the Credits|Three shorts and a late talk with the directors.|Fri 19:30|Brick Cinema|Reserve a seat',
@@ -30,7 +30,7 @@ const lines=[
 export const themes=()=>lines.map((line,i)=>{
  const group=t(...groups[Math.floor(i/4)]);
  const [kind,title,sub,when,where,action]=line.split('|').slice(t(0,6));
- return {group,copy:[kind,title,sub,group+'  /  '+String(i+1).padStart(2,'0')],details:{when,where,action}};
+ return {group,copy:[kind,title,sub,group],details:{when,where,action}};
 });
 export const intents=[
  ['安静、有呼吸感','Calm and airy',['japanese','folio','editorial']],

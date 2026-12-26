@@ -1,5 +1,5 @@
-import {ARTBOARDS,normalizeArtwork} from './artwork.js?v=4';
-import { posterSvg } from './experiments.js?v=4';
+import {ARTBOARDS,normalizeArtwork} from './artwork.js?v=6.1';
+import { posterSvg } from './experiments.js?v=6.1';
 
 // Both image formats use the exact SVG shown in the working canvas.
 export function visibleRoom(room, comparison, side) {

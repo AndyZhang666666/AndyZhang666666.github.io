@@ -1,13 +1,14 @@
+import {carryProof,describeProof,fields,axes,scopeName} from './carry.js?v=6.1';
 import {withBrief} from './studio-state.js?v=5';
-import {sheet} from './proof.js?v=4';
-import {themes} from './themes.js?v=4';
-import {t,valueName} from './studies.js?v=4';
-import {OPTIONS} from './engine.js?v=4';
+import {sheet} from './proof.js?v=6.1';
+import {themes} from './themes.js?v=6.1';
+import {t,valueName} from './studies.js?v=6.1';
+import {OPTIONS} from './engine.js?v=6.1';
 import {checkPaint} from './paint.js?v=4';
-import {posterSvg,createComparison} from './experiments.js?v=4';
-import {DIRECTIONS} from './studio-directions.js?v=4';
-import {artworkLayout,posterPalette} from './artwork.js?v=4';
-import {escapeXml} from './editions.js?v=4';
+import {posterSvg,createComparison} from './experiments.js?v=6.1';
+import {DIRECTIONS} from './studio-directions.js?v=6.1';
+import {artworkLayout,posterPalette} from './artwork.js?v=6.1';
+import {escapeXml} from './editions.js?v=6.1';
 
 export function pickTheme(room,apply){
  const items=themes(),groups=[...new Set(items.map(row=>row.group))];
@@ -135,7 +136,7 @@ export function checkLayout(room,copy,apply,dirty=false){
 // Each sheet is local to the open dialog. The author can compare across briefs
 // without granting a rule, changing the editor or touching the applied canvas.
 export function secondBrief(room,copy,adopt,dirty=false){
- const $=sheet('briefCheck',t('换份文案，还会这样选吗？','Would you choose it again?'),
+ const $=sheet('briefCheck',t('换个用途，哪些偏爱值得留下？','Which choices travel to a new brief?'),
   `<div class="edition-pad">
     <div class="brief-filters">
       <div class="brief-choices" role="group" aria-label="${t('换一份文案','Choose a brief')}"></div>
@@ -146,8 +147,17 @@ export function secondBrief(room,copy,adopt,dirty=false){
         <option value="layoutDensity">${t('只换留白','Spacing only')}</option>
       </select></label>
     </div>
+    <div id="carryControls">
+      <div class="carry-mode" role="group" aria-label="${t('采用方式','Transfer mode')}">
+       <button data-carry="all">${t('全部沿用','Keep all')}</button>
+       <button data-carry="some">${t('部分沿用','Keep some')}</button>
+       <button data-carry="fresh">${t('重新设计','Start over')}</button>
+      </div>
+      <div id="carryAxes" hidden><span>${t('保留','Keep')}</span>${axes.map(key=>'<button data-keep="'+key+'">'+t(...fields[key])+'</button>').join('')}</div>
+    </div>
     <div class="sideprints"><figure><div id="firstPrint"></div><figcaption id="firstOutcome"></figcaption></figure>
       <figure><div id="briefPrint"></div><figcaption id="briefOutcome"></figcaption></figure></div>
+    <div id="carryInfo"></div>
     <p id="briefPrompt" role="status"></p>
     <div class="brief-votes">
       <button data-again="yes">${t('这次也合适','Works again')}</button>
@@ -159,7 +169,21 @@ export function secondBrief(room,copy,adopt,dirty=false){
       <button id="takeBrief" class="ink-button" hidden></button></div>
   </div>`);
  const collection=themes(),dialog=$('#keepBrief').closest('dialog');
- const indices=[0,17,8,4].filter(i=>collection[i].copy[1]!==copy[1]).slice(0,3);
+ const samples=room.context==='work'?[0,17,8,4]:[17,0,8,4];
+ const indices=samples.filter(i=>collection[i].copy[1]!==copy[1]).slice(0,3);
+ if(!indices.includes(17))indices[2]=16;
+ const scope=i=>[16,17].includes(i)?'work':'personal';
+ let mode='all',proof=null;
+ const kept=new Set(['typography','colorMood']);
+ for(const m of room.effective())if(m.type==='explicit'&&m.preference===room.canvas[m.dimension])kept.add(m.dimension);
+ const group=$('#carryControls');
+ group.onclick=e=>{
+   const {carry,keep}=e.target.dataset;
+   if(carry)mode=carry;
+   else if(keep){if(kept.has(keep))kept.delete(keep);else kept.add(keep);}
+   else return;
+   draw(chosen);
+ };
  $('.brief-choices').innerHTML=indices.map(i=>`<button data-brief="${i}">${escapeXml(collection[i].copy[0])}</button>`).join('');
  const votes=new Map();
  const label=(axis,value)=>valueName(value,OPTIONS[axis][value]);
@@ -182,15 +206,15 @@ export function secondBrief(room,copy,adopt,dirty=false){
   const accept=$('#takeBrief');
   if(axis==='copy'){
    const ok=button.dataset.again==='yes';
-   choice=ok?{starter:collection[chosen]}:null;
-   const reason=ok?t('可以把右边这份文案放入画布。','You can use the new copy.'):
+   choice=ok?{starter:collection[chosen],proof}:null;
+   const reason=ok?t('使用右稿后可随时换回。','You can return to the original.'):
     t('保留原稿，或只换一项看看差异。','Keep your original or compare one attribute.');
    $('#briefDecision').innerHTML=`<p>${reason} ${t('没有新增偏好。','No rule saved.')}</p><a href="/studio/script/">${t('换成剧本台词，作者怎样拒绝一次修改？','How can a writer reject an edit?')} ↗</a>`;
-   accept.textContent=t('使用右侧文案','Use new copy');
+   accept.textContent=t('使用右稿','Use this version');
   }else{
    const value=button.dataset.favorite;
    votes.set(stamp(axis,chosen),value);
-   choice={starter:collection[chosen],axis,value};
+   choice={starter:collection[chosen],axis,value,proof};
    accept.textContent=t('将 '+button.dataset.side+' 稿放入画布','Use version '+button.dataset.side);
    recap(axis);
   }
@@ -199,11 +223,25 @@ export function secondBrief(room,copy,adopt,dirty=false){
  async function draw(i){
   chosen=i;
   const frame=++epoch,axis=$('#briefAxis').value;
-  const starter=collection[i],view=withBrief(room,starter);
-  const compared=axis!=='copy';
+  const starter=collection[i],compared=axis!=='copy';
+  proof=carryProof(room,starter,scope(i),compared?'all':mode,kept);
+  const view=proof.view;
+  group.hidden=compared;
+  for(const b of group.querySelectorAll('[data-carry]'))b.setAttribute('aria-pressed',b.dataset.carry===mode);
+  $('#carryAxes').hidden=mode!=='some';
+  for(const b of group.querySelectorAll('[data-keep]'))b.setAttribute('aria-pressed',kept.has(b.dataset.keep));
+  const info=$('#carryInfo');
+  info.replaceChildren();
+  const items=compared?[t('在新用途里只改一项，不会自动记住。','One change only. Nothing is saved automatically.')]:describeProof(proof);
+  for(const text of items){
+    const row=document.createElement('span');
+    row.textContent=text;
+    info.append(row);
+  }
+  const sameCopy=mode!=='all';
   const pair=compared?createComparison(view,axis):null;
-  const views=compared?pair.variants.map(canvas=>({...view,canvas})):[room,view];
-  const copies=compared?[starter.copy,starter.copy]:[copy,starter.copy];
+  const views=compared?pair.variants.map(canvas=>({...view,canvas})):[sameCopy?withBrief(room,starter):room,view];
+  const copies=compared?[starter.copy,starter.copy]:[sameCopy?starter.copy:copy,starter.copy];
   const svgs=views.map((v,n)=>posterSvg(v,copies[n]));
   for(const b of $('.brief-choices').children)b.setAttribute('aria-pressed',String(Number(b.dataset.brief)===i));
   choice=null;
@@ -212,15 +250,20 @@ export function secondBrief(room,copy,adopt,dirty=false){
   for(const b of $('.brief-votes').children){b.hidden=true;b.setAttribute('aria-pressed','false');}
   $('#firstPrint').innerHTML=svgs[0];
   $('#briefPrint').innerHTML=svgs[1];
-  $('#firstOutcome').textContent=compared?'A　'+label(axis,views[0].canvas[axis]):t('当前作品','Current');
-  $('#briefOutcome').textContent=compared?'B　'+label(axis,views[1].canvas[axis]):t('沿用构图和排版','Same composition and type');
+  $('#firstOutcome').textContent=compared?'A　'+label(axis,views[0].canvas[axis]):sameCopy?t('新稿 · 全部沿用','New · All kept'):t('当前作品','Current');
+  $('#briefOutcome').textContent=compared?'B　'+label(axis,views[1].canvas[axis]):scopeName(scope(i))+' · '+group.querySelector('[data-carry="'+mode+'"]').textContent;
   if(!views.every((v,n)=>artworkLayout(v,copies[n]).ok)){
    prompt(t('有一张文字放不下，请换份文案或调整排版。','Text overflows. Try another brief or adjust the layout.'));
    return;
   }
   if(!compared){
-   prompt(i===17?t('产品分享会在几点？扫一眼右侧海报，能找到时间吗？','Can you find the time of the talk at a glance?'):
-    t('构图和主图沿用。换个标题，你第一眼先看到什么？','Same layout and image. Where does your eye land now?'));
+   const changed=axes.filter(k=>view.canvas[k]!==room.canvas[k]).map(k=>t(...fields[k]));
+   const question=i===17?t('分享会在几点？扫一眼，时间好找吗？','Can you spot the start time?'):t('换了场合，第一眼能读到重点吗？','Can you spot the key detail?');
+   const diff=changed.length?t('变化 · ','Changed · ')+changed.join(t('、',', ')):
+    t('两稿的六项设置相同。','All six settings match.');
+   prompt(mode==='all'?question:diff+t('　尺寸与主图不变。',' · Same size and photo.'));
+   $('[data-again="yes"]').textContent=mode==='all'?t('这次也合适','Works again'):t('选右稿','Choose right');
+   $('[data-again="no"]').textContent=mode==='all'?t('换种做法','Try another way'):t('回到全沿用','Keep all');
    for(const b of dialog.querySelectorAll('[data-again]'))b.hidden=false;
    return;
   }
@@ -244,9 +287,10 @@ export function secondBrief(room,copy,adopt,dirty=false){
  }
  $('.brief-choices').onclick=e=>{if(e.target.dataset.brief)draw(Number(e.target.dataset.brief));};
  $('#briefAxis').onchange=()=>draw(chosen);
- $('.brief-votes').onclick=e=>{if(e.target.matches('button:not([hidden])'))pick(e.target);};
+ $('.brief-votes').onclick=e=>{if(e.target.dataset.again==='no'){mode=mode==='all'?'some':'all';draw(chosen);return;}
+   if(e.target.matches('button:not([hidden])'))pick(e.target);};
  $('#keepBrief').onclick=()=>dialog.close();
- $('#takeBrief').onclick=()=>{if(choice&&adopt(choice.starter,choice.axis,choice.value))dialog.close();};
+ $('#takeBrief').onclick=()=>{if(choice&&adopt(choice.starter,choice.axis,choice.value,choice.proof))dialog.close();};
  draw(chosen);
 }
 

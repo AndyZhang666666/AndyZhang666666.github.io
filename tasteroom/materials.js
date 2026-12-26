@@ -1,9 +1,9 @@
-import {sheet} from './proof.js?v=4';
-import {t} from './studies.js?v=4';
-import {posterPalette,imageSvg,safeImageUrl} from './artwork.js?v=4';
-import {DIRECTIONS,measure} from './studio-directions.js?v=4';
-import {printPlate,escapeXml} from './editions.js?v=4';
-import {rasterize} from './exports.js?v=4';
+import {sheet} from './proof.js?v=6.1';
+import {t} from './studies.js?v=6.1';
+import {posterPalette,imageSvg,safeImageUrl} from './artwork.js?v=6.1';
+import {DIRECTIONS,measure} from './studio-directions.js?v=6.1';
+import {printPlate,escapeXml} from './editions.js?v=6.1';
+import {rasterize} from './exports.js?v=6.1';
 
 // Coordinates are in the exported pixel space. Variants never write back to a poster.
 export const formats={
@@ -53,7 +53,7 @@ export function compose(room,key,copy){
   const media={x,y,width,height};
   if(art.image)return imageSvg({media,art});
   if(c.decorElements==='none')return '';
-  return printPlate(id,media,colours,copy[0],c.decorElements==='bold_shapes');
+  return printPlate(id,media,colours,copy[0],c.decorElements==='bold_shapes',art.clean===true);
  };
  const line=(x,y,x2,y2,weight=2,stroke=ink)=>'<path d="M'+x+' '+y+'L'+x2+' '+y2+'" stroke="'+stroke+'" stroke-width="'+weight+'"/>';
  const ring=(r,width)=>'<circle cx="600" cy="572" r="'+r+'" stroke-width="'+width+'" fill="none" stroke="'+ink+'"/>';

@@ -98,15 +98,15 @@
     },
     {
       "file": "tasteroom/engine.js",
-      "sha256": "69fb9c0f770d59ab6b8dc3bdcc638c0010044a756e076845c6c212823171cdb4"
+      "sha256": "4ddcf73d1e9dc419805386cc5aa1969735d4e3ec6702e2c76e867139d79ff50e"
     },
     {
       "file": "tasteroom/artwork.js",
-      "sha256": "4eeb786f31f5aa7235bb85c9e5af7878ee1d19690c48295969d7acca4e32d3f6"
+      "sha256": "7dba4f081c688891e075514bc6765e735ccfde9daf692bf81912143336729660"
     },
     {
       "file": "tasteroom/directions.js",
-      "sha256": "c5530249111351c860018b745a0571c594d78610b4d157d0d12e449fef9a73d9"
+      "sha256": "e790b026d90032a90c83598d3d9907fb9029ad8e118a9aec2266dc05d3d64dce"
     },
     {
       "file": "rag-lab/engine.mjs",

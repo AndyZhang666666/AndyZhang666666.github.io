@@ -1,4 +1,4 @@
-import {editionNames} from './editions.js?v=4';
+import {editionNames} from './editions.js?v=6.1';
 export const OPTIONS = {
   artDirection: { free: "自由参数", swiss: "瑞士现代主义", deconstructed: "解构主义", editorial: "编辑杂志", bauhaus: "包豪斯几何", japanese: "日式留白", risograph: "双色印刷", ...editionNames },
   layoutDensity: { compact: "紧凑", balanced: "均衡", airy: "大留白" },

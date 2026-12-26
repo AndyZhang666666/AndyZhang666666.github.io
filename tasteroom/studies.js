@@ -1,4 +1,4 @@
-import {editions} from './editions.js?v=4';
+import {editions} from './editions.js?v=6.1';
 // Read-only studies. No calls to the preference engine or the export pipeline.
 const $ = selector => document.querySelector(selector);
 export const t = (zh,en) => document.documentElement.lang==='en'?en:zh;

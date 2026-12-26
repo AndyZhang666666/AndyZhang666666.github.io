@@ -15,7 +15,7 @@ const path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
 const line=(d,c,width)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+width+'"/>';
 const box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
 // Independent vector plates. No external imagery or references to document-global IDs.
-export function printPlate(id,rect,colours,title,bold=true){
+export function printPlate(id,rect,colours,title,bold=true,clean=false){
  const {x,y,width:w,height:h}=rect,[paper,ink,a]=colours;
  if(w<2||h<2)return '';
  // The plate stretches to its slot, but the sun and moon keep a circular profile.
@@ -24,7 +24,14 @@ export function printPlate(id,rect,colours,title,bold=true){
   return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+radius/w+'" ry="'+radius/h+'" fill="'+color+'"/>';
  };
  const mono=ink===a;
- const words=escapeXml([...title.replace(/<br\s*\/?>|\s/g,'')].join(''));
+ // A drawing may quote a single initial. Do not squeeze an entire title
+ // into an ornamental band. Keep glyphs square at every board aspect.
+ const initial=clean?'':escapeXml(title.match(/[\p{Letter}\p{Number}]/u)?.[0]||'');
+ const glyph=(cx,cy,space,height,color,font='')=>{
+  if(!initial)return '';
+  const fs=Math.min(height,space*w/h);
+  return '<g transform="translate('+cx+' '+cy+') scale('+(h/w)+' 1)"><text font-size="'+fs+'" y="'+(fs*.33)+'" text-anchor="middle" font-weight="800" fill="'+color+'" '+font+'>'+initial+'</text></g>';
+ };
  const b=mono?ink:'#244a9d',green=mono?ink:'#17614a',gold=mono?paper:'#e49c18';
  let art='';
  switch(id){
@@ -40,7 +47,13 @@ export function printPlate(id,rect,colours,title,bold=true){
     path('M115 643H472L427 676H181Z M296 630V261H302V630Z',ink)+path('M313 285L437 606H313Z M281 355L178 606H281Z',ink);
   break;
  case 'typewave':
-  art=repeat(7,i=>'<text x="'+(36+30*Math.sin(i*.75))+'" y="'+(132+i*142)+'" font-size="148" font-weight="900" fill="'+(i===3?ink:a)+'" textLength="'+(790-135*Math.sin(i*.9))+'" lengthAdjust="spacingAndGlyphs">'+words+'</text>');
+  art=repeat(7,i=>{
+    const offset=58*Math.sin(i*.75),start=76+offset,y=18+i*142;
+    const length=790-96*Math.sin(i*.9),color=i===3?ink:a;
+    if(!initial)return path('M'+start+' '+y+'h'+length+'l-32 108h-'+length+'Z',color);
+    const count=Math.min(20,Math.max(2,Math.round(length*w/(h*145))));
+    return repeat(count,k=>glyph(start+(k+.5)*length/count,y+57,length/count*.92,119,color));
+  });
   break;
  case 'cutout':
   art=path('M-30 55Q375 -96 325 138T580 390Q584 530 343 550T6 934Z',green)+
@@ -59,10 +72,16 @@ export function printPlate(id,rect,colours,title,bold=true){
   art=repeat(44,i=>line('M-5 '+(68+i*19)+'C322 '+(-250+i*35)+' 379 '+(970-i*19)+' 600 '+(503+i*10)+'S883 '+(-225+i*22)+' 1010 '+(282+i*16),a,bold?8:3));
   break;
  case 'deconstructed':
-  art='<g transform="rotate(-8 500 500)">'+box(56,216,888,569,ink)+path('M126 0H248L651 1000H515Z',a)+'<text fill="'+paper+'" x="163" y="638" font-weight="800" font-size="357" textLength="647" lengthAdjust="spacingAndGlyphs">'+words+'</text></g>';
+  art='<g transform="rotate(-8 500 500)">'+box(56,216,888,569,ink)+
+   path('M126 0H248L651 1000H515Z',mono?paper:a)+
+   path('M50 715L381 643 448 737 50 759Z',paper)+
+   (initial?glyph(714,494,394,390,paper):path('M586 307H862V356H586Z M616 429H916V555H616Z M691 619H814V682H691Z',paper))+'</g>';
   break;
  case 'editorial':
-  art=line('M0 12H1000M720 64V997',a,4)+'<text x="8" y="852" fill="'+ink+'" font-family="Georgia,Songti SC,serif" font-size="800" textLength="621" lengthAdjust="spacingAndGlyphs">'+escapeXml([...title][0])+'</text>'+repeat(5,i=>box(760,100+i*55,213-i*18,7,a));
+  art=line('M0 12H1000M720 64V997',a,4)+
+   (initial?glyph(338,533,650,793,ink,'font-family="Georgia,Songti SC,serif"'):
+    path('M0 882V755L317 85H427L112 882Z M214 882L497 281H643L357 882Z',ink))+
+   repeat(5,i=>box(760,100+i*55,213-i*18,7,a));
   break;
  case 'bauhaus':
   art=path('M0 0V1000H523Z',mono?a:'#d4a137')+circle(752,466,449*.54,a)+box(430,802,530,194,ink);
@@ -80,7 +99,7 @@ export function printPlate(id,rect,colours,title,bold=true){
 export function editionLayout(l,c,scale){
  const {w,h,pad:p,metaY,wide,id,title,subtitle,asym}=l;
  const top=h*.132,end=metaY-37,H=end-top,W=w-2*p;
- const vertical=id==='folio'&&title.every(s=>/^[\u3000-\u9fff\uf900-\ufaff。，！、·]+$/u.test(s));
+ const vertical=id==='folio'&&title.every(s=>/^[\u3000-\u9fff\uf900-\ufaff。，！、·｜？：；]+$/u.test(s));
  const center=id==='deco'||c.alignment==='centered';
  const side=wide||id==='folio';
  const titleHeight=H*(vertical?.78:side?.55:id==='optical'?.34:.29);
