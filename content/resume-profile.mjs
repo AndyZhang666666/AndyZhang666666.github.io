@@ -1,7 +1,7 @@
 // Public portfolio copy shared by the experience view and the task finder.
 export const hero = [
   ['我把用户说不清的需求拆成可以验证的问题，做出原型，再用反馈、实验和经营数据决定下一步。','I turn unclear needs into questions I can test, build a prototype, and use feedback, experiments and business results to decide what comes next.'],
-  ['你可以在这里复核一条模型评语，检查一条检索结果，或算清一次套餐折扣的毛利。','Review a model’s verdict against the text, inspect a search result, or work out what a bundle discount does to margin.']
+  ['试一版海报，复核一句模型评语，挑出想看的下一屏，或算算套餐多让两个点还赚不赚。','Try a poster, check a model’s critique, pick your next feed, or see what two more points of discount cost.']
 ];
 export const aboutStrategy = ['做跨语言搜菜时，我会把放宽规则前后的结果放在一起看：多找回了哪些菜，又把哪些相似的菜错当成了同一道？','When I worked on multilingual dish search, I compared the results before and after relaxing a rule. Which dishes did we recover? Which similar dishes did we mistakenly treat as identical?'];
 export const resumes = [

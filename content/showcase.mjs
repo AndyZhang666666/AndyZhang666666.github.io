@@ -33,11 +33,11 @@ const nextScreen={
 };
 export const exhibits=[...selected,menu,flight,nextScreen];
 const handoffs={
- 'next-screen':L('切到明天，看什么会恢复。也可以直接','See what returns tomorrow, or '),
+ 'next-screen':L('进工具盲选两屏，看看哪条被误删。也可以','Blind-test the two feeds in the tool, or '),
  'first-flight':L('只带入这次改稿。投给谁、是否模拟，仍由你决定。','Only the draft carries over. You choose the audience and decide whether to simulate.'),
  trust:L('你可以把试判带去核对，确认后才会写入复核记录。','Open this score and your tentative verdict. Save it only after review.'),
- taste:L('只接续构图方向，偏好另行确认。','Only the layout transfers. Preferences require confirmation.'),
- bundles:L('带入相同套餐、折扣与采纳率。处理费单列试算，原草稿保留。','Carry the bundle, discount and adoption. Handling costs are a separate stress test. Saved drafts stay intact.'),
+ taste:L('带着构图换份简报，看看哪些偏好值得保留。保存前由你确认。','Try the layout on a second brief. You decide what to remember.'),
+ bundles:L('带入折扣、采纳率和处理费选择。输入目标毛利，反推可给的折扣。','Carry the rates and handling choice. Set a margin target to find a discount limit.'),
  rag:L('按所选日期与资料版本重新检索，不复制旧答案。','Run the selected date and snapshot again, without copying an old answer.'),
  menu:L('带入这次的排序选择。切换复验组，看看换个问法会怎样。','Continue with this ranking. Try the extra batch to test new wording.'),
 };
@@ -61,12 +61,12 @@ export function renderSelected(data,{directory=false}={}){
  }).join('');
  const destination=directory?'#catalog':'/works/#catalog';
  const cues={
-  'next-screen':L('一次完播算兴趣吗？','Does one view count?'),
-  taste:L('构图还是字体？','Layout or type?'),
-  trust:L('开场该扣分吗？','Is 2/5 fair?'),
+  'next-screen':L('推荐 · 反馈纠偏','Feed · Feedback'),
+  taste:L('设计 · 偏好迁移','Design · Taste'),
+  trust:L('评测 · 误判归因','AI · Review'),
   'first-flight':L('老客也能打八折吗？','20% off for whom?'),
   menu:L('找到了，排对了吗？','Right dish first?'),
-  bundles:L('多一分钱还赚吗？','One cent too much?'),
+  bundles:L('定价 · 盈亏边界','Pricing · Margin'),
   rag:L('哪版条款适用？','Which rule applies?'),
  };
  const jumps=ordered.map(s=>`<div data-route-card="${s.id}"${order.includes(s.id)?'':' hidden'}><a href="#print-${s.id}" data-jump="${s.id}">${t('span','',s.label)}${t('small','',cues[s.id])}</a><a href="${e(previewURL(s.id))}" target="_blank" rel="noopener" data-fast="${s.id}">${t('span','',L('打开','Open'))}${arrow}<span class="showcase-sr">${t('span','',s.label)}</span></a></div>`).join('');
