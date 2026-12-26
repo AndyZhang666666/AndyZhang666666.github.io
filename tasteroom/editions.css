@@ -162,6 +162,7 @@
 #experiment #auxTools button:hover,#experiment .trial-result button:hover{
  background:var(--work-panel);text-decoration:underline;text-underline-offset:4px
 }
+#experiment #appliedNote{scroll-margin-top:88px}
 #experiment :is(#returnPrint,#trialNextBrief){text-decoration:underline;text-underline-offset:4px}
 #experiment .trial-result:has(:not([hidden])){padding-block-end:6px}
 #briefCheck .carry-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-bottom:10px}

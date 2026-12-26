@@ -1,22 +1,22 @@
-import {scopeName,caption} from './carry.js?v=1';
-import {showSet} from './materials.js?v=4';
-import {intents} from './themes.js?v=4';
-import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=5.1';
-import {openTransfer} from './transfer.js?v=4';
-import {openArchive} from './archive.js?v=4';
-import {openLens} from './lens.js?v=4';
+import {scopeName,caption} from './carry.js?v=6.1';
+import {showSet} from './materials.js?v=6.1';
+import {intents} from './themes.js?v=6.1';
+import {pickTheme,checkLayout,moodGuide,secondBrief} from './curator.js?v=6.1';
+import {openTransfer} from './transfer.js?v=6.1';
+import {openArchive} from './archive.js?v=6.1';
+import {openLens} from './lens.js?v=6.1';
 import {checkPaint} from './paint.js?v=4';
-import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=4';
+import {t,translateStudy,mood,valueName,lessonTitle,explain,specimen,studyDetail,profile,setupPractice,setupInk} from './studies.js?v=6.1';
 import {hasUnappliedCopy,validateCopy,withBrief,exampleIds} from './studio-state.js?v=5';
-import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=4';
+import {ARTBOARDS,artworkDefault,normalizeArtwork,packedArtwork,artworkSignature,canvasProvenance,restoreSceneDirection} from './artwork.js?v=6.1';
 import {imageFromFile,storeImage,readImage,clearImages} from './image-store.js?v=4';
 import {feedbackSuggestions,revokePreference,restorePreferenceSnapshot,memoryTime} from './interaction-helpers.js?v=4';
-import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=4';
-import {DIRECTIONS,layoutStatus} from './studio-directions.js?v=4';
-import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=4';
-import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=4';
-import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=4";
-import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=4';
+import {visibleRoom, replacedRules, trialParameter, posterPng, savePreference} from './exports.js?v=6.1';
+import {DIRECTIONS,layoutStatus} from './studio-directions.js?v=6.1';
+import {compareAuthorizedScenes,namespaceSceneSvg} from './scene-comparison.js?v=6.1';
+import {parseBrief,importPreview,applyBrief,validCandidate} from './preferences.js?v=6.1';
+import { Room, OPTIONS, parseFeedback, validChoice } from "./engine.js?v=6.1";
+import { paintedPair, createComparison, applyComparison, comparisonIsCurrent, briefMarkdown, posterSvg, styleBrief, DIMENSIONS } from './experiments.js?v=6.1';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const room = new Room();
@@ -726,7 +726,7 @@ document.addEventListener('click',e=>{
     next.textContent=t('在另一份作品上试试 →','Test on another brief →');
     next.onclick=()=>$('#secondPrint').click();
     $('#appliedNote').append(next);
-    speak(message);frameStudy($('.print-desk'));}catch(err){speak(err.message);}}
+    speak(message);frameStudy($('#appliedNote'));}catch(err){speak(err.message);}}
 });
 $('#directDimension').innerHTML=Object.entries(DIMENSIONS).map(([d,label])=>`<option value="${d}">${label}</option>`).join('');
 function directValues(){const d=$('#directDimension').value;$('#directValue').innerHTML=Object.entries(OPTIONS[d]).map(([v,label])=>`<option value="${v}">${label}</option>`).join('');$('#directValue').value=room.canvas[d];}

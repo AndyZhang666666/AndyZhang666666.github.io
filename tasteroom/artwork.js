@@ -1,4 +1,4 @@
-import {editions,editionLayout,printPlate} from './editions.js?v=4';
+import {editions,editionLayout,printPlate} from './editions.js?v=6.1';
 // Artwork belongs to a document, not to the preference engine. No rule is written here.
 export const ARTBOARDS = Object.freeze({portrait:{name:'竖版海报',width:900,height:1200},square:{name:'方形分享',width:1080,height:1080},landscape:{name:'横版展示',width:1600,height:900}});
 export const artworkDefault = () => ({version:1,format:'portrait',details:{when:'',where:'',action:''},image:null,imageFit:'fill',imageX:50,imageY:50});

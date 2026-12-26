@@ -1,14 +1,14 @@
-import {carryProof,describeProof,fields,axes,scopeName} from './carry.js?v=1';
+import {carryProof,describeProof,fields,axes,scopeName} from './carry.js?v=6.1';
 import {withBrief} from './studio-state.js?v=5';
-import {sheet} from './proof.js?v=4';
-import {themes} from './themes.js?v=4';
-import {t,valueName} from './studies.js?v=4';
-import {OPTIONS} from './engine.js?v=4';
+import {sheet} from './proof.js?v=6.1';
+import {themes} from './themes.js?v=6.1';
+import {t,valueName} from './studies.js?v=6.1';
+import {OPTIONS} from './engine.js?v=6.1';
 import {checkPaint} from './paint.js?v=4';
-import {posterSvg,createComparison} from './experiments.js?v=4';
-import {DIRECTIONS} from './studio-directions.js?v=4';
-import {artworkLayout,posterPalette} from './artwork.js?v=4';
-import {escapeXml} from './editions.js?v=4';
+import {posterSvg,createComparison} from './experiments.js?v=6.1';
+import {DIRECTIONS} from './studio-directions.js?v=6.1';
+import {artworkLayout,posterPalette} from './artwork.js?v=6.1';
+import {escapeXml} from './editions.js?v=6.1';
 
 export function pickTheme(room,apply){
  const items=themes(),groups=[...new Set(items.map(row=>row.group))];

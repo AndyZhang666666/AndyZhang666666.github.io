@@ -1,8 +1,8 @@
-import {t} from './studies.js?v=4';
-import {posterSvg} from './experiments.js?v=4';
-import {artworkLayout,posterPalette} from './artwork.js?v=4';
-import {DIRECTIONS} from './studio-directions.js?v=4';
-import {sheet} from './proof.js?v=4';
+import {t} from './studies.js?v=6.1';
+import {posterSvg} from './experiments.js?v=6.1';
+import {artworkLayout,posterPalette} from './artwork.js?v=6.1';
+import {DIRECTIONS} from './studio-directions.js?v=6.1';
+import {sheet} from './proof.js?v=6.1';
 
 const layers={
   margin:['留白','Space','把两边空出来','Leave room at the edges','往右拖，两侧的空白变宽。看看文字和图形的边缘，哪一处跟着动了？','Drag right to widen the margins. Which edges of the type and artwork move together?'],

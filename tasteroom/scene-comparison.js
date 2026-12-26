@@ -1,5 +1,5 @@
-import {BASE, OPTIONS, Room, validChoice} from './engine.js?v=4';
-import {normalizeArtwork} from './artwork.js?v=4';
+import {BASE, OPTIONS, Room, validChoice} from './engine.js?v=6.1';
+import {normalizeArtwork} from './artwork.js?v=6.1';
 
 const copy=value=>JSON.parse(JSON.stringify(value));
 export const COMPARED_SCENES=Object.freeze(['personal','work']);

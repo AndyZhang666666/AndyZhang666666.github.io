@@ -1,9 +1,9 @@
-import {sheet} from './proof.js?v=4';
-import {t} from './studies.js?v=4';
-import {posterPalette,imageSvg,safeImageUrl} from './artwork.js?v=4';
-import {DIRECTIONS,measure} from './studio-directions.js?v=4';
-import {printPlate,escapeXml} from './editions.js?v=4';
-import {rasterize} from './exports.js?v=4';
+import {sheet} from './proof.js?v=6.1';
+import {t} from './studies.js?v=6.1';
+import {posterPalette,imageSvg,safeImageUrl} from './artwork.js?v=6.1';
+import {DIRECTIONS,measure} from './studio-directions.js?v=6.1';
+import {printPlate,escapeXml} from './editions.js?v=6.1';
+import {rasterize} from './exports.js?v=6.1';
 
 // Coordinates are in the exported pixel space. Variants never write back to a poster.
 export const formats={

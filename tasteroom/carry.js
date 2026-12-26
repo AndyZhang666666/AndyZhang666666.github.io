@@ -1,6 +1,6 @@
-import {BASE,OPTIONS} from './engine.js?v=4';
+import {BASE,OPTIONS} from './engine.js?v=6.1';
 import {withBrief} from './studio-state.js?v=5';
-import {t,valueName} from './studies.js?v=4';
+import {t,valueName} from './studies.js?v=6.1';
 
 export const fields={
  artDirection:['构图','Layout'], typography:['字体','Type'], layoutDensity:['留白','Spacing'],

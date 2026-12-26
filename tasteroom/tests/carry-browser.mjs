@@ -59,6 +59,8 @@ try{
   await click('#saveForLater summary');await click('[data-comparison-scope=current]');
   const before=await state(),source=await main();
   assert.equal(before.memories.filter(m=>m.status==='active').length,1);
+  const entry=await p.locator('#trialNextBrief').boundingBox();
+  assert.ok(entry.y>=0 && entry.y+entry.height<=p.viewportSize().height,'second brief is on screen');
   await click('#trialNextBrief');
   assert.equal(await p.getAttribute('[data-brief="17"]','aria-pressed'),'true');
   const one=await p.innerHTML('#briefPrint');

@@ -1,5 +1,11 @@
 # TasteRoom · Preference Lab
 
+## Would the same choice work for a different audience?
+
+After choosing a typeface, select **Test on another brief**. Compare an exhibition print with a work presentation. Keep all choices, keep a few or start fresh. For unchecked attributes in a partial transfer, the new scene’s approved rule takes precedence over a global rule, then the new layout default. Check the source and exceptions before applying.
+
+Applying the new print leaves saved rules alone. Restore the previous print while this tab is open. Saving a preference needs a separate scope decision. **Clean print** removes generated display labels and numbers from the canvas and both SVG and PNG exports. Your own text stays in place.
+
 ## Cross-check a new brief
 
 Choose **New brief → Product talk → Typeface only**. A and B now use the same copy and image. Pick a typeface, switch to **Film festival** and choose again. Compare the two decisions before applying either one. Try palette or spacing separately. Closing the dialog drops these trial votes and preserves your draft. Applying a print is separate from confirming a saved preference and its scope.

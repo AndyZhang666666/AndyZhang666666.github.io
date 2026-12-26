@@ -1,9 +1,9 @@
-import {t,valueName} from './studies.js?v=4';
-import {OPTIONS} from './engine.js?v=4';
-import {paintedPair,comparisonIsCurrent} from './experiments.js?v=4';
-import {artworkLayout} from './artwork.js?v=4';
+import {t,valueName} from './studies.js?v=6.1';
+import {OPTIONS} from './engine.js?v=6.1';
+import {paintedPair,comparisonIsCurrent} from './experiments.js?v=6.1';
+import {artworkLayout} from './artwork.js?v=6.1';
 import {checkPaint} from './paint.js?v=4';
-import {sheet} from './proof.js?v=4';
+import {sheet} from './proof.js?v=6.1';
 
 const examples=[
   ['personal',['周末相约','屋顶放映夜','带一张毯子，和朋友一起看场电影。','周六 19:30 · 南楼露台'],['Weekend club','Rooftop cinema','Bring a blanket and a friend.','Sat 19:30 · South terrace']],
