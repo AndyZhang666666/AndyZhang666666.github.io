@@ -16,7 +16,7 @@ export function carryProof(room,starter,scope,mode,kept){
  const neutral=scope==='work'
   ? {...BASE,artDirection:'swiss',layoutDensity:'balanced',decorElements:'minimal_lines',colorMood:'monochrome'}
   : {...BASE,artDirection:'editorial',typography:'editorial_serif',layoutDensity:'airy',alignment:'asymmetric'};
- const canvas={},sources={},exceptions=[],outside=[];
+ const canvas={...room.canvas},sources={},exceptions=[],outside=[];
  const signed=room.memories.filter(m=>m.type==='explicit'&&m.status==='active'&&!m.id.startsWith('once_'));
  for(const key of axes){
   const rules=signed.filter(m=>m.dimension===key);
