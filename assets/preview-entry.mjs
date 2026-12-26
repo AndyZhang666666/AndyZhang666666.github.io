@@ -9,8 +9,10 @@ export function previewURL(id,choice){
   case 'taste':return '/tasteroom/?direction='+(['swiss','deconstructed','editorial','bauhaus','japanese','risograph'].includes(choice)?choice:'swiss');
   case 'trust':return '/llm-output-eval/?v=1&sample=e06&dimension=structure'+(['supported','unsupported','needs_context'].includes(choice)?'&viewpoint='+choice:'');
   case 'bundles':{
-   const rate=Number.isFinite(choice)&&choice>=0&&choice<=1?choice:bundleStart;
-   return '/bundle-lab/simulate/?v=1&sample=cola-rice&adoption='+Number(rate.toFixed(6))+'&discount=0.12';
+   const input=typeof choice==='number'?choice:choice?.rate;
+   const valid=Number.isFinite(input)&&input>=0&&input<=1;
+   const rate=valid?input:bundleStart;
+   return '/bundle-lab/simulate/?v=1&sample=cola-rice&adoption='+Number(rate.toFixed(6))+'&discount=0.12'+(valid&&choice?.fee===true?'&fee=1':'');
   }
   case 'rag':{
    const p=Object.hasOwn(trialScopes,choice)?trialScopes[choice]:trialScopes.present;

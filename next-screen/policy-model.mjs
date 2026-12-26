@@ -30,8 +30,8 @@ function replay({ boost, keep, limit }, events) {
   return trace;
 }
 
-function lineUp(rows, params, events) {
-  const trace = replay(params, events);
+function lineUp(rows, params, events, initialBoost=params.boost) {
+  const trace = replay({...params,boost:initialBoost}, events);
   const bonus = trace.at(-1);
   const scored = rows.map(row => ({
     ...row,
@@ -70,4 +70,14 @@ export function comparePolicy(scenario, params = initial, events = []) {
   const add = b.posts.filter(item => !a.posts.some(post => post.id === item.id));
   const moved = b.posts.filter((post,i) => !add.includes(post) && a.posts[i].id !== post.id);
   return { a, b, drop, add, moved };
+}
+
+// The blind test can hold an explicit filter constant while varying ranking.
+// A new, intentional search survives ignoring the earlier watch.
+export function trialFeed(state, params, events) {
+  if (!Array.isArray(events) || events.length>steps) throw new RangeError("Too many trial actions");
+  const feed = rank(sample.items,sample.event,state);
+  const rows = history.get(state.scenario).filter(row=>!feed.byId[row.id].filter);
+  const boost = state.choice==='excludeWatch' ? 0 : params.boost;
+  return lineUp(rows,params,events,boost).posts.map(p=>p.id);
 }

@@ -24,7 +24,7 @@ const num = id => String(id).padStart(2, '0');
 const art = id => 'art/' + num(id) + '.webp';
 const drawer = $('#drawer');
 const cards = new Map();
-let policy, lastPolicyInputs, touched = false, shareAttempt = 0;
+let blind,policy, lastPolicyInputs, touched = false, shareAttempt = 0;
 
 function updatePolicy() {
   const inputs = lang + session.state.scenario;
@@ -221,6 +221,8 @@ function renderChanges() {
   $('#share').style.visibility = before ? 'hidden' : '';
   historyOptions();
   updatePolicy();
+  blind?.update(session.state,lang);
+  $('#try-blind').textContent=t('试试个人盲选 ↓','Blind test ↓');
 }
 
 function render(animate = false) {
@@ -399,6 +401,7 @@ $('#save').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 function visitMethod() {
+  if (location.hash === '#blind' && blind){$('#blind').scrollIntoView();return;}
   if (location.hash === '#policy' && policy) {
     $('#policy').scrollIntoView();
     return;
@@ -414,7 +417,7 @@ $('main').hidden = false;
 visitMethod();
 
 // A failed secondary exhibit must not block exploring or sharing the feed.
-import('./policy.mjs').then(({mountPolicy}) => {
+import('./policy.mjs?v=3').then(({mountPolicy}) => {
   policy = mountPolicy($('#policy'));
   updatePolicy();
   if (location.hash === '#policy' || location.hash === '#method') visitMethod();
@@ -425,3 +428,16 @@ import('./policy.mjs').then(({mountPolicy}) => {
   reload.onclick = () => location.reload();
   $('#policy').replaceChildren(reload);
 });
+
+import('./blind.mjs?v=1').then(({mountBlind})=>{
+  blind=mountBlind($('#blind'),()=>policy?.snapshot());
+  blind.update(session.state,lang);
+  $('#try-blind').hidden=$('#blind').hidden=false;
+  $('#try-blind').onclick=()=>{
+    $('#blind h2').focus({preventScroll:true});
+    $('#blind').scrollIntoView();
+  };
+  $('#policy').addEventListener('trial-tune',()=>blind.tune());
+  $('#policy').classList.add('with-blind');
+  visitMethod();
+}).catch(error=>console.warn('Blind test unavailable',error));

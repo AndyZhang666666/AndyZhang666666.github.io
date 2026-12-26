@@ -18,7 +18,7 @@ export function directoryHome(html, projects){
   const navScript=/<script src="\/assets\/work-nav\.js(?:\?[^"]*)?"><\/script>/;
   html=navScript.test(html)?html.replace(navScript,script):html.replace('</head>',script+'\n</head>');
   if(!html.includes('rel="icon"'))html=html.replace('</head>','<link rel="icon" href="data:,">\n</head>');
-  html=html.replace(/(assets\/demo-showcase\.mjs\?v=)[^"]+/g,(_,prefix)=>prefix+'20261224-next2');
+  html=html.replace(/(assets\/demo-showcase\.mjs\?v=)[^"]+/g,(_,prefix)=>prefix+'20261227-decisions');
   if(!html.includes('/assets/print-exhibits.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/print-exhibits.css">\n</head>');
   if(!html.includes('/assets/decision-studio.css'))html=html.replace('</head>','<link rel="stylesheet" href="/assets/decision-studio.css">\n</head>');
   for(const tag of ['<link rel="stylesheet" href="/assets/poker-film/screen.css">','<script type="module" src="/assets/poker-film/screen.mjs"></script>']){

@@ -142,4 +142,4 @@ await import('./test-decision-studio.mjs');
 await import('./test-preview-routes.mjs');
 
 // Exercise the same pure ranker used by the public sheet and the full tool.
-execFileSync(process.execPath,['--test','next-screen/tests/rank.test.mjs','next-screen/tests/copy.test.mjs','next-screen/tests/policy.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--test','next-screen/tests/rank.test.mjs','next-screen/tests/copy.test.mjs','next-screen/tests/policy.test.mjs','next-screen/tests/trial.test.mjs'],{stdio:'inherit'});

@@ -1,4 +1,4 @@
-import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261224-next2';
+import {perHundred,relay,syncFlightLinks} from './preview-entry.mjs?v=20261227-decisions';
 import {citationLine,changePoster,mountPaperStack} from './exhibit-marks.mjs?v=1224';
 import {renderProjectCards} from './project-cards.mjs';
 import {createShowcaseMotion} from './showcase-motion.mjs?v=20261109-v2';
@@ -157,12 +157,16 @@ async function initBundle(panel){
   const amount=perHundred(result.marginLift),signed=(positive?'+':'−')+'¥'+amount;
   words(panel.querySelector('[data-bundle-status]'),flat?'当前假设下，新增毛利刚好抵消既有让利。':`未计处理费，每 100 个覆盖订单${positive?'多':'少'}赚 ¥${amount}。这是条件推演，仍需验证真实采纳与成本。`,flat?'The added margin exactly offsets discounts.':`Before handling: ¥${amount} ${positive?'more':'less'} per 100 covered orders. Actual adoption and cost still require validation.`);
   words(panel.querySelector('[data-bundle-plan-result]'),`当前假设净增 ${signed} / 100 个覆盖订单。先核对口径，不能据此宣布上线。`,`The scenario gives ${signed} per 100 covered orders. Verify definitions before considering rollout.`);
-  if(animate||panel.dataset.edited)relay(panel,rate);
+  if(stressPanel.open){
+   const after=(stress.after<0?'−':'+')+'¥'+perHundred(stress.after);
+   words(panel.querySelector('[data-bundle-plan-result]'),`每百单基准 ${signed}，扣除 ¥1.00 处理费后 ${after}。试验前请核实成本和自然补齐比例。`,`Per 100 orders: ${signed} before handling, ${after} after ¥1.00. Check costs and organic completions.`);
+  }
+  if(animate||panel.dataset.edited)relay(panel,{rate,fee:stressPanel.open});
   press(buttons,buttons.find(b=>Number(b.dataset.bundleAdoption)===rate));
   if(animate)feedback(panel.querySelector('.preview-ledger-total'));
  }
  const stressPanel=panel.querySelector('.cent-proof');
- stressPanel.addEventListener('toggle',()=>{if(stressPanel.open)feedback(stressPanel.querySelector('div'));});
+ stressPanel.addEventListener('toggle',()=>{panel.dataset.edited='true';adoption(Number(slider.value)/100,false);if(stressPanel.open)feedback(stressPanel.querySelector('div'));});
  slider.disabled=false;slider.addEventListener('input',()=>{panel.dataset.edited='true';adoption(Number(slider.value)/100,false);});
  buttons.forEach(b=>{b.disabled=false;b.addEventListener('click',()=>adoption(Number(b.dataset.bundleAdoption),true));});
  adoption(Number(slider.value)/100,false);

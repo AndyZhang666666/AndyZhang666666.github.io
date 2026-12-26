@@ -107,3 +107,7 @@ for(const scenario of ['regular','weekend'])for(const day of ['today','tomorrow'
  }
 }
 assert.equal(previewURL('next-screen',{scenario:'regular',choice:'pauseTopic',day:'bad'}),'/next-screen/');
+
+assert.deepEqual(fields('bundles',{rate:.25,fee:true}),{v:'1',sample:'cola-rice',discount:'0.12',adoption:'0.25',fee:'1'});
+assert.deepEqual(fields('bundles',{rate:.5,fee:false}),fields('bundles',.5));
+for (const input of [{rate:.25,fee:'1'},{rate:'0.25',fee:true},{rate:-1,fee:true}])assert.deepEqual(fields('bundles',input),fields('bundles'));
