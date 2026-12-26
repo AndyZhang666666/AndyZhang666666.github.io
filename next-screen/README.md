@@ -69,3 +69,13 @@ node next-screen/tests/exhibit-browser.mjs http://127.0.0.1:PORT
 3. 加入键盘、手机视口、禁用存储和资源失败检查。 / Check keyboard use, emulated narrow viewports, blocked storage and missing assets.
 
 沿用官网仓库的使用限制。 / The site repository’s terms apply.
+
+### 个人盲选 · Blind trial
+
+打开 [个人盲选](https://andyzhang666666.github.io/next-screen/#blind)，标出想看和希望略过的帖子。两屏随机交换位置；选择后展示具体的命中、误伤和误留。未标记的帖子不算反例。两屏同序时跳过投票。
+
+可复现的反例：在「想换个作者」下，想看 04、07，略过 02、08。隐藏作者同时移走了 02 和 04，补入 07、08。两屏都命中一条，却错在不同的地方。让用户亲自选，保留与命中数不同的答案。
+
+The trial shares the ranking and replay engine. In feedback mode it holds the policy constant. From the policy desk it applies the same explicit feedback and subsequent actions to both policies. All labels and votes stay in memory. A downloaded Markdown record belongs to the viewer. The nine fictional posts cannot establish a population effect.
+
+Run `node --test next-screen/tests/*.test.mjs` from the site root.

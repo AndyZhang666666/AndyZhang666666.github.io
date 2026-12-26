@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="layout.css?v=2">
   <link rel="stylesheet" href="feed.css?v=2">
   <link rel="stylesheet" href="policy.css">
+  <link rel="stylesheet" href="blind.css?v=1">
 </head>
 <body>
   <header>
@@ -71,11 +72,13 @@
         <div class="feed"></div>
         <div class="footstrip">
           <div id="removed"></div>
+          <button id="try-blind" hidden></button>
           <button id="share" data-text="share"></button>
         </div>
         <div id="shared" role="status" hidden></div>
       </section>
     </div>
+    <section id="blind" aria-label="个人盲选 / Blind trial" hidden></section>
     <section id="policy"></section>
     <div class="notes">
       <details id="receipt">
@@ -107,7 +110,7 @@
     <div id="pane"></div>
   </dialog>
   <script type="module">
-    import('./app.mjs?v=2').catch(() => {
+    import('./app.mjs?v=3').catch(() => {
       document.querySelector('main').hidden = true;
       document.querySelector('#error').hidden = false;
     });

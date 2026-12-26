@@ -157,8 +157,10 @@ export function mountPolicy(root) {
             <p data-p="rule"></p><p data-p="method"></p><p data-p="next"></p>
           </div>
         </details>
+        ${button('personal',t('用这套规则盲选 ↑','Blind-test these rules ↑'))}
         ${button('report',t('下载试验记录 ↓','Export trial ↓'))}
       </div>`;
+    el('personal').onclick=()=>root.dispatchEvent(new Event('trial-tune'));
     el('boost').oninput = e => { params.boost=Number(e.target.value); paint(); };
     for(const key of ['keep','limit','history']) for(const b of root.querySelectorAll('[data-p-'+key+']')) {
       b.onclick = () => {
@@ -275,7 +277,7 @@ export function mountPolicy(root) {
       return p;
     }));
   }
-  return {update(input) {
+  return {snapshot:()=>({policy:{...params},events:[...events],scenario}),update(input) {
     const history = input.state.scenario;
     if (history!==source) scenario=source=history;
     if (input.reset) resetTrial();
