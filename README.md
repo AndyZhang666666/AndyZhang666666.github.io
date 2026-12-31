@@ -4,6 +4,8 @@
 
 [首页精选](https://andyzhang666666.github.io/#selected)　偏爱实验室 · Eval Lab · 下一屏 · Bundle Lab
 
+**从一个问题开始**　[工单写进去了吗](https://andyzhang666666.github.io/agent-bench/) · [哪天起借期变了](https://andyzhang666666.github.io/rag-lab/) · [盲选下一屏](https://andyzhang666666.github.io/next-screen/) · [为什么日记得了 4、1、4](https://andyzhang666666.github.io/llm-output-eval/runs/)
+
 **刚看完一条露营攻略，为什么下一屏有三条露营？**
 
 [改一次推荐](https://andyzhang666666.github.io/next-screen/) · [试调分发规则](https://andyzhang666666.github.io/next-screen/#policy) · [对照方法和样例](next-screen/)
