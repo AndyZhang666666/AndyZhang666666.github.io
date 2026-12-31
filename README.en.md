@@ -4,6 +4,8 @@
 
 [Featured work](https://andyzhang666666.github.io/?lang=en#selected) · TasteRoom · Eval Lab · The Next Six · Bundle Lab
 
+**Pick a task**　[Recover a ticket](https://andyzhang666666.github.io/agent-bench/?lang=en) · [Check a policy by date](https://andyzhang666666.github.io/rag-lab/?lang=en) · [Choose a feed blind](https://andyzhang666666.github.io/next-screen/?lang=en) · [Compare a diary’s three reviews](https://andyzhang666666.github.io/llm-output-eval/runs/?lang=en)
+
 **Should one camping video change half your feed?**
 
 [Adjust the next six](https://andyzhang666666.github.io/next-screen/?lang=en) · [Try a ranking rule](https://andyzhang666666.github.io/next-screen/?lang=en#policy) · [Methods and examples](next-screen/)
