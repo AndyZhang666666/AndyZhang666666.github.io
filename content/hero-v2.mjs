@@ -3,6 +3,7 @@
 const paperStylesheet = '<link rel="stylesheet" href="assets/hero-paper.css?v=20261109-v2">';
 
 export function enhanceHeroV2(html) {
+  if (/<html data-cut="(?:folio|arcade)"/.test(html)) return html;
   if (!/<section\b[^>]*\bid="top"/.test(html)) {
     throw new Error('Hero V2 requires the existing top section.');
   }

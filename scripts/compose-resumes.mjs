@@ -25,7 +25,7 @@ export function renderHomeIntro(html, about) {
  ).join('\n      ');
  return html.replace(/<section id="top"[^>]*>[\s\S]*?<\/section>/, cover => cover
   .replace(/<span class="hero-example"[^>]*>[^<]*<\/span>/, () => bilingual(...hero[1],'span','hero-example'))
-  .replace(/<details class="resume-picker"[\s\S]*?<\/details>/, '')
+  .replace(/<details class="resume-picker"[\s\S]*?<\/details>/, () => cover.includes('class="folio-cta"') ? resumeLinks() : '')
   .replace(/<div class="hero-cta reveal">[\s\S]*?<\/div>(?:\s*<a href="#jd" class="hero-jd-link[\s\S]*?<\/a>)?/, () => actions + resumeLinks())
  ).replace(/<section id="about"[^>]*>[\s\S]*?<\/section>/, section => section
   .replace('<div class="section-head reveal">', '<div class="section-head">')

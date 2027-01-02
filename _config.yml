@@ -1,5 +1,8 @@
 # Local comparison and development aids remain in Git, outside the published website.
 exclude:
+  - content/editions
+  - content/editions.mjs
+  - scripts/test-station-games.mjs
   - first-flight/tests
   - first-flight/README.md
   - _decision-studio

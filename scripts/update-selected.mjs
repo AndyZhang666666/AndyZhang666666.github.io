@@ -70,6 +70,8 @@ for(const [id,value] of untouched)if(JSON.stringify(data.projects.find(p=>p.id==
 html=directoryHome(html,data.projects);
 writeWorkDirectory(data);
 write('data.json',JSON.stringify(data,null,2)+'\n');write('index.html',html);
+import {writeEditions} from '../content/editions.mjs';
+writeEditions();
 const previewSourceFiles=['assets/demo-preview/eval-sample.json','assets/demo-preview/bundle-model.mjs','assets/demo-preview/bundle-candidate.json','tasteroom/engine.js','tasteroom/artwork.js','tasteroom/directions.js','rag-lab/engine.mjs','rag-lab/public-corpus.json'].map(file=>({file,sha256:hash(read(file))}));
 const protectedBaseline=JSON.parse(read('docs/verification/selected-depth-baseline-20261109.json'));
 const report={format:1,protectedBaseline,scope:`Four case studies, ${exhibits.length} available exhibits and Studio menu copy`,order:directions[0].order,protectedSections:[...protectedSections.keys()],projectCount:data.projects.length,commutePreserved:data.projects.some(p=>p.id==='commute'),sourceManifestSha256:hash(read('assets/demo-preview/provenance.json')),previewSourceFiles,presentationCases};
