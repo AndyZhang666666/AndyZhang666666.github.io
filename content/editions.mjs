@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 const file=path=>new URL('../'+path,import.meta.url)
 const read=path=>readFileSync(file(path),'utf8')
 const mark=(name,body)=>'<!--edition-'+name+'-->'+body+'<!--/edition-'+name+'-->'
+const names={folio:['纸上展厅','Gallery'],arcade:['像素专列','Express']}
 function tabs(cut,library){
  const base=library?'/works/':'/'
  function tab(name,cn,en,path,icon){
@@ -11,8 +12,8 @@ function tabs(cut,library){
    '<span data-zh="'+cn+'" data-en="'+en+'">'+cn+'</span>'+(active?'</span>':'</a>')
  }
  return '<div class="edition-tabs" role="group" aria-label="网站版本 / Edition">'+
-  tab('folio','正式版','Folio','','M8 3h8v3h6v14H2V6h6zM10 5v1h4V5zM4 10v2h7v2h2v-2h7v-2z')+
-  tab('arcade','像素版','Pixel','pixel.html','M5 5h14v2h2v3h2v10h-5v-2h-2v-2H8v2H6v2H1V10h2V7h2zM6 8v2H4v2h2v2h2v-2h2v-2H8V8zM14 11v2h2v-2zM17 8v2h2V8z')+'</div>'
+  tab('folio',...names.folio,'','M8 3h8v3h6v14H2V6h6zM10 5v1h4V5zM4 10v2h7v2h2v-2h7v-2z')+
+  tab('arcade',...names.arcade,'pixel.html','M5 5h14v2h2v3h2v10h-5v-2h-2v-2H8v2H6v2H1V10h2V7h2zM6 8v2H4v2h2v2h2v-2h2v-2H8V8zM14 11v2h2v-2zM17 8v2h2V8z')+'</div>'
 }
 export function edition(source,cut='folio',library=false){
  const pixel=cut==='arcade'
@@ -26,7 +27,10 @@ export function edition(source,cut='folio',library=false){
   .replace(/<html (?:data-cut="\w+" )?/,'<html data-cut="'+cut+'" ')
   .replace(target,()=>mark('tabs',tabs(cut,library))+target)
   .replace('</head>',mark('css',styles)+'</head>').replace('</body>',mark('js',scripts)+'</body>')
- if(pixel)html=html.replace('<title>','<title>像素版 · ')
+ html=html.replace(/<title>(.*?)<\/title>/,(_,title)=>{
+  const base=title.replace(/^像素版 · /,'').split(' · ').filter(part=>!Object.values(names).some(([zh])=>zh===part)).join(' · ')
+  return '<title>'+base+' · '+names[cut][0]+'</title>'
+ })
  if(library)return html
  const from=html.indexOf('<section id="top"'),to=html.indexOf('<!-- ============ ABOUT')
  if(from<0||to<from)throw Error('Missing cover')
