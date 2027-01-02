@@ -1,0 +1,181 @@
+/* Personal correspondence. Artwork and postmark are entirely local. */
+#contact .qy-post{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,.3fr) minmax(198px,.55fr);
+  gap:4%;align-items:center;max-width:1040px;margin-bottom:clamp(47px,5vw,59px);
+}
+#contact .qy-hi .contact-sub {margin:14px 0 0;text-wrap:pretty}
+#contact .qy-hi .contact-title{margin:0}
+#contact .qy-post svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
+#contact .qy-autograph{color:var(--accent);rotate:-8deg;position:relative;pointer-events:none}
+#contact .qy-autograph path{stroke-dasharray:1;stroke-dashoffset:0}
+#contact .qy-letter{
+  --stamp-size:clamp(105px,10vw,145px);
+  position:relative;justify-self:end;display:grid;justify-items:end;align-items:center;
+  width:calc(1.8 * var(--stamp-size));min-height:calc(1.15 * var(--stamp-size));
+  border:0;color:var(--fg);cursor:pointer;padding:0 10px;background:none;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;isolation:isolate;
+}
+#contact .qy-letter:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#contact .qy-stamp{
+  width:var(--stamp-size);aspect-ratio:1;transform:rotate(9deg);display:block;position:relative;isolation:isolate;
+  filter:drop-shadow(-.5px 1px .5px #37211038) drop-shadow(0 5px 5px #412e190f);
+}
+#contact .qy-print{
+  display:block;position:relative;width:100%;padding:8%;background:#fff5db;
+  mask:radial-gradient(circle at 0% 50%,transparent 0 1.9%,#000 2.1%) left 0 top 0/100% 10%,
+  radial-gradient(circle at 100% 50%,transparent 0 1.9%,#000 2.1%) left 0 top 0/100% 10%,
+  radial-gradient(circle at 50% 0%,transparent 0 1.9%,#000 2.1%) left 0 top 0/10% 100%,
+  radial-gradient(circle at 50% 100%,transparent 0 1.9%,#000 2.1%) left 0 top 0/10% 100%;
+  mask-composite:intersect;
+}
+#contact .qy-print svg{overflow:hidden;outline:1px solid #99835e;outline-offset:2px}
+#contact .qy-stamp::after{
+  content:"";position:absolute;right:0;bottom:0;z-index:1;
+  width:22%;aspect-ratio:1;background:linear-gradient(135deg,#efe3c5,#fff7dd 46%,#3925084d 49%,transparent 63%);
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);transform:scale(0);transform-origin:100% 100%;
+}
+#contact .qy-letter .qy-mark{
+  position:absolute;width:77%;top:43%;left:0;opacity:0;
+  color:color-mix(in srgb,#bf331e 81%,var(--fg));
+}
+#contact .qy-sealed .qy-mark{opacity:.87}
+[data-palette=copper] #contact .qy-sealed .qy-mark{color:#ff8960}
+#contact .qy-invite{
+  position:absolute;left:1%;top:19%;font:550 13px/1.4 var(--font-sans);letter-spacing:.01em;
+  color:var(--fg);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;
+}
+#contact .contact-item.contact-email{isolation:isolate;overflow:hidden;background:color-mix(in srgb,var(--bg-1) 82%,transparent)}
+#contact .contact-item.contact-email::after{
+  content:"";position:absolute;bottom:6px;inset-inline:1px;height:4px;pointer-events:none;opacity:.79;
+  background:repeating-linear-gradient(-52deg,var(--accent) 0 10px,transparent 10px 17px,var(--third) 17px 27px,transparent 27px 34px);
+}
+#contact .contact-item.contact-email:focus-visible{outline-offset:0}
+#contact .contact-item.contact-email>svg{color:var(--accent)}
+#contact .qy-station{position:relative;justify-self:end}
+#contact .qy-keep:not([hidden]){
+ display:flex;align-items:center;justify-content:center;position:absolute;right:5%;width:90%;top:calc(100% + 3px);
+ min-height:40px;color:var(--fg);font:500 13px/1.4 var(--font-sans);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent);
+}
+#contact .qy-station .qy-keep:hover{color:var(--accent)}
+#contact .qy-keep:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#contact .qy-letter:lang(en) .qy-invite{font-size:12px;max-width:35%;left:0}
+@media(max-width:900px){
+ #contact .qy-post{grid-template-columns:minmax(0,1fr) 190px}
+ #contact .qy-autograph{display:none}
+ #contact .qy-hi .contact-sub{margin-top:10px}
+}
+@media(max-width:600px){
+ #contact .qy-post{grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-bottom:46px}
+ #contact .qy-letter{--stamp-size:clamp(79px,22vw,99px)}
+ #contact .qy-invite{font-size:11.5px;left:0}
+ #contact .qy-hi .contact-sub{font-size:14px}
+ #contact .qy-hi .contact-title{font-size:clamp(35px,9vw,45px)}
+ #contact .qy-keep:not([hidden]){font-size:12px}
+ #contact .qy-letter:lang(en){min-height:calc(1.54 * var(--stamp-size));padding-top:19px}
+ #contact .qy-letter:lang(en) .qy-invite{inset:1% 0 auto auto;width:calc(12px + var(--stamp-size));max-width:none;font-size:11px}
+ #contact .qy-letter:lang(en) .qy-mark{top:50%}
+ #contact .qy-post:lang(en) .qy-hi .contact-title{font-size:clamp(29px,8vw,45px)}
+}
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduce]) #contact .qy-stamp,
+ html:not([data-motion=reduce]) #contact .qy-stamp::after,
+ html:not([data-motion=reduce]) #contact .qy-print,
+ html:not([data-motion=reduce]) #contact .contact-email>svg{transition:transform .4s cubic-bezier(.22,.84,.21,1),filter .33s,clip-path .38s}
+ html:not([data-motion=reduce]) #contact .qy-print{clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,0 100%)}
+ html:not([data-motion=reduce]) #contact .qy-letter:active .qy-stamp{transform:rotate(3deg) scale(.94)}
+ @media(hover:hover) and (pointer:fine){
+  html:not([data-motion=reduce]) #contact .qy-post:not(.qy-sealed) .qy-letter:hover .qy-stamp{filter:drop-shadow(-1px 2px 1px #422d1738) drop-shadow(1px 7px 5px #412e1929);transform:rotate(5deg) translateY(-3%)}
+  html:not([data-motion=reduce]) #contact .qy-post:not(.qy-sealed) .qy-letter:hover .qy-stamp::after{transform:scale(1)}
+  html:not([data-motion=reduce]) #contact .qy-post:not(.qy-sealed) .qy-letter:hover .qy-print{clip-path:polygon(0 0,100% 0,100% 78%,78% 100%,0 100%)}
+  html:not([data-motion=reduce]) #contact .contact-email:hover>svg{transform:translate(5px,-5px)}
+ }
+}
+
+/* Small instrument details. Every mark follows the existing sensor, price level or playhead. */
+#education .rp-illustration::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at var(--qx,19%) var(--qy,36%),color-mix(in srgb,var(--signal) 9%,transparent),transparent 49%);
+ opacity:.35;transition:opacity .3s;
+}
+#education .research-plate .rp-illustration:hover::before{opacity:.85}
+#education .research-plate .rp-readout{background:linear-gradient(115deg,color-mix(in srgb,var(--signal) 3%,transparent),transparent 80%)}
+#education .research-plate .rp-track input{background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 4.1667%) center 80% / calc(100% - 15px) 4px no-repeat}
+#education #thesis-wearable .rp-track input{background-image:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 12.5%)}
+#education .rp-track input:focus-visible{outline-offset:1px}
+#education .rp-amount{font-variant-numeric:tabular-nums}
+#education [data-sensor=arm] [data-node=arm],
+#education [data-sensor=back] [data-node=back],
+#education .rp-trace [data-signal-dot]{filter:drop-shadow(0 0 4px #cc5a3eb0)}
+#education [data-dot-bid],#education [data-dot-ask]{filter:drop-shadow(0 0 2px var(--sheet))}
+#education .rp-illustration svg .rp-node:hover{stroke:var(--ink)}
+#education .tracing-grip .trace-thumb{filter:drop-shadow(1px 1px 2px color-mix(in srgb,var(--ink) 25%,transparent))}
+#education .tracing-grip:is(:hover,:active) .trace-thumb {fill:var(--signal);stroke:var(--signal)}
+#education .tracing-grip:is(:hover,:active) .trace-notches {stroke:var(--sheet)}
+@media(prefers-reduced-motion:no-preference){
+ #education .art-running[data-sensor=arm]:has(.rp-play[data-playing=true]) [data-lead-arm],
+ #education .art-running[data-sensor=back]:has(.rp-play[data-playing=true]) [data-lead-back]{animation:qy-signal .85s linear infinite;stroke-width:1.6}
+ #education .art-running g:has(>[data-inset-label]) > path{transition:translate .43s var(--snap,ease-out)}
+ #education .art-running g:has(>[data-inset-label]):hover > path:nth-last-of-type(-n+4){translate:0 -4px}
+ #education .art-running g:has(>[data-inset-label]):hover > path:nth-last-of-type(-n+2){translate:0 -12px}
+ #education .art-running g:has(>[data-inset-label]):hover > g[data-inset]{translate:0 5px;transition:translate .4s ease}
+ #education .art-running:has(.rp-play[data-playing=true]) .trace-edge{stroke:var(--signal)}
+ html:not([data-motion=reduce]) #education .rp-illustration .rp-node{transition:r .26s cubic-bezier(.2,.85,.21,1.45)}
+ html:not([data-motion=reduce]) #education .rp-controls button:not(:disabled){transition:scale .16s ease-out,color .22s,border-color .22s,background-color .22s}
+ html:not([data-motion=reduce]) #education .rp-controls button:not(:disabled):active{scale:.954}
+ html:not([data-motion=reduce]) #education .rp-track input::-webkit-slider-thumb{transition:scale .2s ease-out}
+ html:not([data-motion=reduce]) #education .rp-track input:active::-webkit-slider-thumb{scale:1.28}
+}
+@keyframes qy-signal{to{stroke-dashoffset:-20}}
+
+/* Woven felt and embossed card stock. Only the atmosphere layer clips. */
+#projects .pgroup-poker>.sa-poker::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 53% 42% at 25% 18%,#ffdc8d26,transparent 88%),
+ linear-gradient(117deg,#ffe9b31e,transparent 30% 49%,#dce2af13 55%,transparent 61%);
+ translate:calc(var(--sa-x,0px) * 4) calc(var(--sa-y,0px) * 2);
+}
+#projects .pk-fan .pk-card-face{
+ box-shadow:0 1px 1px #261d15b0,0 2px 0 #cfb68a,0 4px 5px #07130f69,0 12px 19px #07130f4d;
+ background:linear-gradient(141deg,#fff9e9,#f5eed8 70%,#ebe0c5);overflow:hidden;
+}
+#projects .pk-fan .cover-card-back{
+ border:4px solid #fff0cc;
+ background:repeating-linear-gradient(42deg,transparent 0 4px,#eed39953 4px 4.8px,transparent 4.8px 9px),repeating-linear-gradient(-42deg,transparent 0 4px,#eed39953 4px 4.8px,transparent 4.8px 9px),#16355a;
+ outline:1px solid #ebcc91;outline-offset:-7px;
+}
+#projects .pk-fan .cover-card-back::before{
+ content:"♠";display:grid;place-items:center;position:absolute;inset:28% 20%;font:clamp(22px,2vw,38px) Georgia,serif;
+ color:#f5d385;border-radius:50%;background:#123354;border:3px double #f5d385;
+}
+#projects .pk-fan .pk-card-face::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(125deg,transparent 34%,#fffdfa6e 48%,transparent 59%) no-repeat;
+ transform:translateX(-110%);
+}
+#projects .pk-fan-wrap[data-hand] .pk-fan{margin-bottom:44px}
+#projects .pk-deal-caption{inset-block-end:-44px}
+#projects .pk-lab-actions{align-items:center}
+#projects .pk-lab-actions a{display:inline-flex;align-items:center}
+#projects .pk-fan .pk-card-face{opacity:1}
+#projects .pk-fan-wrap.is-open .pk-fan:hover .pk-card-face{opacity:1}
+#projects .pk-fan .pk-rank{font-size:clamp(14px,1.27vw,18px)}
+#projects .pk-fan .pk-rank small{font-size:.83em}
+#projects .pk-fan .pk-rank{left:5px;top:5px}
+#projects .pk-fan .pk-rank.flip{left:auto;right:5px;top:auto;bottom:5px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduce]) #projects .pk-fan-wrap.is-open .pk-card-face{
+   transition:transform .51s cubic-bezier(.2,.82,.25,1.04),rotate .39s,left .43s cubic-bezier(.19,.78,.28,1),box-shadow .33s;
+   transition-delay:calc(27ms * var(--i));
+ }
+ html:not([data-motion=reduce]) #projects .pk-fan-wrap.is-open:not(.is-shuffling) .pk-card-face::after{
+   animation:qy-reflection .56s calc(.13s + var(--i) * 40ms) cubic-bezier(.21,.65,.24,1);
+ }
+ html:not([data-motion=reduce]) #projects .pk-fan-wrap.is-open.is-shuffling .pk-fan .pk-card-face{
+   transition-duration:.25s;transition-delay:calc((4 - var(--i)) * 16ms);
+   transform:rotate(calc((var(--i) - 2) * .9deg)) translateY(-4px);
+ }
+ html:not([data-motion=reduce]) #projects .pk-fan-wrap.is-open:not(.is-shuffling) .pk-fan:hover .pk-card-face{transition-delay:0s}
+ html:not([data-motion=reduce]) #projects .pk-fan-wrap.is-open .pk-fan:focus-visible .pk-card-face:not(.cover-card-back){translate:0 -3px}
+}
+@keyframes qy-reflection{to{transform:translateX(110%)}}
+
