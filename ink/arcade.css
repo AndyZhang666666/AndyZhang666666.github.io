@@ -1,0 +1,222 @@
+html[data-cut=arcade]{--nav-ink:#142c40;--q-highlight:#fe5640}
+html[data-cut=arcade] #top{background:#fff6dc;color:#1b3044;padding:0;--signal:#ff6a43;--platform:#142a41;--light:#ffdb5c}
+html[data-cut=arcade][data-palette=copper] #top{--light:#ffb652;--platform:#0c3440}
+html[data-cut=arcade][data-palette=mist] #top{--light:#ffb396;--platform:#3d243b}
+html[data-cut=arcade][data-palette=indigo] #top{--light:#c3e88a;--platform:#183835}
+#top .rail-land{display:block;width:100%;height:clamp(496px,calc(100svh - 176px),min(60vw,1050px));position:relative;isolation:isolate;background:linear-gradient(#6cc5ec,#fbf3bd)}
+#rail-sky{image-rendering:pixelated;width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+#top .rail-brand{position:absolute;inset:var(--q-nav) 0 44%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;user-select:none}
+#top .rail-title{font:650 clamp(14px,1.2vw,21px)/1.4 var(--q-sans);display:flex;align-items:center;gap:15px;letter-spacing:.04em}
+#top .rail-title i{height:6px;width:6px;background:#ee5736;box-shadow:2px 2px 0 #14324b}
+#top .rail-brand h1{display:block;line-height:0;max-width:100%;margin:clamp(8px,1.3vh,25px) auto 0}
+#rail-name{width:min(54vw,93svh,975px);max-height:min(22svh,268px);aspect-ratio:81/25;object-fit:contain;image-rendering:pixelated}
+#rail-sign{font:900 clamp(20px,2vw,38px)/1 var(--q-mono);letter-spacing:.1em;text-transform:uppercase;margin-top:9px}
+#top #rail-ride,#top #rail-still{position:absolute;background:#fffcde;color:#1e2e43;border:3px solid;box-shadow:0 4px currentColor;transition:translate .15s,box-shadow .15s}
+#top #rail-ride{left:var(--rx,65%);top:var(--ry,53%);transform:translate(-50%,-100%);padding:8px 15px;display:flex;align-items:center;gap:.7em;font:700 clamp(13px,1.15vw,20px)/1.5 var(--q-sans);white-space:nowrap}
+#top #rail-ride:after{content:'';position:absolute;bottom:-12px;left:42%;width:12px;height:9px;background:currentColor;box-shadow:-3px 4px currentColor}
+#top #rail-ride svg{width:1em;fill:currentColor;transition:translate .2s}
+#top #rail-still{bottom:22px;right:5%;width:38px;height:38px;display:grid;place-items:center}
+#top #rail-still svg{width:16px;fill:currentColor}
+#top #rail-ride:hover,#top #rail-still:hover{background:var(--light);translate:0 -2px;box-shadow:0 6px currentColor}
+#top #rail-ride:hover svg{translate:3px}
+#top #rail-ride:active,#top #rail-still:active{translate:0 3px;box-shadow:none}
+#top .rail-table{background:var(--platform);color:#fff7dc}
+#top .rail-control,#top .rail-links{width:min(90%,1680px);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:5.5vw}
+#top .rail-control{height:114px}
+#top .rail-stops{flex:1;display:flex;position:relative;isolation:isolate}
+#top .rail-stops:after{content:'';position:absolute;top:calc(50% - 2px);left:12.5%;width:75%;height:3px;background:linear-gradient(90deg,var(--light) var(--trip,0%),#819296 var(--trip,0%));z-index:-1}
+#top .rail-stops button{width:25%;display:grid;place-items:center;grid-template-rows:1fr 24px 1fr;height:86px;gap:0;color:#eef5ef}
+#top .rail-stops button span{font:600 13px/1 var(--q-mono);letter-spacing:.08em;align-self:start;color:#bed2d6;margin-top:6px}
+#top .rail-stops button b{font:600 clamp(16px,1.35vw,24px)/1 var(--q-sans)}
+#top .rail-stops button i{width:14px;height:14px;background:#fff9de;box-shadow:0 0 0 5px var(--platform);transition:rotate .25s,scale .25s}
+#top .rail-stops button[aria-pressed=true] :is(span,b),#top .rail-stops button:hover :is(span,b){color:var(--light)}
+#top .rail-stops button[aria-pressed=true] i{rotate:45deg;scale:1.12;background:var(--light);box-shadow:0 0 0 3px var(--platform),0 0 0 5px var(--light)}
+#top .rail-stops button:hover i{scale:1.25}
+#top .rail-enter{width:clamp(180px,21vw,330px)}
+#top .rail-enter a:not([hidden]){font-size:clamp(15px,1.28vw,22px);font-weight:680;min-height:56px;box-shadow:0 5px #ce742f;background:var(--light);display:flex;align-items:center;justify-content:center;gap:1.2em;color:#142739;transition:box-shadow .15s,translate .15s}
+#top .rail-enter a i{font-size:1.2em;font-style:normal}
+#top .rail-enter a:hover{translate:0 -2px;box-shadow:0 7px #ce742f}
+#top .rail-enter a:active{translate:0 3px;box-shadow:0 2px #ce742f}
+#top .rail-enter a:focus-visible{outline-color:white}
+#top .rail-links{min-height:62px;font:600 15px/1.5 var(--q-sans)}
+#top .rail-links>div{display:flex;gap:20px;align-items:center;margin:0}
+#top .rail-links a:hover{text-decoration:underline}
+@media(min-width:761px) and (max-aspect-ratio:13/10){
+ #top .rail-land{height:clamp(580px,80vw,890px)}
+ #rail-name{width:67vw}
+}
+@media(max-width:760px){
+ #top .rail-land{height:clamp(414px,calc(100svh - 232px),750px)}
+ #top .rail-brand{bottom:55%;top:calc(var(--q-nav) + 10px)}
+ #top .rail-title{font-size:clamp(12px,3.3vw,16px);gap:9px}
+ #rail-name{width:min(86vw,52svh);max-height:16svh}
+ #rail-sign{font-size:clamp(16px,4vw,20px)}
+ #top #rail-ride{padding:5px 9px;font-size:12px;border-width:2px}
+ #top #rail-still{bottom:13px;width:32px;height:32px;border-width:2px}
+ #top .rail-control{width:100%;height:148px;flex-direction:column;gap:0;padding:4px 0 20px}
+ #top .rail-stops{width:100%;flex:none}
+ #top .rail-stops button{height:80px}
+ #top .rail-stops button span{font-size:11px;align-self:center}
+ #top .rail-stops button b{font-size:clamp(12px,3.25vw,17px);white-space:nowrap}
+ #top .rail-stops button i{width:10px;height:10px}
+ #top .rail-enter{width:90%}
+ #top .rail-enter a:not([hidden]){min-height:40px;font-size:14px}
+ #top .rail-links{min-height:84px;font-size:13px;flex-direction:column;gap:0;justify-content:center}
+ #top .rail-links>div{gap:16px}
+}
+@media(max-width:760px) and (max-height:720px){#top .rail-brand{bottom:53%;top:var(--q-nav)}#rail-name{max-height:15svh}#rail-sign{margin-top:2px;font-size:14px}}
+@media(max-width:600px){html:lang(en) #top .rail-title{font-size:11px;letter-spacing:0}}
+
+#rail-sign canvas{width:clamp(135px,19vw,345px);height:auto;image-rendering:pixelated;display:block}
+#rail-name{aspect-ratio:77/27;max-height:min(24svh,280px)}
+@media(max-width:760px){#rail-name{max-height:16svh}#rail-sign canvas{width:37vw}}
+#top #rail-sign{margin-top:2px}
+#top .rail-brand{bottom:46%}
+#rail-name{max-height:min(22svh,256px)}
+@media(max-width:760px){#top .rail-brand{bottom:55%}#rail-name{max-height:16svh}}
+@media(max-width:760px) and (max-height:720px){#top .rail-brand{bottom:51%;top:var(--q-nav)}#rail-name{max-height:15svh}}
+#top #rail-wave{position:absolute;top:calc(var(--ry) + 6 * var(--unit));left:calc(var(--rx) - 15 * var(--unit));width:calc(44 * var(--unit));height:calc(47 * var(--unit));outline-offset:0}
+#top #rail-wave span{opacity:0;color:#ff4433;position:absolute;right:5%;bottom:26%;font-size:clamp(14px,2.1vw,28px);text-shadow:0 2px #fff;transition:.25s;line-height:1}
+#top #rail-wave:is(:hover,:focus-visible) span{opacity:1;translate:0 -6px}
+#top #rail-wave:active span{opacity:0}
+@media(max-width:339px){
+ #top .rail-title{font-size:10px;gap:6px}
+ html:lang(en) #top .rail-title{font-size:9.8px}
+ #top .rail-stops button b{font-size:11px}
+}
+
+#top .rail-stops button span{font:700 clamp(14px,1.08vw,18px)/1.25 var(--q-sans);display:flex;align-items:center;gap:8px;letter-spacing:.03em}
+#top .rail-stops small{font:600 12px/1 var(--q-mono);opacity:.83}
+#top .rail-stops em{font:inherit}
+#top .rail-stops button b{font-size:clamp(14px,1.2vw,22px);font-weight:610}
+#top .rail-games{position:absolute;bottom:6%;left:max(14%,calc(50% - 630px));display:flex;align-items:center;gap:14px}
+#top .rail-games button{height:44px;border:3px solid #15273f;display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:0 14px;font:730 clamp(13px,1vw,17px)/1.1 var(--q-sans);background:#fff5cf;color:#162b40;box-shadow:0 4px #15273f;transition:translate .14s,box-shadow .14s}
+#top .rail-games button:first-child{background:#ffda4d}
+#top .rail-games button:hover{translate:0 -3px;box-shadow:0 7px #15273f;background:#fff}
+#top .rail-games button:active{translate:0 3px;box-shadow:0 1px #15273f}
+#top .rail-games button small{font:750 12px/1 var(--q-mono)}
+#top .rail-games button i{display:block;width:18px;height:12px;background:#142a41;clip-path:polygon(0 0,15% 0,15% 20%,32% 20%,32% 36%,67% 36%,67% 20%,85% 20%,85% 0,100% 0,100% 85%,85% 85%,85% 100%,15% 100%,15% 85%,0 85%);position:relative}
+#top .rail-games button i:after{content:"";position:absolute;top:50%;left:4px;width:3px;height:3px;background:#fff6c9;box-shadow:7px 0 #fff6c9}
+#top .rail-land{touch-action:pan-y pinch-zoom}
+#top #rail-still{width:44px;height:44px}
+@media(max-width:1000px){
+ #top .rail-games{left:4%;gap:8px}
+ #top .rail-games button{height:39px;padding:0 9px;gap:6px}
+ #top .rail-stops button span{gap:5px}
+}
+@media(max-width:760px){
+ #top .rail-stops button span{font-size:13px}
+ #top .rail-stops button b{font-size:clamp(11px,3.3vw,16px)}
+ #top .rail-games{flex-direction:column;align-items:flex-start;gap:9px;bottom:6.2%}
+ #top .rail-games button{border-width:2px;font-size:12px;height:36px;box-shadow:0 3px #15273f}
+ #top #rail-still{width:36px;height:36px;bottom:6.2%}
+ #top .rail-stops small{font-size:10px}
+}
+@media(max-width:380px){#top .rail-stops button span{font-size:12px;gap:3px}#top .rail-stops small{display:none}#top .rail-games button{padding-inline:6px;gap:4px}}
+
+
+/* The route runs behind the moving platform. Fixed focal points are a
+   deliberate safe area for the landscape painter on desktop and phone. */
+#rail-view{width:100%;height:100%;position:absolute;inset:0;z-index:-2;image-rendering:pixelated;pointer-events:none}
+html[data-cut=arcade] #nav:not(.scrolled){background:#fff4d6;color:#11243d;border-bottom:3px solid #15273f;box-shadow:0 3px #15273f41}
+html[data-cut=arcade]:not([data-q-scrolled]) #nav:not(.scrolled) :is(a,.nav-links,button){color:#142743}
+html[data-cut=arcade] #nav:not(.scrolled):before{display:none}
+#top .rail-land{height:clamp(525px,calc(100svh - 171px),min(64vw,1160px));overflow:hidden;container-name:rail;container-type:size}
+#top .rail-brand{left:max(5.5%,calc(50% - 785px));right:auto;top:calc(var(--q-nav) + 6%);bottom:32%;width:max-content;max-width:48%;gap:0;align-items:center}
+#top .rail-brand h1{margin:clamp(11px,2.2cqh,28px) 0 0}
+#top .rail-title{font-size:clamp(13px,1.085vw,20px);background:#172e4c;color:#fff7d1;box-shadow:4px 0 0 #172e4c,-4px 0 0 #172e4c,0 3px 0 #12213b;letter-spacing:.08em;font-weight:680;line-height:1.35;padding:.42em 1.05em;gap:14px}
+#top .rail-title i{background:#ffcb3c;box-shadow:1px 1px #f24d2a;rotate:45deg}
+#rail-name{width:min(39.4vw,64cqh,674px);height:auto;max-height:none;display:block}
+#top #rail-sign{margin-top:clamp(0px,.34cqh,9px)}
+#rail-sign canvas{width:min(22vw,37cqh,365px);height:auto}
+#top .rail-start{display:flex;align-items:center;gap:clamp(10px,1.26vw,24px);margin-top:clamp(18px,3.6cqh,44px);pointer-events:auto}
+#top .rail-start>button,#top .rail-start>a{
+ font:780 clamp(14px,1.32vw,23px)/1.22 var(--q-sans);color:#182644;letter-spacing:.055em;white-space:nowrap;padding:0 1.23em;
+ display:flex;align-items:center;justify-content:center;gap:.68em;min-height:clamp(46px,7.9cqh,76px);
+ background:#ffda48;border:3px solid #122544;box-shadow:inset 0 3px #fff4aa,inset 0 -4px #f99f20,0 5px #142741,3px 6px #12223466;transition:translate .11s steps(3,end),box-shadow .11s
+}
+#top .rail-start>a{background:#fff6d7;font-size:clamp(13px,1.22vw,20px);box-shadow:inset 0 3px #fff,inset 0 -4px #e5c69a,0 5px #142741,3px 6px #12223466}
+#top .rail-start>a i{font:normal 800 1.25em monospace}
+#top .rail-start>button svg{height:.92em;width:.9em;fill:#122544;animation:pixel-pointer 1.45s steps(2) infinite}
+#top .rail-start>*:hover{translate:0 -3px;filter:saturate(1.12) brightness(1.045)}
+#top .rail-start>*:active{translate:0 4px;box-shadow:inset 0 2px #65544952,0 1px #142741}
+#top .rail-games{left:max(8%,calc(50% - 735px));gap:11px;bottom:6.8%}
+#top .rail-games button:first-child{background:#ffefc7}
+#top .rail-games button{background:#fff3cd}
+#top .rail-games button:hover{background:#ffdf67}
+#top #rail-still{bottom:6.8%;right:6.9%;width:42px;height:42px}
+#top #rail-ride{box-shadow:0 3px #142741;padding:.46em .93em;min-height:42px}
+#top #rail-ride:after{bottom:-10px;box-shadow:none;clip-path:polygon(0 0,100% 0,100% 50%,55% 50%,55% 100%,0 100%);background:#142741}
+#top #rail-ride:hover{box-shadow:0 5px #142741}
+#top #rail-wave{touch-action:manipulation}
+#top .rail-control{height:110px}
+#top .rail-links{min-height:61px}
+#top .rail-enter a:not([hidden]){font-size:clamp(14px,1.2vw,22px);min-height:49px}
+#top .rail-start>*:focus-visible,#top .rail-games button:focus-visible,#top #rail-ride:focus-visible,#top #rail-wave:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@keyframes pixel-pointer{0%,100%{translate:0 0}52%{translate:4px 0}}
+html[data-review-hidden] #top .rail-start svg,#top[data-still] .rail-start svg,#top .rail-land:has(#rail-still[aria-pressed=true]) .rail-start svg{animation-play-state:paused}
+@media(max-width:1090px){
+ #top .rail-land{height:clamp(524px,calc(100svh - 171px),77vw)}
+ #top .rail-brand{top:calc(var(--q-nav) + 3%);bottom:33%;left:4%}
+ #rail-name{width:min(43vw,62cqh)}
+ #top .rail-title{font-size:13px;gap:10px;padding:.46em .94em}
+ #top .rail-games{left:9%}
+ #top .rail-games button{height:40px}
+ #top .rail-start>button,#top .rail-start>a{font-size:14px;padding-inline:1em}
+}
+@media(max-width:760px){
+ #top .rail-land{height:clamp(444px,calc(100svh - 215px),820px)}
+ #top .rail-brand{top:calc(var(--q-nav) + 4%);width:100%;max-width:100%;left:0;bottom:auto;align-items:center}
+ #rail-name{width:min(72vw,48cqh);max-height:none}
+ #top #rail-sign canvas{width:min(39vw,25.5cqh)}
+ #top .rail-title{font-size:clamp(11px,2.95vw,15px);gap:10px;padding:.44em .92em}
+ #top .rail-brand h1{margin-top:2cqh}
+ #top .rail-start{margin-top:2.65cqh;gap:12px}
+ #top .rail-start>button,#top .rail-start>a{min-height:clamp(41px,7cqh,56px);font-size:clamp(13px,3.6vw,17px);border-width:2px;gap:7px;padding-inline:1.02em}
+ #top .rail-control{height:141px}
+ #top .rail-enter a:not([hidden]){min-height:43px}
+ #top .rail-links{min-height:74px}
+ #top .rail-games{left:4%;bottom:6.5%;gap:9px}
+ #top .rail-games button{height:36px}
+ #top #rail-still{bottom:6.5%;width:36px;height:36px;right:4%}
+ #top #rail-ride{min-height:35px}
+ #top .rail-games small{font-size:10px}
+}
+@media(max-width:374px) {
+ #top .rail-games{gap:7px}
+ #top .rail-start>button,#top .rail-start>a{padding-inline:.76em}
+ #top .rail-games button{font-size:11px}
+ html:lang(en) #top .rail-title{font-size:10px;letter-spacing:.02em}
+}
+@media(max-height:720px) and (max-width:760px){
+ #top .rail-brand{top:calc(var(--q-nav) + 2.3%)}
+ #top .rail-start{margin-top:2cqh}
+ #rail-name{width:43cqh}
+}
+@media(min-width:563px) and (max-width:760px){
+ #top .rail-brand{align-items:flex-start;top:calc(var(--q-nav) + 5%);padding-left:4.8%}
+ #top .rail-title{font-size:11px}
+ #rail-name{width:min(50vw,48cqh)}
+ #top #rail-sign canvas{width:min(29vw,27cqh)}
+ #top .rail-start>button,#top .rail-start>a{font-size:13px}
+}
+
+
+/* A lit joystick marks the platform entrance. Keep all three existing
+   destinations in reach on smaller platforms without covering the traveller. */
+#top .rail-games button[data-midway]{background:#ffdb50;box-shadow:inset 0 2px #fff59a,inset 0 -3px #f69a34,0 4px #15273f}
+#top .rail-games button[data-midway]:hover{background:#ffea83;box-shadow:inset 0 2px #fffbc9,inset 0 -3px #ffbd54,0 6px #15273f}
+#top .rail-games button[data-midway]:active{box-shadow:inset 0 -2px #e58d44,0 1px #15273f}
+#top .rail-games button[data-midway] svg{flex:none;transition:transform .2s;transform-origin:bottom}
+#top .rail-games button[data-midway]:hover svg{transform:rotate(-10deg)}
+#top .rail-games [data-midway][data-complete]::after{content:"★";color:#802d16}
+@media(max-width:760px){
+ #top .rail-games{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:9px;justify-items:stretch}
+ #top .rail-games button[data-midway]{grid-column:1/-1;font-size:14px;min-height:42px;gap:7px}
+ #top .rail-games button[data-midway] svg{width:22px}
+ #top .rail-games button[data-rungo]{width:40px;height:38px;justify-self:start;padding:0}
+ #top .rail-games button[data-rungo] span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #top .rail-games button[data-book]{height:38px;padding:0 7px}
+}
+@media(max-width:374px){#top .rail-games button[data-midway]{font-size:12px;gap:4px}}
+@media(prefers-reduced-motion:reduce){#top .rail-games button[data-midway]:hover svg{transform:none}}

@@ -1,3 +1,4 @@
+import {edition} from '../content/editions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -20,12 +21,13 @@ const reviewed=expected.replace(originalPhoto,printPortrait)
   .replace('href="jd.css?v=cv1"','href="jd.css?v=routes2"')
   .replace('src="jd.js?v=cv1"','src="jd.js?v=routes2"')
   .replace('href="assets/hero-paper.css?v=print1"','href="assets/hero-paper.css?v=print2"');
-assert.equal(home,renderHomeIntro(reviewed,data.about),'All content outside the approved homepage edits stays pinned');
+assert.equal(home,edition(renderHomeIntro(reviewed,data.about)),'All content outside the approved homepage edits stays pinned');
 assert.equal(renderHomeIntro(home,data.about),home,'Regenerating the homepage introduction is idempotent');
-const actions=home.match(/<div class="hero-cta reveal">([\s\S]*?)<\/div>/)[1];
-assert.deepEqual([...actions.matchAll(/<a href="([^"]+)" class="([^"]+)"/g)].map(m=>m.slice(1)),[
-  ['#jd','btn btn-primary'],['#selected','btn btn-ghost'],['https://github.com/AndyZhang666666','portfolio-git']
-]);
+const hero=home.slice(home.indexOf('<section id="top"'),home.indexOf('<!-- ============ ABOUT'));
+for (const key of ['href="#selected" class="primary"','href="#jd"','https://github.com/AndyZhang666666','id="resumes"','tailored-soft.webp','/pixel.html','<!--studio-desk-->'])assert.ok(hero.includes(key),key);
+assert.equal(read('pixel.html'),edition(home,'arcade'));
+assert.equal(read('works/pixel.html'),edition(page,'arcade',true));
+assert.equal(home,edition(home));
 const aboutCopy=home.match(/<div class="about-main">([\s\S]*?)<\/div>/)[1];
 const escapeHTML=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const paragraphs=[...aboutCopy.matchAll(/<p class="([^"]+)" data-zh="([^"]+)" data-en="([^"]+)">([^<]+)<\/p>/g)];
@@ -34,7 +36,7 @@ assert.deepEqual(paragraphs.map(m=>m.slice(1)),['lead','body','body2','body3'].m
   return [key==='lead'?'about-lead':'about-body',zh,escapeHTML(data.about[key+'En']),zh];
 }),'The visible paragraphs and both translations must match the existing profile');
 assert.equal(execFileSync('git',['hash-object','assets/gen/portrait-cover.webp'],{encoding:'utf8'}).trim(),'92eebf1fdb37399861ab1e1f019884ca342f148c','Reuse the exact archived print portrait');
-assert.equal(page,directoryPage(data.projects)+'\n');assert.deepEqual(inventory.map(p=>p.id),data.projects.map(p=>p.id));
+assert.equal(page,edition(directoryPage(data.projects)+'\n','folio',true));assert.deepEqual(inventory.map(p=>p.id),data.projects.map(p=>p.id));
 assert.equal(new Set(data.projects.map(p=>p.id)).size,data.projects.length);
 const released=JSON.parse(execFileSync('git',['show','c4d03be:data.json'],{encoding:'utf8'}));
 for(const p of released.projects)assert.ok(inventory.some(row=>row.id===p.id),'Preserve released work: '+p.id);assert.equal((page.match(/class="work-row"/g)||[]).length,data.projects.length);

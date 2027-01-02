@@ -1,3 +1,4 @@
+import {edition} from '../content/editions.mjs';
 import {directoryHome} from '../content/directory-home.mjs';
 import {syncProfile,renderHomeIntro} from './compose-resumes.mjs';
 import {updateRoleLookup} from '../content/role-lookup.mjs';
@@ -101,8 +102,8 @@ assert.equal(publicShell(releasedPage),publicShell(approved('index.html')),'Orig
 const releasedDesk = /<!--studio-desk-->[\s\S]*?<!--\/studio-desk-->/;
 assert.ok(releasedDesk.test(releasedPage));
 const expectedCover = renderHomeIntro(printCover(releasedPage.replace(releasedDesk, '<!--studio-desk-->' + renderWorkdesk() + '<!--/studio-desk-->')),data.about);
-assert.equal(region(html,'top'),region(expectedCover,'top'),'Complete cover with its three printed sheets');
-assert.equal(publicShell(html),publicShell(directoryHome(expectedCover,data.projects)),'Candidate preserves the cover and all sections outside the directory move');
+assert.equal(region(html,'top'),region(edition(expectedCover),'top'),'Complete cover with its three printed sheets');
+assert.equal(publicShell(html),publicShell(edition(directoryHome(expectedCover,data.projects))),'Candidate preserves the cover and all sections outside the directory move');
 const newApp=approved('app.js').replace('data.json?v=20261115-renovation1','data.json?v=cv1')
  .replace('${year(e.period)} · ${e.role}',"${[year(e.period),e.role].filter(Boolean).join(' · ')}")
  .replace('${year(e.period)} · ${e.roleEn || e.role}',"${[year(e.period),e.roleEn || e.role].filter(Boolean).join(' · ')}");
